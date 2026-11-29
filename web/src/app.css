@@ -246,6 +246,21 @@ svg { flex: none; }
 .badge.new { background: var(--accent-soft); color: var(--accent); }
 .badge.tag { background: var(--surface-2); color: var(--fg-2); font-weight: 600; }
 .badge.ai { background: var(--ai-soft); color: var(--ai); }
+/* 대상 조건 배지: 내 해당(초록) · 조건 확인(회색 테두리) · 해당 안 됨(옅게) */
+.badge.el-yes { background: var(--acad-soft); color: var(--acad); }
+.badge.el-unk { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.badge.el-no { background: var(--surface-2, #eef1f5); color: var(--muted); text-decoration: line-through; }
+.elig-rows { list-style: none; margin: 0 0 4px; padding: 0; }
+.elig-rows li { margin: 2px 0; }
+.elig-rows li b { display: inline-block; width: 1.2em; }
+.elig-rows li.ok b { color: var(--acad); }
+.elig-rows li.bad b { color: var(--due); }
+.elig-rows li.unk b { color: var(--muted); }
+.elig-rows .el-src { color: var(--muted); }
+.elig-note { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+.elig-fields select, .elig-fields input[type="number"] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); min-width: 110px; }
+.elig-more { margin: 4px 0 14px; }
+.elig-more > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 8px 2px; }
 .star {
   flex: none; display: grid; place-items: center; border: 0; background: none; cursor: pointer; color: var(--line-2);
   width: 36px; height: 36px; margin: -7px -8px -6px 0; border-radius: 10px;

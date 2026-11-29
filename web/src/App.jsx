@@ -4,6 +4,7 @@ import { Ctx } from "./components/ctx.js";
 import { makeLogic, quickPrefs, fitDepts, urlDept, applyDefaults, reclass } from "./lib/logic.js";
 import { loadPrefs, savePrefs, clearPrefs, markVisit, upgrade, blankPrefs } from "./lib/prefs.js";
 import { clone } from "./lib/util.js";
+import { itemConds } from "./lib/elig.js";
 import { Home } from "./components/Home.jsx";
 import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx";
 import { DeptPick, SetupView } from "./components/Setup.jsx";
@@ -28,9 +29,11 @@ export default function App() {
 
   // ---------- 시작: 데이터 받기 ----------
   useEffect(() => {
-    Promise.all(NAMES.map((n) => fetch(`data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })))
-      .then(([cfg, deps, items, meals, academic]) => {
-        items.items.forEach((it) => { it._rc = reclass(cfg, it); });
+    // conditions.json(공고문을 읽고 채운 대상 조건)은 없어도 돈다
+    const conds = fetch("data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    Promise.all(NAMES.map((n) => fetch(`data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
+      .then(([cfg, deps, items, meals, academic, condFile]) => {
+        items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); });
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
         let p = loadPrefs();
         p = p ? upgrade(p) : null;

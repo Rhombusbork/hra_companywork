@@ -1,0 +1,4 @@
+{
+  "_note": "공고문(첨부)을 사람이 읽고 채운 대상 조건. 화면은 제목 규칙(config.json elig)보다 이걸 먼저 쓴다. id 는 items.json 의 글 id, 또는 title_has(제목에 모두 든 낱말)로 고른다 — 학과가 다시 올린 같은 글도 함께 잡힌다. cond 칸: level [\"학부\",\"대학원\"] · year [1,2,3,4] · status [\"재학\",\"휴학\",\"졸업예정\"] · gender \"여\"|\"남\" · intl true|false · income_max (0=기초·차상위, 1~10구간) · gpa_min (4.5 만점) · dorm true · depts [학과 이름]. src 는 \"공고문\"(사람이 읽음) 또는 \"AI 추정\", checked 는 읽은 날, note 는 짧은 메모",
+  "items": []
+}

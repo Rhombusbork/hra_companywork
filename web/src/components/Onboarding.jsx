@@ -1,7 +1,7 @@
 // 처음 온 사람에게 세 단계로 묻는다: 1 나 → 2 볼 것 → 3 홈 화면.
 // 고른 값은 이 브라우저에 저장되고, 다시 오면 묻지 않고 바로 홈. 언제든 설정에서 같은 카드로 바꿀 수 있다.
 import { useApp } from "./ctx.js";
-import { Step1, Step3 } from "./Setup.jsx";
+import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
 const STEPS = [
@@ -25,7 +25,7 @@ export function Onboarding() {
         <p className="onb-n mono">{step + 1} / 3</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <Step1 />}
+        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 더 넣기 (선택) — 장학금 중 내게 해당하는 것만</summary><EligFields /></details></>}
         {step === 1 && <><CategoryCards layer={1} title="모두에게 필요한 것" /><CategoryCards layer={2} title="내 학과와 가까운 것" /><CategoryCards layer={3} title="그 밖" /><RestaurantCards /></>}
         {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         <div className="actions onb-actions">

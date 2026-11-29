@@ -3,6 +3,25 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx.js";
 import { diffDays, md, mdw, addDays } from "../lib/util.js";
 
+// 상세 창의 '대상·조건' 줄: 조건마다 필요한 것 / 내 것 / 맞음 여부와 어디서 읽었는지
+function EligFact({ it }) {
+  const { L } = useApp();
+  const e = L.elig(it);
+  if (e.state === "none") return <div><dt>대상·조건</dt><dd>제목에 조건이 없어요<small>장학금이면 소득·학점 조건은 대개 첨부 공고문에 있어요</small></dd></div>;
+  const mark = (ok) => (ok === true ? "✓" : ok === false ? "✗" : "?");
+  return (
+    <div><dt>대상·조건</dt><dd>
+      <ul className="elig-rows">{e.rows.map((r) => (
+        <li key={r.k} className={r.ok === true ? "ok" : r.ok === false ? "bad" : "unk"}>
+          <b aria-hidden="true">{mark(r.ok)}</b> {r.label} {r.need}{r.mine ? <small> · 나: {r.mine}</small> : r.ok === null ? <> · <a href="#setup">내 조건 넣기</a></> : null} <small className="el-src">({r.src}{r.src === "공고문" && e.checked ? " " + e.checked : ""})</small>
+        </li>
+      ))}</ul>
+      {e.note && <small>{e.note}</small>}
+      <small>제목·공고문에서 읽은 조건이에요. 신청 전에 원문에서 꼭 확인하세요.</small>
+    </dd></div>
+  );
+}
+
 function useFocusClose() {
   const ref = useRef(null);
   useEffect(() => { const x = ref.current && ref.current.querySelector(".x"); if (x) x.focus(); }, []);
@@ -34,6 +53,7 @@ export function DetailSheet({ id }) {
           <div><dt>게시일</dt><dd>{mdw(it.date)}</dd></div>
           <div><dt>마감</dt><dd>{due}</dd></div>
           {it.also_posted && it.also_posted.length > 0 && <div><dt>함께 게시</dt><dd>{it.also_posted.join(", ")}</dd></div>}
+          <EligFact it={it} />
           <div><dt>첨부</dt><dd>{it.attachments && it.attachments.length ? <><ul className="att">{it.attachments.map((a, i) => <li key={i}>{a.name}</li>)}</ul><small>파일은 원문 게시판에서 받아요</small></> : "없음"}</dd></div>
         </dl>
         <div className="ai-box"><b>AI 요약</b> · 다음 단계 기능이에요. 첨부(PDF·이미지)를 읽어 신청 기간, 대상, 제출 방법을 세 줄로 보여 줄 자리예요. 결과·명단·합격 글은 읽지 않아요.</div>

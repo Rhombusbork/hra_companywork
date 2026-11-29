@@ -178,6 +178,35 @@ function copyText(text, el, setMsg) {
   catch (err) { el && el.select(); setMsg("선택해 뒀어요. 길게 눌러 복사하세요"); }
 }
 
+// 나의 조건 (선택): 공지의 대상 조건(학년·학적·성별·유학생·소득분위·평점)과 맞춰 '내 해당'만 보여 준다.
+// 안 넣은 칸은 '모름'으로 두고, 그 조건이 걸린 글은 숨기지 않고 '조건 확인'으로 표시한다.
+export function EligFields() {
+  const { draft, setDraft, L } = useApp();
+  const me = draft.me || {};
+  const set = (k, v) => setDraft((dr) => ({ ...dr, me: { ...(dr.me || {}), [k]: v } }));
+  const opt = (k, options, toVal) => <Seg options={["모름", ...options]} value={me[k] == null ? "모름" : options.find((o) => toVal(o) === me[k])} onPick={(o) => set(k, o === "모름" ? null : toVal(o))} />;
+  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
+  return (
+    <div className="field elig-fields">
+      <div className="row"><div className="k">학년</div>{opt("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o))}</div>
+      <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
+      <div className="row"><div className="k">성별<small>여학생·남학생만 뽑는 근로·생활관 공지가 있어요</small></div>{opt("gender", ["여", "남"], (o) => o)}</div>
+      <div className="row"><div className="k">외국인 유학생인가요?</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
+      <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간</small></div>
+        <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
+          <option value="">모름</option><option value="0">기초·차상위</option>
+          {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
+        </select></div>
+      <div className="row"><div className="k">직전 학기 평점<small>4.5 만점</small></div>
+        <input id="me-gpa" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
+          onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); set("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} /></div>
+      <label className="opt"><input type="checkbox" id="elig-hide" checked={draft.eligHide !== false} onChange={(e) => setDraft((dr) => ({ ...dr, eligHide: e.target.checked }))} />
+        <span className="k">내게 해당하지 않는 글 숨기기<small>조건이 하나라도 안 맞는 글(다른 학과 전용, 교직원 채용 등)을 홈·분류에서 뺍니다. 지금 {L ? L.eligHiddenCount() : 0}개. 검색에는 다 나와요</small></span></label>
+      <p className="hint">소득·학점 조건은 대개 첨부 공고문에만 있어요. 공고문을 읽고 채운 글만 맞춰 볼 수 있고, 나머지는 '조건 확인'으로 보여요. 넣은 값은 이 브라우저에만 저장돼요.</p>
+    </div>
+  );
+}
+
 export function SetupView() {
   const { D, draft, setDraft, saveSetup, resetAll } = useApp();
   const [msgs, setMsgs] = useState({});
@@ -207,6 +236,8 @@ export function SetupView() {
             <div className="actions" style={{ marginTop: 8 }}><button className="btn" onClick={(e) => copyText(link, document.getElementById("link-out"), say("link"))}>내 학과 링크 복사</button><span className="hint">{msgs.link}</span></div>
           </div>
         )}
+        <h2>나의 조건</h2><p className="lead">넣으면 장학금·모집 공지 중 내게 해당하는 것만 보여요. 모두 선택이에요.</p>
+        <EligFields />
         <h2>볼 것</h2><p className="lead">오른쪽 위 ✓ 로 넣고 빼요. 미리보기로 요즘 올라오는 글을 볼 수 있어요.</p>
         <Step2 />
         <h2>홈 화면</h2><p className="lead">끈 칸은 숨겨 두고, 홈의 ‘칸 추가’로 다시 꺼낼 수 있어요.</p>

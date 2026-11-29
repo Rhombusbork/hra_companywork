@@ -195,7 +195,9 @@ def run_site(b, base, path, c, shots):
     # 7-3. 구독 링크 (캘린더·RSS) 가 있고 파일이 열린다
     ctx, pg = page(PHONE)
     pg.goto(url + "?dept=pharmacy-1"); pg.wait_for_timeout(1200)
-    hrefs = pg.eval_on_selector_all(".sub-links a", "as => as.map(a => a.href)")
+    # 구독 링크는 북마크 창 안에 있다 (efb1e35). 바닥글의 '북마크 창에서 받기'로 연다
+    pg.locator(".sub-links button").first.click(); pg.wait_for_timeout(400)
+    hrefs = pg.eval_on_selector_all("#subs a", "as => as.map(a => a.href)")
     c.ok(any(h.startswith("webcal:") for h in hrefs), f"{tag}: 캘린더 구독 링크")
     for h in [h for h in hrefs if h.startswith("http")]:
         c.ok(pg.evaluate(f"fetch({h!r}).then(r => r.ok)"), f"{tag}: 구독 파일 열림 {h.rsplit('/', 1)[-1]}")

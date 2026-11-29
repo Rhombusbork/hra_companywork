@@ -2,6 +2,17 @@ import { useApp } from "./ctx.js";
 import { diffDays, md, cleanTitle } from "../lib/util.js";
 import { Star, Clip } from "./icons.jsx";
 
+// 대상 조건 배지: 조건이 있고 다 맞으면 '내 해당', 내 정보가 모자라면 '조건 확인', 안 맞으면(숨기기를 껐을 때만 보임) '해당 안 됨'
+export function EligBadge({ it }) {
+  const { L } = useApp();
+  const e = L.elig(it);
+  if (e.state === "none") return null;
+  const tip = e.rows.map((r) => `${r.label}: ${r.need}${r.ok === false ? " (안 맞음)" : r.ok === null ? " (내 정보 없음)" : ""}`).join(" / ");
+  if (e.state === "yes") return <span className="badge el-yes" title={tip}>내 해당</span>;
+  if (e.state === "no") return <span className="badge el-no" title={tip}>해당 안 됨</span>;
+  return <span className="badge el-unk" title={tip}>조건 확인</span>;
+}
+
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
 export function ItemRow({ it, catId }) {
   const { D, P, L, openItem, toggleBm } = useApp();
@@ -32,6 +43,7 @@ export function ItemRow({ it, catId }) {
         </div>
         <div className="meta">
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}
+          <EligBadge it={it} />
           {multi && <span className="badge tag">{it._who}</span>}
           {tag && <span className="badge tag">{tag.label}</span>}
           <span className="src">{src}</span>

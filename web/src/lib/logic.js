@@ -2,6 +2,7 @@
 // 옛 app.js 의 규칙을 그대로 옮겼다 (분류·학과 글 모으기·정렬·일정).
 import { diffDays, has, addDays, weekday } from "./util.js";
 import { blankPrefs, lastVisit } from "./prefs.js";
+import { judge } from "./elig.js";
 
 // 학교가 '일반'(203)으로 올린 본부 글을 제목으로 다시 나눈다. 처음 맞는 규칙 하나 (collect.py general_reclass 와 같음).
 // 불러올 때 한 번 계산해 it._rc 에 둔다 (App.jsx).
@@ -47,7 +48,14 @@ export function makeLogic(D, P) {
     return false;
   }
 
-  const visible = (it) => !(P.kwOut.length && has(it.title, P.kwOut)) && !P.hidden.includes(it.source);
+  // 대상 조건: 내 조건과 하나라도 안 맞으면(no) 숨긴다(설정 '내게 해당하지 않는 글 숨기기'). 북마크한 글은 숨기지 않는다
+  const _elig = new Map();
+  const depName = (id) => { const d = depById(id); return d && d.name; };
+  const elig = (it) => { if (!_elig.has(it.id)) _elig.set(it.id, judge(it._cond, P, depName)); return _elig.get(it.id); };
+  const eligOut = (it) => P.eligHide !== false && !P.bm[it.id] && elig(it).state === "no";
+  const visible = (it) => !(P.kwOut.length && has(it.title, P.kwOut)) && !P.hidden.includes(it.source) && !eligOut(it);
+  // 조건 때문에 숨긴 글 수 (다른 이유로 숨긴 글은 빼고)
+  const eligHiddenCount = () => D.items.filter((it) => !(P.kwOut.length && has(it.title, P.kwOut)) && !P.hidden.includes(it.source) && eligOut(it)).length;
   const myBoards = () => P.depts.map(depById).filter(Boolean).map((d) => ({ board: d.board, label: d.name, college: d.college, id: d.id }));
 
   function sortItems(arr) {
@@ -183,7 +191,7 @@ export function makeLogic(D, P) {
   return {
     TODAY, T, depById, catById, deptTags, inCat, visible, myBoards, sortItems, deptItems, catItems, kwItems, shownCats,
     myItems, isNew, soonList, srcOf, events, eventsOn, dotKinds, isLong, kindOrder, weekDays, acadUpcoming, chipSel, chipHit,
-    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive,
+    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive, elig, eligHiddenCount,
   };
 }
 
