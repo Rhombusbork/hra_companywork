@@ -1,7 +1,8 @@
 // 공지마다 "누가 신청·대상인지" 조건을 붙이고, 내 조건(설정의 '나의 조건')과 맞춰 본다.
 // 조건은 두 곳에서 온다.
 //   1) 제목에서 규칙으로 뽑은 것 (첨부 이름은 쓰지 않는다: 국가장학금 글에 '신입학생 …' 첨부가 붙어 있어 대상이 잘못 좁혀짐) (config.json 의 elig.rules, 학과 이름) → 출처 "제목"
-//   2) 공고문(첨부)을 읽고 채운 것 (conditions.json) → 출처 "공고문". 소득분위·학점은 거의 여기서만 나온다
+//   2) 수집기가 본문·첨부(PDF·HWP)를 읽고 규칙으로 뽑은 것 (conditions.json 의 auto) → 출처 "공고문 자동", 근거 문장 함께
+//   3) 사람이 공고문을 읽고 채운 것 (conditions.json 의 items) → 출처 "공고문". 셋이 겹치면 3 > 2 > 1
 // 결과: yes(조건이 있고 모두 맞음) · no(하나라도 안 맞음) · unknown(조건은 있는데 내 정보가 없음) · none(조건 없음)
 import { has } from "./util.js";
 
@@ -30,7 +31,13 @@ export function itemConds(cfg, deps, condFile, it) {
     for (const [k, v] of Object.entries(r.set)) if (!(k in c)) put(k, v, "제목");
   }
   if (it.source !== "dept") { const ds = deptNamesIn(deps, it.title); if (ds.length) put("depts", ds, "제목"); }
-  // 공고문을 읽고 채운 조건이 있으면 그걸 먼저 쓴다 (id 가 같거나, 제목에 title_has 가 모두 들어 있으면)
+  // 수집기가 본문·첨부를 읽고 뽑은 조건 (collector/conditions.py). 제목 규칙보다 먼저, 사람이 채운 것보다는 나중
+  const a = condFile && condFile.auto && condFile.auto[it.id];
+  if (a && a.cond) {
+    for (const [k, v] of Object.entries(a.cond)) { c[k] = v; src[k] = "공고문 자동"; }
+    c._ev = a.ev || {}; c._read = a.read; c._checked = a.checked;
+  }
+  // 사람이 공고문을 읽고 채운 조건이 있으면 그걸 가장 먼저 쓴다 (id 가 같거나, 제목에 title_has 가 모두 들어 있으면)
   for (const e of (condFile && condFile.items) || []) {
     const hit = e.id ? e.id === it.id : (e.title_has || []).length && e.title_has.every((w) => it.title.includes(w));
     if (!hit) continue;
@@ -45,7 +52,7 @@ export function judge(cond, P, depName) {
   if (!cond) return { state: "none", rows: [] };
   const me = P.me || {};
   const rows = [];
-  const add = (k, need, mine, ok) => rows.push({ k, label: FIELD_LABEL[k], need, mine, ok, src: cond.src[k] });
+  const add = (k, need, mine, ok) => rows.push({ k, label: FIELD_LABEL[k], need, mine, ok, src: cond.src[k], ev: cond.src[k] === "공고문 자동" && cond.c._ev ? cond.c._ev[k] : null });
   const c = cond.c;
   if (c.notStudent) add("notStudent", "학생 대상 아님 (교직원·외부 채용)", "학생", false);
   if (c.level) add("level", c.level.join("·"), P.level, c.level.includes(P.level));
@@ -61,5 +68,5 @@ export function judge(cond, P, depName) {
     add("depts", c.depts.join("·"), mine.length ? mine.join("·") : null, mine.length ? mine.some((n) => c.depts.includes(n)) : null);
   }
   const state = rows.some((r) => r.ok === false) ? "no" : rows.some((r) => r.ok === null) ? "unknown" : rows.length ? "yes" : "none";
-  return { state, rows, note: c._note, checked: c._checked };
+  return { state, rows, note: c._note, checked: c._checked, read: c._read };
 }

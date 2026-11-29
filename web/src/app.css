@@ -257,6 +257,7 @@ svg { flex: none; }
 .elig-rows li.bad b { color: var(--due); }
 .elig-rows li.unk b { color: var(--muted); }
 .elig-rows .el-src { color: var(--muted); }
+.elig-rows .el-ev { display: block; margin: 1px 0 4px 1.2em; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .elig-note { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
 .elig-fields select, .elig-fields input[type="number"] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); min-width: 110px; }
 .elig-more { margin: 4px 0 14px; }

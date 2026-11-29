@@ -2,6 +2,7 @@
 """제주대 공지·학식 수집기.
 
 sources.json 에 적힌 곳의 첫 페이지만 받아 site/data/items.json, meals.json 을 만든다.
+장학·모집 글은 본문과 첨부(PDF·HWP)도 열어 대상 조건을 뽑는다 (conditions.py, 한 번에 6건까지, 글마다 한 번만).
 
 - 학교 사이트는 robots.txt 가 전체 차단이다. 첫 페이지만, 요청 사이 2~3초, 원문 링크 필수 (07 5절).
 - 학교 서버가 중간 인증서를 보내지 않아서 certs/ 의 중간 인증서를 시스템 루트와 합쳐 검증한다.
@@ -110,6 +111,34 @@ class Fetcher:
             self.cache.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
         return text
+
+
+    def get_bytes(self, url, limit):
+        """첨부 받기 (공고문 조건 읽기용). limit 바이트를 넘으면 받지 않고 None. 간격은 get 과 같다"""
+        if self.cache:
+            p = self.cache / (hashlib.md5(url.encode()).hexdigest() + ".bin")
+            if p.exists():
+                return p.read_bytes()
+        wait = PAUSE - (time.time() - self.last)
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = self.s.get(url, timeout=60, stream=True)
+        finally:
+            self.last = time.time()
+            self.count += 1
+        r.raise_for_status()
+        if int(r.headers.get("Content-Length") or 0) > limit:
+            r.close()
+            return None
+        b = r.raw.read(limit + 1, decode_content=True)
+        r.close()
+        if len(b) > limit:
+            return None
+        if self.cache:
+            self.cache.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b)
+        return b
 
 
 # ---------- 도움 ----------
@@ -877,6 +906,22 @@ def main():
             (d / "academic.json").write_text(json.dumps(acad_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (d / "items.json").write_text(json.dumps(items_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (d / "meals.json").write_text(json.dumps(meals_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # 공고문 읽어 대상 조건 뽑기 (11/29 사용자 결정: 장학·모집 글은 본문·첨부까지 연다). 실패해도 수집은 성공으로 둔다
+    print("공고문 조건")
+    try:
+        import conditions
+        prev_c = load_prev("conditions.json") or {}
+        auto, done, left = conditions.update(f, uniq, prev_c.get("auto"), TODAY.isoformat())
+        ids = {it["id"] for it in uniq}
+        auto = {k: v for k, v in auto.items() if k in ids}   # 사라진 글은 뺀다
+        cond_out = {"_note": prev_c.get("_note", ""), "items": prev_c.get("items", []),
+                    "_auto_note": "collector/conditions.py 가 본문·첨부(PDF·HWP)를 읽고 규칙으로 뽑은 조건. ev 는 근거 문장 조각. 화면엔 '공고문 자동'",
+                    "auto": auto}
+        for d in OUT_DIRS:
+            (d / "conditions.json").write_text(json.dumps(cond_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"  새로 읽음 {done}건, 남은 것 {left}건")
+    except Exception as e:
+        print(f"  조건 읽기 실패 {type(e).__name__}: {e}"[:200], file=sys.stderr)
     try:
         site_cfg = json.loads((OUT_DIRS[0] / "config.json").read_text(encoding="utf-8"))
         write_feeds(uniq, acad_out or load_prev("academic.json"), site_cfg, deps)

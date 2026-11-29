@@ -13,11 +13,13 @@ function EligFact({ it }) {
     <div><dt>대상·조건</dt><dd>
       <ul className="elig-rows">{e.rows.map((r) => (
         <li key={r.k} className={r.ok === true ? "ok" : r.ok === false ? "bad" : "unk"}>
-          <b aria-hidden="true">{mark(r.ok)}</b> {r.label} {r.need}{r.mine ? <small> · 나: {r.mine}</small> : r.ok === null ? <> · <a href="#setup">내 조건 넣기</a></> : null} <small className="el-src">({r.src}{r.src === "공고문" && e.checked ? " " + e.checked : ""})</small>
+          <b aria-hidden="true">{mark(r.ok)}</b> {r.label} {r.need}{r.mine ? <small> · 나: {r.mine}</small> : r.ok === null ? <> · <a href="#setup">내 조건 넣기</a></> : null} <small className="el-src">({r.src}{r.src !== "제목" && e.checked ? " " + e.checked : ""})</small>
+          {r.ev && <small className="el-ev">“{r.ev}”</small>}
         </li>
       ))}</ul>
       {e.note && <small>{e.note}</small>}
-      <small>제목·공고문에서 읽은 조건이에요. 신청 전에 원문에서 꼭 확인하세요.</small>
+      {e.read && e.read.length > 0 && <small>읽은 것: {e.read.join(", ")}</small>}
+      <small>제목·공고문에서 규칙으로 읽은 조건이라 틀릴 수 있어요. 따옴표 안은 공고문 문장이에요. 신청 전에 원문에서 꼭 확인하세요.</small>
     </dd></div>
   );
 }
