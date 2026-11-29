@@ -1,52 +1,52 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-11-29T20:56:16+09:00",
+ "generated_at": "2026-11-30T06:18:11+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 56
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 35
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 33
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 48
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 20
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-11-29T20:56:16+09:00",
+   "updated": "2026-11-30T06:18:11+09:00",
    "ok": true,
    "count": 23
   }
@@ -3966,38 +3966,6 @@
    ],
    "also_posted": [],
    "first_seen": "2026-10-04T09:00:00+09:00"
-  },
-  {
-   "id": "dept:281533",
-   "source": "dept",
-   "source_name": "학과 게시판",
-   "category": null,
-   "title": "[2026 국립대학육성사업] 약학 전문가 특강 - 윤민지 차장(삼성서울병원 약제부)",
-   "url": "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm?act=view&seq=281533",
-   "date": "2026-09-30",
-   "dept": "약학대학",
-   "dept_board": "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-10-02T09:00:00+09:00"
-  },
-  {
-   "id": "dept:281521",
-   "source": "dept",
-   "source_name": "학과 게시판",
-   "category": null,
-   "title": "[2026 국립대학육성사업] 튜터링 프로그램 팀 선정 결과 발표",
-   "url": "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm?act=view&seq=281521",
-   "date": "2026-09-30",
-   "dept": "약학대학",
-   "dept_board": "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-10-02T09:00:00+09:00"
   },
   {
    "id": "dormitory:280760",
