@@ -1,54 +1,54 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-11-30T12:27:05+09:00",
+ "generated_at": "2026-12-01T06:26:13+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 56
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 35
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 33
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 48
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
    "count": 20
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-11-30T12:27:05+09:00",
+   "updated": "2026-12-01T06:26:13+09:00",
    "ok": true,
-   "count": 23
+   "count": 17
   }
  },
  "dept_boards": [
@@ -56,6 +56,27 @@
   "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm"
  ],
  "items": [
+  {
+   "id": "dormitory:283866",
+   "source": "dormitory",
+   "source_name": "학생생활관",
+   "category": null,
+   "title": "[학생상담센터] 2026-11월호 생명존중 카드뉴스",
+   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=283866",
+   "date": "2026-11-30",
+   "dept": "제주대학교",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "(붙임1) 2026-11월 생명존중 카드뉴스(PDF).pdf",
+     "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=download&seq=283866&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-01T06:26:13+09:00"
+  },
   {
    "id": "jnu:283850",
    "source": "jnu",
@@ -1267,8 +1288,7 @@
    "deadline_src": "title",
    "attachments": [],
    "also_posted": [],
-   "first_seen": "2026-11-26T09:00:00+09:00",
-   "pinned": true
+   "first_seen": "2026-11-26T09:00:00+09:00"
   },
   {
    "id": "jnu:283567",
@@ -2088,8 +2108,7 @@
    "deadline_src": "title",
    "attachments": [],
    "also_posted": [],
-   "first_seen": "2026-11-20T09:00:00+09:00",
-   "pinned": true
+   "first_seen": "2026-11-20T09:00:00+09:00"
   },
   {
    "id": "jnu:283451",
@@ -2255,23 +2274,6 @@
    "first_seen": "2026-11-18T09:00:00+09:00"
   },
   {
-   "id": "youth:1309",
-   "source": "youth",
-   "source_name": "제주청년센터",
-   "category": "행사홍보",
-   "title": "제주4∙3평화재단 / 제4회 제주4∙3영화제(11.28.)",
-   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1309",
-   "date": "2026-11-16",
-   "dept": null,
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-11-18T09:00:00+09:00",
-   "pinned": true
-  },
-  {
    "id": "youth:1305",
    "source": "youth",
    "source_name": "제주청년센터",
@@ -2287,6 +2289,22 @@
    "also_posted": [],
    "first_seen": "2026-11-18T09:00:00+09:00",
    "pinned": true
+  },
+  {
+   "id": "youth:1309",
+   "source": "youth",
+   "source_name": "제주청년센터",
+   "category": "행사홍보",
+   "title": "제주4∙3평화재단 / 제4회 제주4∙3영화제(11.28.)",
+   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1309",
+   "date": "2026-11-16",
+   "dept": null,
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-18T09:00:00+09:00"
   },
   {
    "id": "jnu:283255",
@@ -2496,23 +2514,6 @@
    "first_seen": "2026-11-14T09:00:00+09:00"
   },
   {
-   "id": "youth:1304",
-   "source": "youth",
-   "source_name": "제주청년센터",
-   "category": "모집공고",
-   "title": "복합문화공간 라바르 / 예술로, 올레(~11.26.)",
-   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1304",
-   "date": "2026-11-12",
-   "dept": null,
-   "dept_board": null,
-   "deadline": "2026-11-26",
-   "deadline_src": "title",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-11-14T09:00:00+09:00",
-   "pinned": true
-  },
-  {
    "id": "youth:1303",
    "source": "youth",
    "source_name": "제주청년센터",
@@ -2523,6 +2524,22 @@
    "dept": null,
    "dept_board": null,
    "deadline": "2026-11-14",
+   "deadline_src": "title",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-14T09:00:00+09:00"
+  },
+  {
+   "id": "youth:1304",
+   "source": "youth",
+   "source_name": "제주청년센터",
+   "category": "모집공고",
+   "title": "복합문화공간 라바르 / 예술로, 올레(~11.26.)",
+   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1304",
+   "date": "2026-11-12",
+   "dept": null,
+   "dept_board": null,
+   "deadline": "2026-11-26",
    "deadline_src": "title",
    "attachments": [],
    "also_posted": [],
@@ -3101,22 +3118,6 @@
    "first_seen": "2026-11-05T09:00:00+09:00"
   },
   {
-   "id": "dormitory:282722",
-   "source": "dormitory",
-   "source_name": "학생생활관",
-   "category": null,
-   "title": "[11/3(화)] 학생생활관 1호관 전기보수공사에 따른 행정실 업무 일시 중단 알림",
-   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=282722",
-   "date": "2026-11-02",
-   "dept": "학생생활관",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-11-04T09:00:00+09:00"
-  },
-  {
    "id": "jedaero:PRM_000000000874",
    "source": "jedaero",
    "source_name": "제대로 산학1번지",
@@ -3143,6 +3144,22 @@
    "url": "https://lib.jejunu.ac.kr/",
    "date": "2026-11-02",
    "dept": null,
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-04T09:00:00+09:00"
+  },
+  {
+   "id": "dormitory:282722",
+   "source": "dormitory",
+   "source_name": "학생생활관",
+   "category": null,
+   "title": "[11/3(화)] 학생생활관 1호관 전기보수공사에 따른 행정실 업무 일시 중단 알림",
+   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=282722",
+   "date": "2026-11-02",
+   "dept": "학생생활관",
    "dept_board": null,
    "deadline": null,
    "deadline_src": null,
@@ -4168,7 +4185,7 @@
    "also_posted": [],
    "first_seen": "2026-09-03T09:00:00+09:00",
    "kind": "교육",
-   "state": "접수중"
+   "state": "접수마감"
   },
   {
    "id": "dormitory:279432",
