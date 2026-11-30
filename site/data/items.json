@@ -1,52 +1,52 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-11-30T06:18:11+09:00",
+ "generated_at": "2026-11-30T12:27:05+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 56
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 35
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 33
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 48
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 20
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-11-30T06:18:11+09:00",
+   "updated": "2026-11-30T12:27:05+09:00",
    "ok": true,
    "count": 23
   }
@@ -56,6 +56,143 @@
   "https://pharmacy.jejunu.ac.kr/pharmacy/community/notice.htm"
  ],
  "items": [
+  {
+   "id": "jnu:283850",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "장학",
+   "title": "2026학년도 수의과대학 행정실 국가근로 장학생 추가 모집",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283850",
+   "date": "2026-11-30",
+   "dept": "수의과대학 행정실",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "국가근로 장학생 신청서.hwpx",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283850&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "jnu:283848",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "[ 학생상담센터 ] [2026년 11월호 생명존중 카드뉴스] 청년기 정신건강의 중요성",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283848",
+   "date": "2026-11-30",
+   "dept": "학생상담센터",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "(붙임) 2026-11월 생명존중 카드뉴스.png",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283848&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "jnu:283843",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "장학",
+   "title": "[협성문화재단] 2027년 협성장학생 선발계획 알림",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283843",
+   "date": "2026-11-30",
+   "dept": "학생복지과(장학)",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "[협성문화재단] 2027년 부산.울산.경남지역 고교출신 대학생 협성장학생 선발계획.pdf",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283843&no=1"
+    },
+    {
+     "name": "[협성문화재단] 2027년 건설노동자 자녀 협성장학생 선발계획.pdf",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283843&no=2"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "intl:283851",
+   "source": "intl",
+   "source_name": "국제교류",
+   "category": null,
+   "title": "2026학년도 동계 단기 파견(어학연수, 단기교류) 선발자 안내(261126 OT자료)",
+   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=283851",
+   "date": "2026-11-30",
+   "dept": "관리자",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "2026학년도 동계 합격자 OT 자료.pdf",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283851&no=1"
+    },
+    {
+     "name": "서식.zip",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283851&no=2"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "intl:283842",
+   "source": "intl",
+   "source_name": "국제교류",
+   "category": null,
+   "title": "2026년 토익특별반 겨울학기 강좌 모집 안내",
+   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=283842",
+   "date": "2026-11-30",
+   "dept": "관리자",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "intl:283833",
+   "source": "intl",
+   "source_name": "국제교류",
+   "category": null,
+   "title": "(글로컬대학) 2026학년도 12월 내외국인 재학생 문화탐방 프로그램 참가자 모집",
+   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=283833",
+   "date": "2026-11-30",
+   "dept": "관리자",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "12월 문화탐방 포스터(한).jpg",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283833&no=1"
+    },
+    {
+     "name": "12월 문화탐방 포스터(영).jpg",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283833&no=2"
+    },
+    {
+     "name": "12월 문화탐방 포스터(중).jpg",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283833&no=3"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
   {
    "id": "jnu:283796",
    "source": "jnu",
@@ -1678,31 +1815,6 @@
    "first_seen": "2026-11-21T09:00:00+09:00"
   },
   {
-   "id": "jnu:283469",
-   "source": "jnu",
-   "source_name": "본부 공지사항",
-   "category": "일반",
-   "title": "단과대학(원)장 보직 임용 계획 공고",
-   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283469",
-   "date": "2026-11-19",
-   "dept": "교무과",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [
-    {
-     "name": "단과대학(원)장 공모계획 공고문(안).pdf",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283469&no=1"
-    },
-    {
-     "name": "제주대학교 단과대학(원)장 보직 임용에 관한 지침(2026.11.06.개정).hwp",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283469&no=2"
-    }
-   ],
-   "also_posted": [],
-   "first_seen": "2026-11-21T09:00:00+09:00"
-  },
-  {
    "id": "dormitory:283460",
    "source": "dormitory",
    "source_name": "학생생활관",
@@ -1845,6 +1957,31 @@
     {
      "name": "영사안전콜센터 홍보 리플릿.pdf",
      "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283464&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-21T09:00:00+09:00"
+  },
+  {
+   "id": "jnu:283469",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "단과대학(원)장 보직 임용 계획 공고",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283469",
+   "date": "2026-11-19",
+   "dept": "교무과",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "단과대학(원)장 공모계획 공고문(안).pdf",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283469&no=1"
+    },
+    {
+     "name": "제주대학교 단과대학(원)장 보직 임용에 관한 지침(2026.11.06.개정).hwp",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283469&no=2"
     }
    ],
    "also_posted": [],
@@ -2463,6 +2600,22 @@
    "first_seen": "2026-11-12T09:00:00+09:00"
   },
   {
+   "id": "youth:1300",
+   "source": "youth",
+   "source_name": "제주청년센터",
+   "category": "공지",
+   "title": "제주청년센터 /「청년DB 등록 이벤트」안내(~11.18.)",
+   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1300",
+   "date": "2026-11-10",
+   "dept": null,
+   "dept_board": null,
+   "deadline": "2026-11-18",
+   "deadline_src": "title",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-12T09:00:00+09:00"
+  },
+  {
    "id": "intl:283131",
    "source": "intl",
    "source_name": "국제교류",
@@ -2484,22 +2637,6 @@
      "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283131&no=2"
     }
    ],
-   "also_posted": [],
-   "first_seen": "2026-11-12T09:00:00+09:00"
-  },
-  {
-   "id": "youth:1300",
-   "source": "youth",
-   "source_name": "제주청년센터",
-   "category": "공지",
-   "title": "제주청년센터 /「청년DB 등록 이벤트」안내(~11.18.)",
-   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1300",
-   "date": "2026-11-10",
-   "dept": null,
-   "dept_board": null,
-   "deadline": "2026-11-18",
-   "deadline_src": "title",
-   "attachments": [],
    "also_posted": [],
    "first_seen": "2026-11-12T09:00:00+09:00"
   },
@@ -2538,22 +2675,6 @@
    "pinned": true
   },
   {
-   "id": "intl:283096",
-   "source": "intl",
-   "source_name": "국제교류",
-   "category": null,
-   "title": "🍊 [제주대 재학생 모집] 65명의 외국인 교환학생과 함께하는 감귤박람회! 🍊",
-   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=283096",
-   "date": "2026-11-09",
-   "dept": "관리자",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-11-11T09:00:00+09:00"
-  },
-  {
    "id": "library:7151",
    "source": "library",
    "source_name": "중앙도서관",
@@ -2586,6 +2707,38 @@
    "first_seen": "2026-11-11T09:00:00+09:00"
   },
   {
+   "id": "intl:283096",
+   "source": "intl",
+   "source_name": "국제교류",
+   "category": null,
+   "title": "🍊 [제주대 재학생 모집] 65명의 외국인 교환학생과 함께하는 감귤박람회! 🍊",
+   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=283096",
+   "date": "2026-11-09",
+   "dept": "관리자",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-11T09:00:00+09:00"
+  },
+  {
+   "id": "youth:1299",
+   "source": "youth",
+   "source_name": "제주청년센터",
+   "category": "행사홍보",
+   "title": "성산읍도시재생현장지원센터 / 제주도따이를 위한 찐 여행 '나도 관광객이다.'(~11.14.)",
+   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1299",
+   "date": "2026-11-06",
+   "dept": null,
+   "dept_board": null,
+   "deadline": "2026-11-14",
+   "deadline_src": "title",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-08T09:00:00+09:00"
+  },
+  {
    "id": "intl:282978",
    "source": "intl",
    "source_name": "국제교류",
@@ -2611,22 +2764,6 @@
      "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=282978&no=3"
     }
    ],
-   "also_posted": [],
-   "first_seen": "2026-11-08T09:00:00+09:00"
-  },
-  {
-   "id": "youth:1299",
-   "source": "youth",
-   "source_name": "제주청년센터",
-   "category": "행사홍보",
-   "title": "성산읍도시재생현장지원센터 / 제주도따이를 위한 찐 여행 '나도 관광객이다.'(~11.14.)",
-   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1&wr_id=1299",
-   "date": "2026-11-06",
-   "dept": null,
-   "dept_board": null,
-   "deadline": "2026-11-14",
-   "deadline_src": "title",
-   "attachments": [],
    "also_posted": [],
    "first_seen": "2026-11-08T09:00:00+09:00"
   },
