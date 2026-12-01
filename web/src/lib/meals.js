@@ -18,8 +18,22 @@ export function mealInfo(m) {
   return { slot, label, tags, quick };
 }
 
-// 메뉴 칸에 섞인 ★·※ 같은 기호만 있는 줄은 뺀다
-export const cleanMenu = (menu) => (menu || []).filter((x) => /[가-힣A-Za-z0-9]/.test(x));
+// 메뉴 칸에 섞인 ★·※ 같은 기호만 있는 줄은 빼고, "♥천원의아침밥♥백미밥" 같은 꾸밈 머리는 떼어 낸다
+export const cleanMenu = (menu) => (menu || [])
+  .map((x) => x.replace(/^[♥♡★☆※]+[^♥♡★☆※]*[♥♡★☆※]+\s*/, "").trim())
+  .filter((x) => /[가-힣A-Za-z0-9]/.test(x));
+
+// 크게 보일 메인 메뉴 고르기 (12/1 사용자: 흰밥 말고 메인 반찬을, 흰밥이 아닐 때만 밥을).
+// 학교·업체 식단은 대개 [밥, 국, 메인, 반찬…] 순이다. 맨 앞의 맨밥(백미밥·흑미밥·햇반 …)을 건너뛰고,
+// 건너뛰었으면 바로 뒤 국·탕·찌개·스프·죽·국수·소면도 건너뛴 첫 메뉴. 덮밥·카레라이스처럼 밥 요리가 맨 앞이면 그게 메인.
+const PLAIN_RICE = /^(\(우리쌀\))?(백미|쌀|흑미|보리|잡곡|현미|발아현미|기장|차조|귀리|수수|찹쌀|흰)?밥$|햇반$/;
+const SIDE_AFTER_RICE = /(국|(?<!그라)탕|찌개|스프|수프|장국|죽|국수|소면|면|지루)(\+.*)?$/;   // 그라탕은 메인. 면: 1호관 아침 뷔페의 당면·쌀국수면·라면면
+export function mainIndex(menu) {
+  let i = 0, skipped = false;
+  while (i < menu.length && PLAIN_RICE.test(menu[i].replace(/\s/g, ""))) { i++; skipped = true; }
+  if (skipped) while (i < menu.length && SIDE_AFTER_RICE.test(menu[i].replace(/\s/g, ""))) i++;
+  return i < menu.length ? i : 0;
+}
 
 // 지금 몇 시인지 (한국 시간)
 export function seoulHour() {

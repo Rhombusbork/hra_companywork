@@ -2,7 +2,7 @@
 // 홈 칸(작게 접힘)과 학식 화면(날짜 넘기기까지)에서 같이 쓴다.
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx.js";
-import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay } from "../lib/meals.js";
+import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay, mainIndex } from "../lib/meals.js";
 import { mdw, WD } from "../lib/util.js";
 
 export function useFavRest() {
@@ -28,6 +28,7 @@ export function MealBoard({ day, compact, hPx }) {
   const m = meals[cur];
   const info = m && mealInfo(m);
   const menu = m ? cleanMenu(m.menu) : [];
+  const mi = mainIndex(menu);
   const roomy = !compact || (hPx || 0) >= 250;
   const link = mealLink(r, m);
   // 1호관: 점심·저녁은 그날 인스타에 올라온다. 아직 없으면 그날 메뉴 공지(메뉴판 그림)와 인스타로
@@ -61,8 +62,8 @@ export function MealBoard({ day, compact, hPx }) {
             })}
           </div>
           <div className="mb-box" role="tabpanel">
-            <b className="mb-main">{menu[0] || "메뉴 없음"}</b>
-            {roomy && menu.length > 1 && <p className="mb-rest-list">{menu.slice(1).join(" , ")}</p>}
+            <b className="mb-main">{menu[mi] || "메뉴 없음"}</b>
+            {roomy && menu.length > 1 && <p className="mb-rest-list">{menu.filter((_, i) => i !== mi).join(" , ")}</p>}
             {(info.tags.length > 0 || link) && (
               <p className="mb-tags">
                 {info.tags.filter((t) => t !== "인스타").map((t) => <em key={t} className="mt-tag">{t === "천원" ? "천원의 아침밥" : t}</em>)}

@@ -1,6 +1,7 @@
 // 볼 것 고르기 카드 (맥킨지 뉴스레터 고르기 화면처럼):
 // 제목 · (얼마나 자주 올라오는지) · 한 줄 설명 · 오른쪽 위 ✓/+ · "미리보기 →" 로 최근 글 세 개.
 // 처음 설정과 설정 화면에서 같이 쓴다.
+import { cleanMenu, mainIndex } from "../lib/meals.js";
 import { useState } from "react";
 import { useApp } from "./ctx.js";
 import { inCatAny } from "../lib/logic.js";
@@ -86,7 +87,7 @@ export function RestaurantCards() {
         {D.cfg.restaurants.map((r) => {
           const m = D.meals.restaurants[r.id];
           const today = m && m.days && m.days[T];
-          const desc = today && today.length ? `오늘 ${today.map((x) => x.menu[0]).slice(0, 2).join(" · ")}` : r.id === "one" ? "천원의 아침밥 + 점심·저녁(업체 인스타 글)" : "오늘 식단 없음";
+          const desc = today && today.length ? `오늘 ${today.map((x) => { const mm = cleanMenu(x.menu); return mm[mainIndex(mm)]; }).slice(0, 2).join(" · ")}` : r.id === "one" ? "천원의 아침밥 + 점심·저녁(업체 인스타 글)" : "오늘 식단 없음";
           const isOn = draft.rest.includes(r.id);
           const extra = isOn ? (
             <button className={"fav-btn" + (fav === r.id ? " on" : "")} id={"fav-" + r.id} aria-pressed={fav === r.id} onClick={() => setDraft((dr) => ({ ...dr, mealFav: r.id }))}>
