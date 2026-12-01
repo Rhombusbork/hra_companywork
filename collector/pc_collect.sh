@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# PC 수집 (2026-12-01 사용자 결정): 학교 사이트가 GitHub 러너 연결을 끊어서, 학교 공지·학식·학사일정·공고문 읽기는
+# 사용자 PC 가 한다. 비서 엔진(~/personal_assistant/pa/hra_collect.py)이 하루 4번(07·12·17·22시 40분) 이 스크립트를 부른다.
+# 요청 규칙은 GitHub 때와 같다 (첫 페이지만, 요청 사이 2~3초, 하루 4번). GitHub 는 PC 가 5시간 안에 모았으면 건너뛰고,
+# 아니면 학교 밖 정보원만 모은다 (SKIP_SCHOOL, .github/workflows/collect.yml).
+#
+#   collector/pc_collect.sh          수집만
+#   collector/pc_collect.sh --ai     수집 + Claude 로 공고문 읽기 (비서 대시보드가 열려 있을 때만 엔진이 붙임)
+#
+# 사용자 작업 폴더(~/hra/companywork)는 건드리지 않는다. 따로 둔 worktree 에서 origin/main 을 받아 돌리고 main 에 push 한다.
+set -uo pipefail
+REPO="${HRA_REPO:-$HOME/hra/companywork}"
+BASE="${HRA_COLLECT_DIR:-$HOME/.local/share/hra_collect}"
+WT="$BASE/wt"
+V="$BASE/venv"
+AI="${1:-}"
+mkdir -p "$BASE"
+exec 9>"$BASE/lock"
+flock -n 9 || { echo "이미 도는 중"; exit 0; }
+echo "== PC 수집 $(date '+%m/%d %H:%M') ${AI}"
+
+[ -x "$V/bin/python" ] || python3 -m venv "$V" || exit 1
+git -C "$REPO" fetch -q origin main || { echo "GitHub 에 못 붙음"; exit 1; }
+[ -e "$WT/.git" ] || git -C "$REPO" worktree add -q --detach "$WT" origin/main || exit 1
+cd "$WT" || exit 1
+git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq && rm -rf ai_queue || exit 1
+"$V/bin/pip" -q install -r collector/requirements.txt || exit 1
+
+export COLLECTOR_BY=pc
+[ "$AI" = "--ai" ] && export AI_QUEUE=ai_queue
+"$V/bin/python" collector/collect.py
+st=$?
+
+n=$(ls ai_queue/*.txt 2>/dev/null | wc -l)
+if [ "$AI" = "--ai" ] && [ "$n" -gt 0 ]; then
+  # 공고문 글자는 남이 쓴 글이라 Claude 에게는 읽기와 ai_queue/out 쓰기만 준다 (Actions 와 같은 제한).
+  # 끝나면 ai_queue 밖에서 바뀐 것은 되돌리고, ai_merge.py 가 정해진 칸·값만 받는다.
+  echo "AI 줄: ${n}건"
+  keep="$BASE/data_keep"; rm -rf "$keep"; cp -r site/data "$keep"; mkdir -p ai_queue/out
+  CLAUDE="${CLAUDE_BIN:-$(command -v claude || ls -d "$HOME"/.vscode-server/extensions/anthropic.claude-code-*/resources/native-binary/claude 2>/dev/null | tail -1)}"
+  if [ -n "$CLAUDE" ]; then
+    timeout 900 "$CLAUDE" -p "collector/ai_prompt.md 를 읽고 그대로 따라라." --model sonnet --max-turns 60 \
+      --allowedTools "Read,Glob,Edit(ai_queue/out/**)" \
+      --disallowedTools "Bash,WebFetch,WebSearch,NotebookEdit,Task" > "$BASE/ai_last.log" 2>&1 \
+      || echo "AI 읽기 실패 (수집 데이터는 그대로)"
+  else
+    echo "claude 를 못 찾음 — AI 읽기 건너뜀"
+  fi
+  git checkout -q -- . && git clean -fdq -e ai_queue
+  rm -rf site/data && cp -r "$keep" site/data
+  "$V/bin/python" collector/ai_merge.py ai_queue || echo "AI 결과 넣기 실패 (수집 데이터는 그대로)"
+fi
+rm -rf ai_queue
+
+git add site/data
+if git diff --cached --quiet; then echo "바뀐 것 없음"; exit $st; fi
+git commit -q -m "data: PC 수집 $(TZ=Asia/Seoul date '+%m/%d %H:%M')"
+for i in 1 2 3; do
+  # 사이에 GitHub(1호관·학교 밖)가 데이터를 올렸으면 이쪽 데이터를 우선한다
+  git fetch -q origin main && git rebase -q -X theirs origin/main && git push -q origin HEAD:main && { echo "올림"; exit $st; }
+  git rebase --abort 2>/dev/null; sleep 5
+done
+echo "push 실패"; exit 1

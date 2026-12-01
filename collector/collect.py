@@ -44,6 +44,11 @@ PAUSE = 2.5
 NOW = datetime.now(KST).replace(microsecond=0)
 NOW_S = NOW.isoformat()
 TODAY = NOW.date()
+# 학교 CMS(본부·생활관·국제교류·진로취업·학과·학식·학사일정) 건너뛰기 (12/1). 학교가 GitHub 러너 연결을 끊어서,
+# 학교 쪽은 사용자 PC(비서 엔진, collector/pc_collect.sh)가 모으고 GitHub 는 학교 밖 정보원만 모은다.
+# 건너뛴 곳은 지난 데이터를 그대로 두고 실패로 치지 않는다. 누가 모았는지는 items.json 의 collector 에 남긴다.
+SKIP_SCHOOL = os.environ.get("SKIP_SCHOOL") == "1"
+COLLECTOR_BY = os.environ.get("COLLECTOR_BY", "manual")
 
 
 # ---------- 받기 ----------
@@ -953,6 +958,14 @@ def main():
     def run(sid, name, fn, label=None, allow_empty=False):
         """label 은 학과처럼 한 정보원(dept)에 게시판이 여럿일 때 어느 것인지."""
         who = f"{sid}({label})" if label else sid
+        if SKIP_SCHOOL and sid in school_sids:
+            if sid not in sources:   # 지난 데이터 그대로 (학과처럼 여러 번 불려도 한 번만)
+                old = dict(prev_src.get(sid) or {"name": name, "ok": True})
+                old["note"] = "학교 사이트는 PC 가 모음 (GitHub 는 건너뜀)"
+                sources[sid] = old
+                fresh[sid] = [it for it in prev["items"] if it["source"] == sid]
+                print(f"  {sid}: 건너뜀 (지난 {len(fresh[sid])}건 그대로)")
+            return
         cur = sources.get(sid)
         try:
             got = fn()
@@ -976,7 +989,8 @@ def main():
                                 "count": len(fresh.get(sid, []))}
             print(f"  {who}: 실패 {e}", file=sys.stderr)
 
-    print("공지")
+    school_sids = {b["id"] for b in cfg["boards"]} | {"dept"}
+    print("공지" + (" (학교 사이트 건너뜀)" if SKIP_SCHOOL else ""))
     for b in cfg["boards"]:
         run(b["id"], b["name"], lambda b=b: parse_artpq_table(f.get(b["url"]), b["url"], b["id"], b["name"], b.get("has_category", False)))
 
@@ -997,7 +1011,10 @@ def main():
         dept_names[d["board"]] = d["name"]
         run("dept", "학과 게시판", lambda d=d: parse_artpq_table(f.get(d["board"]), d["board"], "dept", "학과 게시판", dept_board=d["board"]), d["name"])
     dept_soft = {}
-    if cfg.get("dept_rotate"):
+    if SKIP_SCHOOL:
+        for b in prev.get("dept_boards", []):
+            dept_names.setdefault(b, board_name.get(b, b))
+    if cfg.get("dept_rotate") and not SKIP_SCHOOL:
         rot = sorted(b for b in board_name if b not in boards_done)
         slot = (NOW.timetuple().tm_yday * 4 + NOW.hour // 6) % 4      # 6시간마다 다음 묶음
         mine = [b for i, b in enumerate(rot) if i % 4 == slot]
@@ -1097,6 +1114,8 @@ def main():
     items_out = {
         "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
         "generated_at": NOW_S,
+        "collector": COLLECTOR_BY,
+        "school_at": NOW_S if not SKIP_SCHOOL else (prev.get("school_at") or prev.get("generated_at")),
         "sources": sources,
         "dept_boards": sorted(dept_names),  # 글을 모으는 학과 게시판 (화면이 '아직 안 모음' 안내에 씀)
         "items": uniq,
@@ -1110,6 +1129,11 @@ def main():
         r = {"label": m["label"], "source": m["url"]}
         if m.get("fallback"):
             r["fallback"] = m["fallback"]
+        if SKIP_SCHOOL and "jejunu.ac.kr" in m["url"]:
+            old = prev_meals["restaurants"].get(m["id"]) or {}
+            rest[m["id"]] = dict(old, label=m["label"], source=m["url"]) if old else dict(r, days={})
+            print(f"  {m['id']}: 건너뜀 (지난 식단 그대로)")
+            continue
         try:
             days = parse_meals(f.get(m["url"]), m, TODAY.year)
             if not days:
@@ -1143,7 +1167,9 @@ def main():
     print("학사일정")
     acad_out = None
     prev_acad = load_prev("academic.json")
-    if not prev_acad or (prev_acad.get("generated_at") or "")[:10] != TODAY.isoformat():  # 하루 한 번만 받는다
+    if SKIP_SCHOOL:
+        print("  건너뜀")
+    elif not prev_acad or (prev_acad.get("generated_at") or "")[:10] != TODAY.isoformat():  # 하루 한 번만 받는다
         years = [TODAY.year] + ([TODAY.year + 1] if TODAY.month >= 11 else [])
         events = []
         try:
@@ -1180,6 +1206,9 @@ def main():
     # 공고문 읽어 대상 조건 뽑기 (11/29 사용자 결정: 장학·모집 글은 본문·첨부까지 연다). 실패해도 수집은 성공으로 둔다
     print("공고문 조건")
     try:
+        if SKIP_SCHOOL:   # 공고문도 학교 사이트라 PC 가 읽는다. 지난 결과(conditions.json)는 그대로
+            raise SystemExit
+
         import conditions
         prev_c = load_prev("conditions.json") or {}
         prev_ai = prev_c.get("ai") or {}
@@ -1210,6 +1239,8 @@ def main():
             for d in OUT_DIRS:
                 (d / "items.json").write_text(json.dumps(items_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(f"  공고문에서 찾은 마감일 {n_dl}건")
+    except SystemExit:
+        print("  건너뜀")
     except Exception as e:
         print(f"  조건 읽기 실패 {type(e).__name__}: {e}"[:200], file=sys.stderr)
     try:
