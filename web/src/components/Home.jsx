@@ -206,7 +206,9 @@ export function Home() {
       <StaleNote />
       <Catbar current="home" />
       <NewSince />
+      <KeepStrip />
       <AskRecommend />
+      {L.eligHiddenCount() > 0 && <p className="elig-note">내게 해당하지 않는 글 {L.eligHiddenCount()}개를 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">나의 조건</a></p>}
       {!P.depts.length && <div className="dept-banner"><span>내 학과를 넣으면 학과 공지가 맨 위에 떠요</span><a className="btn primary" href="#dept">학과 넣기</a></div>}
 
       <div className={"edit-bar" + (editing ? " on" : "")}>
@@ -296,9 +298,6 @@ export function Home() {
         {!shown.length && <p className="empty">모든 칸을 숨겼어요. 위의 ‘칸 추가’에서 다시 꺼낼 수 있어요.</p>}
       </div>
       <SampleNote />
-      {/* 12/2 M1: 홈 화면에 추가 띠와 숨김 안내는 내용 아래로 (첫 화면은 내 것부터) */}
-      <KeepStrip />
-      {L.eligHiddenCount() > 0 && <p className="elig-note">내게 해당하지 않는 글 {L.eligHiddenCount()}개를 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">나의 조건</a></p>}
       <Footer />
     </>
   );

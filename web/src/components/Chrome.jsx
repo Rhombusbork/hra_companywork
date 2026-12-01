@@ -36,11 +36,7 @@ function MeChips() {
     me.year ? me.year + "학년" : null,
     me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null,
     me.gpa != null ? "평점 " + me.gpa : null].filter(Boolean);
-  if (!chips.length) {
-    // 처음 온 사람 (12/2 20 문서 ①): 무엇을 하는 곳인지 한 줄. 숫자는 데이터에서 센다
-    const boards = (D.deps || []).filter((x) => x.has_board).length;
-    const others = Object.keys((D.meta && D.meta.sources) || {}).filter((k) => k !== "dept").length;
-    return (
+  return (
       <span className="vp-line">
         <b>학과 게시판 {boards}곳 + 본부·생활관·국제교류 등 {others}곳을 하루 4번 모아요</b>
         <small>모든 글은 학교 원문으로 연결돼요 · 비공식 · <a href="#setup">내 학과·조건 넣기</a></small>

@@ -277,12 +277,13 @@ export function ScholTile({ hPx, full }) {
     <div className="t-list t-schol">
       {/* 12/2 M1: 조건 입력은 머리의 내 조건 줄과 장학 화면으로. 칸 안에는 결과만 */}
       <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.length : groups.yes.length}건</h2>{!need && <div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div>}</div><a href="#c-scholar">장학 전체 ›</a></div>
-      {need && <LossBox n={all.length} />}
-      {!need && soon.length > 0 && <SoonStrip items={soon} />}
-      {need ? null : groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
-      {!need && yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-      {!need && unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
-      {!need && unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      <MyCondInputs />
+      {need && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
+      {soon.length > 0 && <SoonStrip items={soon} />}
+      {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
+      {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
+      {unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
       {groups.no.length > 0 && (
         <>
