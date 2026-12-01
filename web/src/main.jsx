@@ -1,3 +1,4 @@
+import { ROOT } from "./lib/root.js";
 import { createRoot } from "react-dom/client";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
@@ -13,4 +14,4 @@ window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); wind
 
 createRoot(document.getElementById("app")).render(<App />);
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {});

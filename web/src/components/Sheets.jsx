@@ -1,3 +1,4 @@
+import { ROOT } from "../lib/root.js";
 // 상세 창(글 하나)과 북마크 서랍
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx.js";
@@ -112,7 +113,7 @@ function icsFile(D, P) {
 
 // 구독 주소 (북마크 창에서만 보여 준다. 예전엔 바닥글에 따로 있었다)
 export function subLinks(D, L) {
-  const base = new URL("data/feeds/", location.href).href;
+  const base = new URL(ROOT + "data/feeds/", location.href).href;
   const got = new Set(D.meta.dept_boards || []);
   const mine = L.myBoards().find((b) => b.board && got.has(b.board));
   const rss = [[base + "all.xml", "전체"], [base + "scholar.xml", "장학"]];

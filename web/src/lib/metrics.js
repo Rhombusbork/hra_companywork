@@ -37,6 +37,8 @@ export function onbVariant() {
   let q = null;
   try { q = (new URLSearchParams(location.search).get("v") || "").toLowerCase(); } catch (e) {}
   if (q === "a" || q === "b") { if (m.onb !== q) setMe({ onb: q }); return q; }
+  if (q === "d") return "b";   // d 판(마케팅 기법 판)은 늘 시작 전 한 장을 보여 준다. a·b 묶음은 건드리지 않음
+  if (q === "c") return "a";
   if (m.onb === "a" || m.onb === "b") return m.onb;
   const v = Math.random() < 0.5 ? "a" : "b";
   setMe({ onb: v });
