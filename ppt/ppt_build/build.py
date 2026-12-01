@@ -23,6 +23,20 @@ LABEL = 18    # 이름표
 BODY = 14     # 본문
 SRC = 11      # 보조 줄 (13.33in 기준 15pt)
 
+SHOTS = f'{PPT}/work/shots'
+
+def shot(s, name, x, y, w, h):
+    """캡처를 상자 안에 비율 그대로 넣는다. 캡처가 없으면 점선 자리를 남긴다."""
+    f = f'{SHOTS}/{name}'
+    if not os.path.exists(f):
+        return None
+    from PIL import Image
+    iw, ih = Image.open(f).size
+    r = min(w / iw, h / ih)
+    cw, ch = iw * r, ih * r
+    return s.picture(f, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, name=f'캡처 {name}')
+
+
 def ph(s, x, y, w, h, label):
     """캡처 자리 (사이트 디자인이 끝나면 여기에 넣는다)"""
     return s.shape('roundRect', x, y, w, h, line=LIGHT, lw=1.25, dash='dash',
@@ -37,7 +51,8 @@ s.retext('Google Shape;178;p38', 'HRA 20기 1조 · 기업실무 기획과제 �
          15, WHITE, FONT, align='l', anchor='ctr')
 s.move('Google Shape;178;p38', w=5.95)
 s.retext('Google Shape;182;p38', '2026. 12. 12.', 12, WHITE, FONT_SB, align='ctr', anchor='ctr')
-ph(s, 6.90, 1.10, 1.75, 3.78, '홈 화면\n캡처 자리')
+if shot(s, 'home.png', 6.90, 1.10, 1.75, 3.78) is None:
+    ph(s, 6.90, 1.10, 1.75, 3.78, '홈 화면\n캡처 자리')
 s.save()
 
 # ---------- 2컷 공지는 흩어져 있다 ----------
@@ -64,7 +79,8 @@ s = S(3)
 s.retext('Google Shape;588;p62', '76', NUM + 14, WHITE, FONT_KW, align='ctr', anchor='ctr')
 s.retext('Google Shape;589;p62', '2주 동안 올라온 본부 공지. 그중 장학은 4건이었다', BODY + 3, WHITE, FONT, align='ctr', anchor='t')
 s.remove('Google Shape;590;p62')
-ph(s, 2.15, 2.85, 5.70, 2.35, '장학 공지 목록 캡처 자리 — 마감일 칸이 없는 화면')
+if shot(s, 'school_list.png', 2.15, 2.85, 5.70, 2.35) is None:
+    ph(s, 2.15, 2.85, 5.70, 2.35, '학교 공지 목록 캡처 자리 — 마감일 칸이 없는 화면\n(shots/school_list.png 로 넣으면 들어간다)')
 s.t1(0.79, 5.25, 8.43, 0.33, '마감일 칸이 따로 있는 곳은 제대로 산학1번지 한 곳뿐이다', SRC, LIGHT, FONT, align='ctr')
 s.save()
 
@@ -123,7 +139,8 @@ el = s.retext('Google Shape;350;p52', '흩어진 게시판의 글을 모아\n마
               BODY + 2, WHITE, FONT, align='l', anchor='t', lnspc=140000)
 s.move(el, h=1.2)
 s.remove('Google Shape;351;p52')
-ph(s, 6.64, 1.09, 1.60, 3.46, '홈 화면\n캡처 자리')
+if shot(s, 'home.png', 6.64, 1.09, 1.60, 3.46) is None:
+    ph(s, 6.64, 1.09, 1.60, 3.46, '홈 화면\n캡처 자리')
 s.save()
 
 # ---------- 8컷 마감일을 어디서 읽었는지 ----------
@@ -132,7 +149,8 @@ s.retext('Google Shape;658;p66', '마감일을 어디서 읽었는지까지', TI
 s.retext('Google Shape;659;p66', '게시판 마감 칸 · 제목의 괄호 · 공고문 본문.\n틀린 마감일은 없는 것보다 해롭다',
          BODY + 3, WHITE, FONT, align='l', anchor='t', lnspc=140000)
 s.remove('Google Shape;660;p66')
-ph(s, 5.81, 0.75, 3.22, 4.10, '“가장 먼저 마감” 칸과\n마감일 꼬리표 캡처 자리')
+if shot(s, 'deadline.png', 5.81, 0.75, 3.22, 4.10) is None:
+    ph(s, 5.81, 0.75, 3.22, 4.10, '“가장 먼저 마감” 칸과\n마감일 꼬리표 캡처 자리')
 s.save()
 
 # ---------- 9컷 내 조건에 맞는 것만 ----------
@@ -195,7 +213,20 @@ for big, de, a, b in nums:
     s.retext(big, a, NUM - 12, WHITE, FONT_KW, align='l', anchor='ctr')
     s.retext(de, b, BODY, LIGHT, FONT, align='l', anchor='t')
 s.remove('Google Shape;364;p53')
-ph(s, 3.72, 1.45, 4.87, 2.80, '정보원별 막대 — 학과 131 만 귤색')
+# 정보원별 막대 (18 텍스트 Ⅲ-1, 12/1 저녁). 학과 하나만 귤색, 나머지 회색
+bars = [('학과 게시판', 131), ('본부 공지', 59), ('국제교류', 32), ('생활관', 31), ('도서관', 25),
+        ('제주청년센터', 23), ('진로취업', 17), ('위비티', 15), ('장학진흥원', 3), ('산학1번지', 2)]
+bx, by, bw, bh = 3.72, 1.40, 4.87, 3.00
+rowh = bh / len(bars)
+lab_w, maxv = 1.25, max(v for _, v in bars)
+for i, (nm, v) in enumerate(bars):
+    yy = by + i * rowh
+    s.t1(bx, yy + rowh * 0.12, lab_w, rowh * 0.8, nm, 9, LIGHT, FONT, align='r', anchor='ctr')
+    L = (bw - lab_w - 0.55) * v / maxv
+    s.shape('rect', bx + lab_w + 0.1, yy + rowh * 0.22, max(L, 0.03), rowh * 0.56,
+            fill=(ORANGE if i == 0 else '7E8DAA'), name=f'bar{i}')
+    s.t1(bx + lab_w + 0.16 + L, yy + rowh * 0.12, 0.5, rowh * 0.8, str(v), 9,
+         (ORANGE if i == 0 else LIGHT), FONT_SB, align='l', anchor='ctr')
 s.retext('Google Shape;363;p53', '11월 27일에는 200건이었다. 학과 게시판은 104곳을 네 묶음으로 나눠 돌아가며 받는다',
          SRC, LIGHT, FONT, align='l', anchor='ctr')
 s.save()
@@ -208,7 +239,8 @@ s.retext('Google Shape;231;p43', 'rhombusbork.github.io/hra_companywork\n\n처�
 s.move('Google Shape;230;p43', w=4.6)
 s.move('Google Shape;231;p43', w=4.6, h=2.6)
 s.remove('Google Shape;232;p43')
-ph(s, 5.75, 0.70, 3.55, 4.25, '화면 모음 캡처 자리\n(와이파이가 불안하면 녹화)')
+if shot(s, 'screens.png', 5.75, 0.70, 3.55, 4.25) is None:
+    ph(s, 5.75, 0.70, 3.55, 4.25, '화면 모음 캡처 자리\n(와이파이가 불안하면 녹화)')
 s.save()
 
 # ---------- 14컷 칭찬이 아니라 약속 ----------
