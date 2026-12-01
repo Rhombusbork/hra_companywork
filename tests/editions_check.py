@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import ui_check
 from playwright.sync_api import sync_playwright
 
-CASES = [("", "/site/"), ("?v=a", "/site/m1/"), ("?v=b", "/site/m1/"), ("?v=c", "/site/c/"), ("?v=d", "/site/d/")]
+CASES = [("", "/site/"), ("?v=a", "/site/m1/"), ("?v=b", "/site/m1/"), ("?v=c", "/site/c/"), ("?v=d", "/site/d/"), ("?v=e", "/site/e/"), ("?v=f", "/site/f/")]
 
 def main():
     srv, base = ui_check.serve()
@@ -30,7 +30,7 @@ def main():
                 pg.locator("[data-act=skip]").first.click(); pg.wait_for_timeout(1000)
             n = pg.locator(".item").count()
             checks = [(ok_path, f"주소 {pg.url[len(base):]}"), (n > 3, f"홈 글 {n}개"), (not errs, f"오류 {errs[:2]}")]
-            if q == "?v=d": checks.append((intro == 1, "d 판 시작 전 한 장"))
+            if q in ("?v=d", "?v=e", "?v=f"): checks.append((intro == 1, q[3:] + " 판 시작 전 한 장"))
             if q == "?v=c": checks.append((intro == 0, "c 판 시작 전 한 장 없음"))
             for ok, what in checks:
                 print(("  ok " if ok else "  ✗ ") + f"[{q or '원래'}] {what}")

@@ -4,7 +4,9 @@
 #   site/m1/       a·b 판    ← 브랜치 ed-m1  (M1 디자인 + 마케팅 + 처음 설정 그림 A/B)
 #   site/c/        c 판      ← 브랜치 ed-c   (원래 판 + 오늘 기능, 마케팅 없음)
 #   site/d/        d 판      ← 브랜치 main   (c + 마케팅 기법)
-# 링크: 그냥 주소 = 원래 판, ?v=a·b → m1/, ?v=c → c/, ?v=d → d/ (맨 위 index.html 의 작은 넘김 스크립트).
+#   site/e/        e 판      ← 브랜치 ed-e   (d + 12/2 밤 피드백, 21 문서)
+#   site/f/        f 판      ← 브랜치 ed-f   (a·b + 12/2 밤 피드백)
+# 링크: 그냥 주소 = 기본 판, ?v=a·b → m1/, ?v=c → c/, ?v=d → d/, ?v=e → e/, ?v=f → f/ (맨 위 index.html 의 작은 넘김 스크립트).
 # data·아이콘·sw.js·onb-schol.jpg 는 맨 위 것을 모든 판이 같이 쓴다.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,18 +25,18 @@ python3 - "$WT/ed-orig/site/index.html" "$REPO/site/index.html" <<'PY'
 import sys
 s = open(sys.argv[1], encoding="utf-8").read()
 redirect = ('<script>(function(){try{var v=(new URLSearchParams(location.search).get("v")||"").toLowerCase();'
-            'var m={a:"m1/",b:"m1/",c:"c/",d:"d/"};if(m[v])location.replace(m[v]+location.search+location.hash);}catch(e){}})();</script>')
+            'var m={a:"m1/",b:"m1/",c:"c/",d:"d/",e:"e/",f:"f/"};if(m[v])location.replace(m[v]+location.search+location.hash);}catch(e){}})();</script>')
 s = s.replace("<head>", "<head>\n" + redirect, 1)
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
-for pair in "ed-m1 m1" "ed-c c"; do
+for pair in "ed-m1 m1" "ed-c c" "ed-e e" "ed-f f"; do
   set -- $pair
   build "$1" "$2"
   rm -rf "$REPO/site/$2"; cp -r "$WT/$1/site/$2" "$REPO/site/$2"
 done
 (cd "$REPO/web" && ED=d npm run build >/dev/null)
 # 판마다 manifest: 홈 화면에 추가하면 그 판으로 열리게 (맨 위 manifest 는 원래 판을 연다)
-for ed in m1 c d; do
+for ed in m1 c d e f; do
   python3 - "$REPO/site/manifest.webmanifest" "$REPO/site/$ed" <<'PY'
 import json, sys, re
 m = json.load(open(sys.argv[1], encoding="utf-8")); d = sys.argv[2]
@@ -46,4 +48,4 @@ p = d + "/index.html"; s = open(p, encoding="utf-8").read()
 open(p, "w", encoding="utf-8").write(s.replace('href="../manifest.webmanifest"', 'href="manifest.webmanifest"'))
 PY
 done
-echo "판 빌드 끝: site/ (원래) · site/m1 (a·b) · site/c · site/d"
+echo "판 빌드 끝: site/ (기본) · site/m1 (a·b) · site/c · site/d · site/e · site/f"
