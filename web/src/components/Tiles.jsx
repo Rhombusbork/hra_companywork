@@ -1,3 +1,4 @@
+import { CatIcon } from "./icons.jsx";
 // 홈 칸 하나하나의 내용. 칸 크기(폭 w칸, 높이 px)에 맞춰 보여 줄 양을 바꾼다:
 // 작게 하면 숫자·제목만, 키우면 글이 더 많이 보인다.
 import { useApp } from "./ctx.js";
@@ -140,7 +141,7 @@ export function MealTile({ hPx }) {
   return (
     <div className="t-meal">
       <div className="b-head">
-        <span className="b-k"><span className="mono">MENU</span> {isT ? "오늘" : "내일"} 학식</span>
+        <span className="b-k"><CatIcon id="meal" /> {isT ? "오늘" : "내일"} 학식</span>
         <span className="seg mb-day" role="tablist" aria-label="날짜" onClick={(e) => e.stopPropagation()}>
           <button role="tab" aria-selected={isT} className={isT ? "on" : ""} onClick={() => setDay(L.T)}>오늘</button>
           <button role="tab" aria-selected={!isT} className={!isT ? "on" : ""} onClick={() => setDay(tmr)}>내일</button>
@@ -242,7 +243,7 @@ export function ScholTile({ hPx, full }) {
   const yesShown = take(groups.yes), unkShown = take(unk);
   return (
     <div className="t-list t-schol">
-      <div className="card-head"><div><h2>내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
+      <div className="card-head"><div><h2><CatIcon id="scholar" /> 내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
       <MyCondInputs />
       {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
       {soon.length > 0 && <SoonStrip items={soon} />}
@@ -418,7 +419,7 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
   const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
   return (
     <>
-      {title && <div className="card-head">{sub ? <div><h2>{title}</h2><div className="sub">{sub}</div></div> : <h2>{title}</h2>}{!full && n > limit && <a href={"#" + href}>전체 {n} ›</a>}</div>}
+      {title && <div className="card-head">{sub ? <div><h2>{cat && <CatIcon id={cat.id} />}{title}</h2><div className="sub">{sub}</div></div> : <h2>{cat && <CatIcon id={cat.id} />}{title}</h2>}{!full && n > limit && <a href={"#" + href}>전체 {n} ›</a>}</div>}
       {cat && cat.chips && (
         <div className="tagrow">
           <button className={"chip" + (sel === "all" ? " on" : "")} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>

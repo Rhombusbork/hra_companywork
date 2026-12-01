@@ -8,7 +8,7 @@ import { useApp } from "./ctx.js";
 import { catalog, mergedLayouts, BREAKPOINTS, COLS, ROW, GAP, px, SIZES, TONES, SHAPES } from "../lib/layout.js";
 import { TileBody, tileLimit } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer, SampleNote } from "./Chrome.jsx";
-import { Grid as GridIcon, Dots, Minus, Plus } from "./icons.jsx";
+import { Grid as GridIcon, Dots, Minus, Plus, CatIcon } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
 import { track, variant, me, setMe } from "../lib/metrics.js";
@@ -18,6 +18,18 @@ const strip = (ls) => Object.fromEntries(Object.entries(ls).map(([bp, l]) => [bp
 
 // 칸마다 기본 색: 마감은 파랑, 이번 주 수는 연하늘, 나머지는 흰색
 const AUTO_TONE = { urgent: "blue", count: "sky" };
+
+// 바로가기 줄 (12/1 D 시안): 장학·학식·학사·생활관·내 학과. 앱 아이콘처럼
+function QuickRow() {
+  const { P } = useApp();
+  const items = [["scholar", "장학", "#c-scholar"], ["meal", "학식", "#c-meal"], ["haksa", "학사", "#c-haksa"], ["dorm", "생활관", "#c-dorm"],
+    ["dept", "내 학과", P.depts.length ? "#c-dept" : "#dept"]];
+  return (
+    <nav className="quick-row" aria-label="바로가기">
+      {items.map(([id, label, href]) => <a key={id} href={href} className={"q-" + id}><span className="q-ico"><CatIcon id={id} /></span>{label}</a>)}
+    </nav>
+  );
+}
 
 // 다시 왔을 때: 지난번 들어온 뒤 새로 올라온 글이 몇 건인지 한 줄로 (내가 고른 것 안에서만)
 function NewSince() {
@@ -190,9 +202,10 @@ export function Home() {
 
   return (
     <>
-      <Header />
+      <Header home />
       <StaleNote />
       <Catbar current="home" />
+      <QuickRow />
       <NewSince />
       <KeepStrip />
       <AskRecommend />
@@ -251,7 +264,7 @@ export function Home() {
             const list = w.id === "dept" || w.id === "kw" || !!w.cat;
             return (
               <div key={w.id} className="g-item" onPointerDown={onDown} onPointerMove={cancelPress} onPointerUp={cancelPress} onPointerCancel={cancelPress}>
-                <section className={`b-tile tile-${w.cat ? "cat" : w.id} tone-${tone} shape-${lk.shape}${list ? " is-list" : ""}${w.id === "dept" ? " is-main" : ""} w${l.w}`} aria-label={w.title}>
+                <section className={`b-tile w-${w.cat ? "c-" + w.cat.id : w.id} tile-${w.cat ? "cat" : w.id} tone-${tone} shape-${lk.shape}${list ? " is-list" : ""}${w.id === "dept" ? " is-main" : ""} w${l.w}`} aria-label={w.title}>
                   <TileBody w={w} hPx={px(l.h)} used={usedFor[w.id]} />
                 </section>
                 {editing && <div className="edit-cover" aria-hidden="true" />}

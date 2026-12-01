@@ -8,13 +8,13 @@ import { Star, Search, Gear } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
-export function Header({ title }) {
+export function Header({ title, home }) {
   const { D, P, openBm } = useApp();
   const g = D.meta.generated_at;
   const n = Object.keys(P.bm || {}).length;
   return (
-    <header className="top">
-      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></div>
+    <header className={"top" + (home ? " home-band" : "")}>
+      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>{home ? "공지·장학·학식 한 화면 · " : ""}마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></div>
       <div className="top-btns">
         <button className="icon-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
           <Star on={false} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>

@@ -20,3 +20,17 @@ export const Dots = () => <S size={18} sw={2.4}><path d="M6 12h.01M12 12h.01M18 
 export const Minus = () => <S size={14} sw={2.6}><path d="M6 12h12" /></S>;
 export const Plus = () => <S size={16} sw={2.2}><path d="M12 6v12M6 12h12" /></S>;
 export const Move = () => <S size={14} sw={2}><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" /></S>;
+
+// 분류 아이콘 (12/1 D 시안): 바로가기 줄과 칸 머리에. 선 굵기 2, currentColor
+const CAT_PATHS = {
+  scholar: <><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c3 2 9 2 12 0v-5" /></>,
+  meal: <><path d="M4 13h16a8 8 0 0 1-16 0z" /><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4" /></>,
+  haksa: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
+  dorm: <><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-5h4v5" /></>,
+  dept: <><path d="M4 20V9l8-5 8 5v11" /><path d="M8 20v-6M12 20v-6M16 20v-6" /></>,
+};
+export function CatIcon({ id }) {
+  const d = CAT_PATHS[id];
+  if (!d) return null;
+  return <svg className="cat-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+}

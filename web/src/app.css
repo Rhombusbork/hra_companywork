@@ -726,3 +726,27 @@ input[type="search"]:focus, input[type="text"]:focus, textarea:focus { border-co
 .stale-note.big a { color: inherit; font-weight: 700; }
 :root[data-theme="dark"] .stale-note.big { background: #3a2e10; color: #ffd98a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stale-note.big { background: #3a2e10; color: #ffd98a; } }
+
+/* ===== D 시안 (12/1): 홈 머리 제주대 색 띠, 바로가기 줄, 학식·장학 칸만 모양 다르게 ===== */
+.top.home-band { background: linear-gradient(120deg, #042880, #0e6fc1 62%, #049edc); color: #fff; border-radius: 0 0 var(--r) var(--r); padding-bottom: var(--s3); }
+.top.home-band .brand h1 { color: #fff; }
+.top.home-band .brand h1::after { background: #9fd3f7; }
+.top.home-band .brand small, .top.home-band .brand small .mono { color: rgba(255, 255, 255, .88); }
+.top.home-band .icon-btn { background: rgba(255, 255, 255, .16); color: #fff; border-color: transparent; }
+.quick-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: var(--s3) 0 var(--s2); }
+.quick-row a { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--fg-2); text-decoration: none; }
+.quick-row .q-ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; }
+.quick-row .q-ico .cat-ico { width: 22px; height: 22px; }
+.q-scholar .q-ico { background: var(--acad-soft); color: var(--acad); }
+.q-meal .q-ico { background: var(--due-soft); color: var(--due); }
+.q-haksa .q-ico { background: var(--accent-soft); color: var(--accent); }
+.q-dorm .q-ico { background: var(--sky-soft); color: var(--sky); }
+.q-dept .q-ico { background: var(--surface-2, #eef2f7); color: var(--ink); }
+.quick-row a:focus-visible .q-ico { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cat-ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px; flex: none; }
+.b-tile.w-meal { background: var(--due-soft); border-color: transparent; }
+.b-tile.w-meal .b-k { color: var(--due); }
+.b-tile.w-meal .mb-main { font-size: 19px; font-weight: 800; }
+.b-tile.w-schol { box-shadow: inset 0 0 0 2px var(--acad); }
+.b-tile.w-schol .card-head h2 { color: var(--acad); }
+.w-c-scholar .card-head h2, .w-c-haksa .card-head h2, .w-c-dorm .card-head h2 { display: flex; align-items: center; }
