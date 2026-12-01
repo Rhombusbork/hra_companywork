@@ -18,6 +18,7 @@ NAVY = '042880'   # 기본
 BLUE = '0E6FC1'
 SKY = '049EDC'
 TINT = 'E5F3FB'
+LIGHT = 'A9D9F3'   # 어두운 바탕 위 보조 글씨 (SKY 는 바탕과 붙어 안 읽힌다)
 ORANGE = 'F2711C'  # 강조. 한 장에 한 곳만
 GREY2 = '5A6474'
 
@@ -91,7 +92,8 @@ class Slide:
         """runs: list of paragraphs; each paragraph = (align, [ (text, size, color, font) ... ], lnspc)"""
         out = []
         for algn, rs, lnspc in runs:
-            ppr = f'<a:pPr algn="{algn}"><a:lnSpc><a:spcPct val="{lnspc}"/></a:lnSpc></a:pPr>'
+            ppr = (f'<a:pPr algn="{algn}" indent="0" marL="0"><a:lnSpc><a:spcPct val="{lnspc}"/></a:lnSpc>'
+                   f'<a:buNone/></a:pPr>')
             rr = ''
             for (t, sz, col, font) in rs:
                 t = t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
@@ -324,6 +326,18 @@ class Slide:
                 shutil.copyfile(img_path, dst)
                 return el
         raise KeyError(f'{name} 의 rId {rid} 를 rels 에서 못 찾음')
+
+    def set_fill(self, name, color):
+        """템플릿 도형의 채우기 색을 바꾼다 (배경판 등)."""
+        el = self.get(name)
+        spPr = el.find('p:spPr', ns)
+        for tag in ('a:solidFill', 'a:noFill', 'a:gradFill', 'a:blipFill', 'a:pattFill'):
+            old = spPr.find(tag, ns)
+            if old is not None:
+                spPr.remove(old)
+        frag = etree.fromstring(f'<a:solidFill xmlns:a="{A}"><a:srgbClr val="{color}"/></a:solidFill>')
+        spPr.find('a:prstGeom', ns).addnext(frag)
+        return el
 
     def fill_picture(self, name, img_path):
         """도형(둥근 사각형 등)의 채우기를 캡처 그림으로 바꾼다."""

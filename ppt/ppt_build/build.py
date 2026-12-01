@@ -8,6 +8,7 @@
 import os, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from lib import ns
 
 W = os.path.dirname(os.path.abspath(__file__))
 PPT = os.path.dirname(W)
@@ -15,25 +16,28 @@ DECK = f'{PPT}/work/deck'
 S = lambda n: Slide(f'{DECK}/ppt/slides/slide{n}.xml')
 
 # 캔버스 10 x 5.625in (보통 13.33in 의 0.75배) → 글씨는 0.75 를 곱해 생각한다
-KW = 40       # 키워드 (13.33in 기준 53pt)
+KW = 44       # 키워드 (13.33in 기준 59pt)
 NUM = 54      # 큰 숫자
-TITLE = 26    # 장 제목
-LABEL = 15    # 이름표
-BODY = 11
-SRC = 8
+TITLE = 28    # 장 제목
+LABEL = 18    # 이름표
+BODY = 14     # 본문
+SRC = 11      # 보조 줄 (13.33in 기준 15pt)
 
 def ph(s, x, y, w, h, label):
     """캡처 자리 (사이트 디자인이 끝나면 여기에 넣는다)"""
-    return s.shape('roundRect', x, y, w, h, line=SKY, lw=1.25, dash='dash',
-                   adj={'adj': 4000}, text=label, size=BODY, tcolor=SKY, name='캡처자리')
+    return s.shape('roundRect', x, y, w, h, line=LIGHT, lw=1.25, dash='dash',
+                   adj={'adj': 4000}, text=label, size=BODY, tcolor=LIGHT, name='캡처자리')
 
 # ---------- 1컷 표지 ----------
 s = S(1)
-s.retext('Google Shape;177;p38', '제주대 모아보기', 46, WHITE, FONT_KW, align='l', anchor='b')
+s.remove('Google Shape;175;p38')          # ATM 결제 사진 (주제와 무관)
+s.set_fill('Google Shape;176;p38', '0E2A75')   # 레이아웃의 도시 사진을 덮는다
+s.retext('Google Shape;177;p38', '제주대 모아보기', 52, WHITE, FONT_KW, align='l', anchor='b')
 s.retext('Google Shape;178;p38', 'HRA 20기 1조 · 기업실무 기획과제 — 바이브코딩을 활용한 제주 로컬 웹서비스 MVP',
-         13, WHITE, FONT, align='l', anchor='ctr')
-s.retext('Google Shape;182;p38', '2026. 12. 12.', 11, WHITE, FONT_SB, align='ctr', anchor='ctr')
-ph(s, 7.05, 1.25, 1.55, 3.35, '홈 화면\n캡처 자리')
+         15, WHITE, FONT, align='l', anchor='ctr')
+s.move('Google Shape;178;p38', w=5.95)
+s.retext('Google Shape;182;p38', '2026. 12. 12.', 12, WHITE, FONT_SB, align='ctr', anchor='ctr')
+ph(s, 6.90, 1.10, 1.75, 3.78, '홈 화면\n캡처 자리')
 s.save()
 
 # ---------- 2컷 공지는 흩어져 있다 ----------
@@ -46,18 +50,22 @@ pairs = [('Google Shape;416;p57', 'Google Shape;412;p57', '본부 공지', '2주
          ('Google Shape;420;p57', 'Google Shape;414;p57', '국제교류본부', '교환학생·어학연수'),
          ('Google Shape;421;p57', 'Google Shape;415;p57', '중앙도서관', '교육·행사')]
 for nm, de, a, b in pairs:
-    s.retext(nm, a, LABEL, WHITE, FONT_SB, align='ctr', anchor='ctr')
-    s.retext(de, b, BODY, WHITE, FONT, align='ctr', anchor='t')
-s.t1(0.79, 4.78, 8.43, 0.3, '+ 제대로 산학1번지 · 학교 밖까지 보면 45곳', SRC + 2, SKY, FONT, align='ctr')
+    el = s.retext(nm, a, LABEL + 2, WHITE, FONT_KW, align='ctr', anchor='ctr')
+    s.move(el, x=float(s.get(nm).find('.//a:off', ns).get('x')) / 914400 - 0.3, w=2.6)
+    s.retext(de, b, BODY - 1, LIGHT, FONT, align='ctr', anchor='t')
+for g in ('Google Shape;422;p57', 'Google Shape;425;p57', 'Google Shape;428;p57',
+          'Google Shape;432;p57', 'Google Shape;435;p57', 'Google Shape;436;p57'):
+    s.remove(g)              # 트로피·별 아이콘은 뜻이 안 맞는다
+s.t1(0.79, 4.80, 8.43, 0.35, '+ 제대로 산학1번지 · 학교 밖까지 보면 45곳', SRC, LIGHT, FONT, align='ctr')
 s.save()
 
 # ---------- 3컷 마감일이 숨어 있다 ----------
 s = S(3)
 s.retext('Google Shape;588;p62', '76', NUM + 14, WHITE, FONT_KW, align='ctr', anchor='ctr')
-s.retext('Google Shape;589;p62', '2주 동안 올라온 본부 공지. 그중 장학은 4건이었다', BODY + 1, WHITE, FONT, align='ctr', anchor='t')
+s.retext('Google Shape;589;p62', '2주 동안 올라온 본부 공지. 그중 장학은 4건이었다', BODY + 3, WHITE, FONT, align='ctr', anchor='t')
 s.remove('Google Shape;590;p62')
 ph(s, 2.15, 2.85, 5.70, 2.35, '장학 공지 목록 캡처 자리 — 마감일 칸이 없는 화면')
-s.t1(0.79, 5.28, 8.43, 0.3, '마감 칸이 따로 있는 곳은 제대로 산학1번지 한 곳뿐이다', SRC + 2, SKY, FONT, align='ctr')
+s.t1(0.79, 5.25, 8.43, 0.33, '마감일 칸이 따로 있는 곳은 제대로 산학1번지 한 곳뿐이다', SRC, LIGHT, FONT, align='ctr')
 s.save()
 
 # ---------- 4컷 같은 글이 세 번 ----------
@@ -67,43 +75,53 @@ cols = [('Google Shape;642;p65', 'Google Shape;646;p65', 'Google Shape;639;p65',
         ('Google Shape;643;p65', 'Google Shape;647;p65', 'Google Shape;640;p65', '약학대학', '282815', '학과 게시판에 다시'),
         ('Google Shape;644;p65', 'Google Shape;648;p65', 'Google Shape;641;p65', '간호학과', '282825', '또 다시')]
 for num, nm, de, a, b, c in cols:
-    s.retext(num, a, LABEL, WHITE, FONT_SB, align='l', anchor='ctr')
-    s.retext(nm, b, LABEL + 3, SKY, FONT_KW, align='l', anchor='ctr')
-    s.retext(de, c, BODY, WHITE, FONT, align='l', anchor='t')
-s.remove('Google Shape;645;p65', 'Google Shape;649;p65', 'Google Shape;638;p65', 'Google Shape;653;p65')
-s.t1(0.78, 4.75, 8.43, 0.6,
+    el = s.retext(num, a, LABEL + 2, WHITE, FONT_KW, align='l', anchor='ctr')
+    s.move(el, w=1.97)
+    el = s.retext(nm, b, LABEL + 6, LIGHT, FONT_KW, align='l', anchor='ctr')
+    s.move(el, y=2.78, h=0.55)
+    el = s.retext(de, c, BODY, WHITE, FONT, align='l', anchor='t')
+    s.move(el, y=3.42, h=0.7)
+s.remove('Google Shape;645;p65', 'Google Shape;649;p65', 'Google Shape;638;p65',
+         'Google Shape;650;p65', 'Google Shape;651;p65', 'Google Shape;652;p65', 'Google Shape;653;p65')
+s.t1(0.78, 4.52, 8.43, 0.8,
      '학과 게시판만 보는 학생은 본부 글을 놓치고, 여러 곳을 보는 학생은 같은 글을 세 번 본다.\n거꾸로 학과 게시판에만 올라오는 글도 있다',
-     BODY, WHITE, FONT, align='l', lnspc=130000)
+     BODY, LIGHT, FONT, align='l', lnspc=135000)
 s.save()
 
 # ---------- 5컷 학생들도 같은 말을 한다 ----------
 s = S(5)
 s.retext('Google Shape;392;p56', '학생들도 같은 말을 한다', TITLE, WHITE, FONT_KW, align='l', anchor='ctr')
-s.retext('Google Shape;394;p56', '“등록금 환불 관련 공지는 어디서 볼 수 있을까요?? ㅠㅠ 못 찾겠어서”', LABEL, WHITE, FONT, align='l', anchor='ctr')
-s.retext('Google Shape;396;p56', '에브리타임 제주대 · 11/26 · 댓글 0', BODY, SKY, FONT, align='l', anchor='ctr')
-s.retext('Google Shape;393;p56', '“아니 긱사 신청 어디서 하는 거임”', LABEL, WHITE, FONT, align='l', anchor='ctr')
-s.retext('Google Shape;395;p56', '에브리타임 제주대 · 6/19', BODY, SKY, FONT, align='l', anchor='ctr')
-s.t1(0.79, 4.85, 8.43, 0.45,
-     '6~11월 글 일곱 개가 모두 “어디서 보나요”였다  ·  장학금 미신청자의 40%가 “있는지 몰랐다” (서강동문장학회 2020, 학부생 352명)',
-     SRC + 2, SKY, FONT, align='l')
+s.retext('Google Shape;394;p56', '“등록금 환불 관련 공지는 어디서 볼 수 있을까요?? ㅠㅠ 못 찾겠어서”', LABEL + 2, WHITE, FONT, align='l', anchor='ctr')
+s.retext('Google Shape;396;p56', '에브리타임 제주대 · 11/26 · 댓글 0', BODY - 1, LIGHT, FONT, align='l', anchor='ctr')
+s.retext('Google Shape;393;p56', '“아니 긱사 신청 어디서 하는 거임”', LABEL + 2, WHITE, FONT, align='l', anchor='ctr')
+s.retext('Google Shape;395;p56', '에브리타임 제주대 · 6/19', BODY - 1, LIGHT, FONT, align='l', anchor='ctr')
+s.remove('Google Shape;397;p56', 'Google Shape;400;p56')     # 말풍선 아이콘
+s.t1(0.79, 4.80, 8.43, 0.5,
+     '6~11월 글 일곱 개가 모두 “어디서 보나요”였다  ·  장학금 미신청자의 40%가 “있는지 몰랐다”\n서강동문장학회 2020, 학부생 352명',
+     SRC, LIGHT, FONT, align='l', lnspc=135000)
 s.save()
 
 # ---------- 6컷 관광 → 제주대 ----------
 s = S(6)
 s.remove('Google Shape;268;p47')
-s.retext('Google Shape;269;p47', '관광', KW, GREY, FONT_KW, align='l', anchor='ctr')
-s.retext('Google Shape;270;p47', '비짓제주·플레이제주가 이미 있다. 인스타·여러 사이트·렌터카까지 이미 홍보하고 있었다',
-         BODY + 1, GREY, FONT, align='l', anchor='t')
-s.retext('Google Shape;272;p47', '제주대', KW, WHITE, FONT_KW, align='l', anchor='ctr')
-s.retext('Google Shape;271;p47', '내가 다니는 학교다. 1년에 몇 번이 아니라 학기마다, 매주 겪는다',
-         BODY + 1, WHITE, FONT, align='l', anchor='t')
+el = s.retext('Google Shape;269;p47', '관광', KW, GREY, FONT_KW, align='l', anchor='ctr')
+s.move(el, x=1.10, y=0.70, w=7.8, h=1.00)
+el = s.retext('Google Shape;270;p47', '비짓제주·플레이제주가 이미 있다.\n인스타·여러 사이트·렌터카까지 이미 홍보하고 있었다',
+              BODY + 1, GREY, FONT, align='l', anchor='t', lnspc=135000)
+s.move(el, x=1.10, y=1.80, w=7.8, h=0.90)
+el = s.retext('Google Shape;272;p47', '제주대', KW, WHITE, FONT_KW, align='l', anchor='ctr')
+s.move(el, x=1.10, y=3.00, w=7.8, h=1.00)
+el = s.retext('Google Shape;271;p47', '내가 다니는 학교다. 1년에 몇 번이 아니라 학기마다, 매주 겪는다',
+              BODY + 1, WHITE, FONT, align='l', anchor='t')
+s.move(el, x=1.10, y=4.10, w=7.8, h=0.60)
 s.save()
 
 # ---------- 7컷 한 화면에 ----------
 s = S(7)
 s.retext('Google Shape;349;p52', '학과만 넣으면 한 화면에', TITLE, WHITE, FONT_KW, align='l', anchor='ctr')
-s.retext('Google Shape;350;p52', '흩어진 게시판의 글을 모아 마감이 가까운 순으로 보여 준다. 로그인은 없다',
-         BODY + 1, WHITE, FONT, align='l', anchor='t')
+el = s.retext('Google Shape;350;p52', '흩어진 게시판의 글을 모아\n마감이 가까운 순으로 보여 준다. 로그인은 없다',
+              BODY + 2, WHITE, FONT, align='l', anchor='t', lnspc=140000)
+s.move(el, h=1.2)
 s.remove('Google Shape;351;p52')
 ph(s, 6.64, 1.09, 1.60, 3.46, '홈 화면\n캡처 자리')
 s.save()
@@ -112,7 +130,7 @@ s.save()
 s = S(8)
 s.retext('Google Shape;658;p66', '마감일을 어디서 읽었는지까지', TITLE + 4, WHITE, FONT_KW, align='l', anchor='ctr')
 s.retext('Google Shape;659;p66', '게시판 마감 칸 · 제목의 괄호 · 공고문 본문.\n틀린 마감일은 없는 것보다 해롭다',
-         BODY + 2, WHITE, FONT, align='l', anchor='t', lnspc=140000)
+         BODY + 3, WHITE, FONT, align='l', anchor='t', lnspc=140000)
 s.remove('Google Shape;660;p66')
 ph(s, 5.81, 0.75, 3.22, 4.10, '“가장 먼저 마감” 칸과\n마감일 꼬리표 캡처 자리')
 s.save()
@@ -127,11 +145,16 @@ three = [('Google Shape;322;p51', 'Google Shape;320;p51', 'Google Shape;321;p51'
          ('Google Shape;328;p51', 'Google Shape;326;p51', 'Google Shape;327;p51',
           '✗', '안 맞음', '접어 둔다. 펼쳐서 볼 수 있다')]
 for mark, big, de, a, b, c in three:
-    s.retext(mark, a, LABEL, SKY, FONT_SB, align='ctr', anchor='ctr')
-    s.retext(big, b, LABEL + 5, WHITE, FONT_KW, align='ctr', anchor='ctr')
-    s.retext(de, c, BODY, WHITE, FONT, align='ctr', anchor='t')
-s.t1(0.79, 4.85, 8.43, 0.3, '조건은 장학·모집 글의 공고문 본문과 첨부(PDF·한글)에서 읽고, 근거 문장을 함께 보여 준다',
-     SRC + 2, SKY, FONT, align='ctr')
+    el = s.retext(mark, b, LABEL + 6, WHITE, FONT_KW, align='ctr', anchor='ctr')   # 위: 분류 이름
+    s.move(el, y=1.55, h=0.6)
+    el = s.retext(de, c, BODY, LIGHT, FONT, align='ctr', anchor='t', lnspc=135000) # 가운데: 설명
+    s.move(el, y=2.90, h=1.0)
+    el = s.retext(big, a, LABEL + 10, SKY, FONT_KW, align='ctr', anchor='ctr')     # 아래: ✓ ? ✗
+    s.move(el, y=2.25, h=0.6)
+for g in ('Google Shape;330;p51', 'Google Shape;336;p51', 'Google Shape;337;p51'):
+    s.remove(g)                     # 엄지척·로켓·하트 아이콘
+s.t1(0.79, 4.70, 8.43, 0.5, '조건은 장학·모집 글의 공고문 본문과 첨부(PDF·한글)에서 읽고,\n조건을 읽은 근거 문장을 함께 보여 준다',
+     SRC, LIGHT, FONT, align='ctr', lnspc=135000)
 s.save()
 
 # ---------- 10컷 서버도 DB도 로그인도 없이 ----------
@@ -142,10 +165,12 @@ steps = [('Google Shape;642;p65', 'Google Shape;646;p65', 'Google Shape;639;p65'
          ('Google Shape;644;p65', 'Google Shape;648;p65', 'Google Shape;641;p65', '03.', 'JSON 파일', 'DB 없이 저장소에 함께'),
          ('Google Shape;645;p65', 'Google Shape;649;p65', 'Google Shape;638;p65', '04.', 'Pages → 휴대폰', '설정은 브라우저에만')]
 for num, nm, de, a, b, c in steps:
-    s.retext(num, a, BODY + 1, SKY, FONT_SB, align='l', anchor='ctr')
-    s.retext(nm, b, LABEL, WHITE, FONT_KW, align='l', anchor='ctr')
-    s.retext(de, c, BODY, WHITE, FONT, align='l', anchor='t')
-s.t1(0.78, 4.80, 8.43, 0.35, '운영비 0원 · GitHub 무료 기능만 썼다', LABEL - 2, ORANGE, FONT_SB, align='r')
+    s.retext(num, a, BODY, LIGHT, FONT_SB, align='l', anchor='ctr')
+    el = s.retext(nm, b, LABEL, WHITE, FONT_KW, align='l', anchor='ctr')
+    s.move(el, y=3.05, h=0.5)
+    el = s.retext(de, c, BODY - 1, LIGHT, FONT, align='l', anchor='t', lnspc=135000)
+    s.move(el, y=3.62, h=0.8)
+s.t1(0.78, 4.70, 8.43, 0.4, '운영비 0원 · GitHub 무료 기능만 썼다', LABEL, ORANGE, FONT_KW, align='r')
 s.save()
 
 # ---------- 11컷 학교 사이트 예절 ----------
@@ -155,9 +180,9 @@ rows = [('Google Shape;596;p63', 'Google Shape;595;p63', '하루 4번', '학교 
         ('Google Shape;599;p63', 'Google Shape;600;p63', '13번', '한 바퀴에 학교 사이트로 가는 요청. 30초쯤 걸린다')]
 for big, de, a, b in rows:
     s.retext(big, a, NUM - 10, WHITE, FONT_KW, align='l', anchor='ctr')
-    s.retext(de, b, BODY + 1, WHITE, FONT, align='l', anchor='ctr')
-s.t1(2.75, 5.18, 6.00, 0.3, 'robots.txt 는 전체 차단이다. 한 번 요청을 몰아 보내 연결이 끊긴 뒤, “하루 4번”을 문서가 아니라 설정에 적었다',
-     SRC, SKY, FONT, align='l')
+    s.retext(de, b, BODY, LIGHT, FONT, align='l', anchor='ctr')
+s.t1(2.75, 5.12, 6.40, 0.45, 'robots.txt 는 전체 차단이다. 한 번 요청을 몰아 보내 연결이 끊긴 뒤,\n“하루 4번”을 문서가 아니라 설정에 적었다',
+     SRC, LIGHT, FONT, align='l', lnspc=135000)
 s.save()
 
 # ---------- 12컷 지금 들어오는 글 ----------
@@ -167,21 +192,23 @@ nums = [('Google Shape;357;p53', 'Google Shape;358;p53', '338', '공지 (12/1 �
         ('Google Shape;359;p53', 'Google Shape;361;p53', '131', '학과 게시판 26곳'),
         ('Google Shape;360;p53', 'Google Shape;362;p53', '67', '학사일정 · 학식 4곳')]
 for big, de, a, b in nums:
-    s.retext(big, a, NUM - 16, WHITE, FONT_KW, align='l', anchor='ctr')
-    s.retext(de, b, BODY, WHITE, FONT, align='l', anchor='t')
+    s.retext(big, a, NUM - 12, WHITE, FONT_KW, align='l', anchor='ctr')
+    s.retext(de, b, BODY, LIGHT, FONT, align='l', anchor='t')
 s.remove('Google Shape;364;p53')
 ph(s, 3.72, 1.45, 4.87, 2.80, '정보원별 막대 — 학과 131 만 귤색')
 s.retext('Google Shape;363;p53', '11월 27일에는 200건이었다. 학과 게시판은 104곳을 네 묶음으로 나눠 돌아가며 받는다',
-         SRC + 2, SKY, FONT, align='l', anchor='ctr')
+         SRC, LIGHT, FONT, align='l', anchor='ctr')
 s.save()
 
 # ---------- 13컷 시연 ----------
 s = S(13)
 s.retext('Google Shape;230;p43', '직접 보여 드리겠습니다', TITLE, WHITE, FONT_KW, align='l', anchor='ctr')
-s.retext('Google Shape;231;p43', 'rhombusbork.github.io/hra_companywork\n\n처음 설정 → 학과 넣기 → 홈 → 마감 순 장학 → 내 조건 → 학식 → 원문 열기',
-         BODY + 1, WHITE, FONT, align='l', anchor='t', lnspc=140000)
+s.retext('Google Shape;231;p43', 'rhombusbork.github.io/hra_companywork\n\n처음 설정 → 학과 넣기 → 홈\n→ 마감 순 장학 → 내 조건 → 학식 → 원문 열기',
+         BODY + 2, WHITE, FONT, align='l', anchor='t', lnspc=150000)
+s.move('Google Shape;230;p43', w=4.6)
+s.move('Google Shape;231;p43', w=4.6, h=2.6)
 s.remove('Google Shape;232;p43')
-ph(s, 5.61, 0.58, 3.78, 4.47, '화면 모음 캡처 자리\n(와이파이가 불안하면 녹화)')
+ph(s, 5.75, 0.70, 3.55, 4.25, '화면 모음 캡처 자리\n(와이파이가 불안하면 녹화)')
 s.save()
 
 # ---------- 14컷 칭찬이 아니라 약속 ----------
@@ -193,16 +220,18 @@ four = [('Google Shape;610;p64', 'Google Shape;607;p64', '홈 화면에 추가',
         ('Google Shape;613;p64', 'Google Shape;609;p64', '다음 주 재방문', '실제로 다시 오는지 (가치 가설)')]
 for nm, de, a, b in four:
     s.retext(nm, a, LABEL, WHITE, FONT_KW, align='l', anchor='ctr')
-    s.retext(de, b, BODY, WHITE, FONT, align='l', anchor='t')
-s.t1(0.79, 4.75, 8.43, 0.5, '“이런 거 있으면 쓸래?”는 묻지 않았다. 예의상 좋다고 하기 때문이다\n(테스트 결과 — 12/2~4에 채움)',
-     SRC + 2, ORANGE, FONT, align='ctr', lnspc=140000)
+    s.retext(de, b, BODY - 1, LIGHT, FONT, align='l', anchor='t', lnspc=135000)
+for g in ('Google Shape;614;p64', 'Google Shape;623;p64', 'Google Shape;627;p64', 'Google Shape;630;p64'):
+    s.remove(g)                     # 뜻이 안 맞는 아이콘
+s.t1(0.79, 4.62, 8.43, 0.6, '“이런 거 있으면 쓸래?”는 묻지 않았다. 예의상 좋다고 하기 때문이다\n(테스트 결과 — 12/2~4에 채움)',
+     SRC, 'FFA24D', FONT, align='ctr', lnspc=140000)
 s.save()
 
 # ---------- 15컷 마무리 ----------
 s = S(15)
 s.retext('Google Shape;700;p70', '감사합니다', KW - 4, WHITE, FONT_KW, align='ctr', anchor='ctr')
 s.retext('Google Shape;701;p70', 'rhombusbork.github.io/hra_companywork\n\n들어가 보시고 걸리는 점을 알려 주시면\n그걸로 다음 한 바퀴를 돌리겠습니다',
-         BODY + 2, WHITE, FONT, align='ctr', anchor='t', lnspc=140000)
+         BODY + 1, WHITE, FONT, align='ctr', anchor='t', lnspc=145000)
 s.save()   # 아래 크레딧 줄(Shape;702)은 그대로 둔다 — 무료 사용 조건
 
 # ---------- 묶기 ----------
