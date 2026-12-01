@@ -250,7 +250,7 @@ def run_site(b, base, path, c, shots):
         c.ok("아직 모으지 않아요" in pg.inner_text("body"), f"{tag}: 안 모으는 학과({_off['name']}) 안내")
         ctx.close()
     ctx, pg = page(PHONE)
-    pg.goto(url + "#dept"); pg.wait_for_timeout(1000)
+    pg.goto(url + "?v=a#dept"); pg.wait_for_timeout(1000)   # 처음 온 사람이라 A/B 판이 갈림 → A 로 고정 (B 는 시작 전 한 장)
     pg.click("[data-act=dept-all]"); pg.wait_for_timeout(300)
     c.ok(pg.locator("button.dept-opt small.got").count() >= 2, f"{tag}: 학과 목록에 '게시판 모음' 표시")
     ctx.close()

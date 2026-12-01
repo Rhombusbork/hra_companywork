@@ -17,7 +17,7 @@ const RGL = WidthProvider(Responsive);
 const strip = (ls) => Object.fromEntries(Object.entries(ls).map(([bp, l]) => [bp, l.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }))]));
 
 // 칸마다 기본 색: 마감은 파랑, 이번 주 수는 연하늘, 나머지는 흰색
-const AUTO_TONE = {}; // 12/2 M1: 기본은 모두 흰 칸(색 덩어리 없음). 홈 편집에서 고른 색은 그대로
+const AUTO_TONE = { urgent: "blue", count: "sky" };
 
 // 바로가기 줄 (12/1 D 시안): 장학·학식·학사·생활관·내 학과. 앱 아이콘처럼
 function QuickRow() {
@@ -198,14 +198,13 @@ export function Home() {
     return () => document.removeEventListener("keydown", k);
   }, [editing, menu]);
 
-  const lookOf = (id) => ({ tone: "auto", shape: "flat", ...(home.look[id] || {}) });
+  const lookOf = (id) => ({ tone: "auto", shape: "round", ...(home.look[id] || {}) });
 
   return (
     <>
       <Header home />
       <StaleNote />
       <Catbar current="home" />
-      <QuickRow />
       <NewSince />
       <AskRecommend />
       {!P.depts.length && <div className="dept-banner"><span>내 학과를 넣으면 학과 공지가 맨 위에 떠요</span><a className="btn primary" href="#dept">학과 넣기</a></div>}

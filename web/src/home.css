@@ -442,42 +442,19 @@
 .edu .opens { align-self: stretch; width: 100%; box-sizing: border-box; justify-items: start; }
 .edu .opens li { width: 100%; }
 
-/* ===== 12/2 M1 시안 그대로: 흰 바탕, 칸은 둥근 카드 대신 아래 선으로 나눔 =====
-   학식 칸만 옅은 귤색 바탕 + 왼쪽 남색 선, 내게 맞는 장학금 칸은 왼쪽 남색(50) 선. 색 덩어리 칸은 기본에서 뺌 */
-.top.home-band { border-radius: 0; }
-.quick-row { margin: 0; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
-.keep, .dept-banner { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding: var(--s3) 0; }
-.dept-banner { color: var(--fg); }
-.b-tile.shape-flat { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); padding-left: 2px; padding-right: 2px; }
-.b-tile.shape-flat.tone-white, .b-tile.shape-flat.tone-clear { background: var(--surface); }
-.is-main.tone-white.shape-flat { box-shadow: none; }
-.b-tile.w-meal.shape-flat { background: var(--due-soft); box-shadow: inset 3px 0 0 var(--ink); border-bottom-color: transparent; padding-left: 14px; padding-right: 12px; }
-.b-tile.w-meal .mb-box { background: transparent; padding-left: 0; }
-.b-tile.w-meal .b-k { color: var(--ink); }
-.b-tile.w-schol.shape-flat { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; }
-.b-tile.w-schol .card-head h2 { color: var(--ink); }
-.home-grid .react-grid-item.react-grid-placeholder { border-radius: 0; }
-/* 다른 화면의 흰 카드는 흰 바탕에서 사라지지 않게 선 하나 */
-.card { border: 1px solid var(--line); }
-/* M1 마무리: 제목 점 없음, 학식 칸은 더 옅은 귤색에 식당·끼니 고르기를 작게 */
-.top.home-band .brand h1::after { display: none; }
-:root { --meal-bg: #fff4e8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --meal-bg: #2f2419; } }
-:root[data-theme="dark"] { --meal-bg: #2f2419; }
-.b-tile.w-meal.shape-flat { background: var(--meal-bg); }
-.w-meal .mb-select select { height: 28px; font-size: 12.5px; padding: 0 6px; border-radius: 6px; }
-.w-meal .mb-tabs { gap: 4px; }
-.w-meal .mb-tabs button { height: 24px; font-size: 12px; padding: 0 8px; border-radius: 6px; background: transparent; border: 1px solid var(--line-2); flex: none; }
-.w-meal .mb-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.w-meal .mb-main { font-size: 20px; font-weight: 900; }
-.w-schol .card-head h2 { font-size: 16px; }
-
-/* ===== 12/2 첫 화면 ①②④ ===== */
-.vp-line { display: grid; gap: 2px; margin-top: 6px; white-space: normal; color: #fff; max-width: 40ch; }
-.vp-line b { font-size: 13.5px; line-height: 1.45; font-weight: 700; }
-.vp-line small { font-size: 11.5px; color: rgba(255, 255, 255, .85); }
-.vp-line a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
-.loss-box { display: grid; gap: 10px; background: var(--sky-soft); border-radius: 12px; padding: 12px; margin-top: 4px; }
+/* ===== 12/2 디자인은 오늘 전(D 시안 전)으로 되돌리고, 오늘 넣은 기능만 그 모양에 맞춰 얹음 ===== */
+/* 머리: 스크롤 따라오지 않게 (사용자 요청), 내 조건 줄·가치 한 줄은 제목 아래 한 줄 */
+.top { position: relative; top: auto; z-index: 1; flex-wrap: wrap; row-gap: 4px; }
+.top > .me-chips, .top > .vp-line { flex-basis: 100%; }
+.me-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.me-chips i { font-style: normal; font-size: 12px; color: var(--ink); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; }
+.me-chips a { font-size: 12px; color: var(--accent); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 8px; text-decoration: none; }
+.vp-line { display: grid; gap: 2px; margin-top: 2px; }
+.vp-line b { font-size: 14px; line-height: 1.45; font-weight: 700; color: var(--ink); }
+.vp-line small { font-size: 12px; color: var(--muted); }
+.vp-line a { color: var(--accent); }
+/* 처음 온 사람의 장학 칸: 손실 문구 + 두 칸 + 버튼 하나 */
+.loss-box { display: grid; gap: 10px; background: var(--sky-soft); border-radius: 14px; padding: 12px; margin-top: 4px; }
 .loss-t { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
 .loss-t b { color: var(--due); }
 .loss-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -485,47 +462,10 @@
 .loss-pick select, .loss-pick input { height: 38px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--fg); padding: 0 8px; font-size: 14px; min-width: 0; width: 100%; }
 .loss-cta { width: 100%; min-height: 44px; background: var(--fill); color: var(--on-accent); font-size: 15px; font-weight: 700; border: 0; border-radius: 10px; }
 .loss-note { color: var(--muted); font-size: 11.5px; text-align: center; }
-
-/* ===== 12/2 안쪽 화면도 M1 규칙: 모든 화면 머리 남색 띠, 카드 대신 선, 날짜 칸은 글자만 ===== */
-.top { background: var(--fill); color: #fff; border-radius: 0; padding-bottom: var(--s3); }
-body::before { background: var(--fill); }
-.top .brand h1 { color: #fff; }
-.top .brand h1::after { display: none; }
-.top .brand small, .top .brand small .mono { color: rgba(255, 255, 255, .88); }
-.top .icon-btn { background: rgba(255, 255, 255, .16); color: #fff; border-color: transparent; }
-.catbar-wrap { margin-top: var(--s2); }
-.card, .list-card, .meal-page { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding-left: 0; padding-right: 0; box-shadow: none; }
-.card.main { box-shadow: none; }
-.schol-in.full { background: transparent; border-radius: 0; padding: 0 0 var(--s3); border-bottom: 1px solid var(--line); }
-.when, .when.hot, .when.due, .when.closed { background: transparent; height: auto; border-radius: 0; padding-top: 2px; justify-content: flex-start; }
-.when.hot { color: var(--due); }
-.when.hot b { color: var(--due); }
-.when.due, .when.due small { color: var(--fg-2); }
-.when.closed { color: var(--muted); }
-.mb-box { background: transparent; padding-left: 0; padding-right: 0; }
-.meal-glance button { background: transparent; border: 1px solid var(--line); }
-.facts { background: transparent; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px 0; }
-.onb-brand::after { display: none; }
-.top .brand { flex: 1 1 auto; min-width: 0; }
-.vp-line { max-width: none; }
-.vp-line b { white-space: normal; }
-.top.home-band { flex-wrap: wrap; row-gap: 4px; }
-.top.home-band > .me-chips, .top.home-band > .vp-line { flex-basis: 100%; margin-top: 2px; }
-
-/* ===== 12/2 PC: 머리 띠를 화면 양옆 끝까지, 다크 모드 띠는 차분한 짙은 남색 ===== */
-:root { --band: #042880; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --band: #0f2457; } }
-:root[data-theme="dark"] { --band: #0f2457; }
-.top, .top.home-band { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
-body::before { background: var(--band); }
-
-/* ===== 12/2 처음 설정 B 판: 시작 전 한 장 ===== */
+/* 처음 설정 B 판: 시작 전 한 장 */
 .onb-intro { display: grid; gap: var(--s4); max-width: 520px; margin: 0 auto; padding-bottom: var(--s8); }
 .intro-h { margin: var(--s2) 0 0; font-size: 22px; line-height: 1.4; font-weight: 800; text-wrap: balance; }
 .intro-shot { margin: 0; display: grid; gap: 6px; }
-.intro-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.intro-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
 .intro-shot figcaption { font-size: 12px; color: var(--muted); text-align: center; }
 .intro-cta { width: 100%; min-height: 48px; font-size: 16px; font-weight: 700; background: var(--fill); color: var(--on-accent); border: 0; border-radius: 12px; }
-
-/* 12/2 사용자: 내릴 때 머리(제주대 모아보기)가 따라오지 않고 같이 올라가게. 휴대폰 상태 표시줄 칸(body::before)만 남김 */
-.top, .top.home-band { position: relative; top: auto; z-index: 1; }

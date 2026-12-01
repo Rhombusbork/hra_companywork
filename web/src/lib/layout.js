@@ -26,7 +26,6 @@ export const TONES = [
   { id: "navy", label: "남색" },
 ];
 export const SHAPES = [
-  { id: "flat", label: "선으로" },   // 12/2 M1 기본: 흰 바탕에 아래 선만
   { id: "round", label: "둥글게" },
   { id: "square", label: "각지게" },
 ];
@@ -79,20 +78,18 @@ export function defaultLayout(widgets, bp) {
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
   // 휴대폰 첫 화면 (12/1 다시 봄): 바로 쓸 것(가장 먼저 마감 · 학식 · 내게 맞는 장학금)을 위로, 달력·그다음 마감은 그 아래
-  // 12/2 M1 "나에게 맞춘 홈": 내 것(학식·내게 맞는 장학·내 학과)을 위로, 모두의 마감은 그 아래
-  const order = ["meal", "schol", "dept", "c-haksa", "c-dorm", "urgent", "cal", "next", "count", "kw"];
+  const order = ["urgent", "meal", "schol", "cal", "next", "count", "dept", "kw"];
   if (bp === "lg") {
-    // 12/2 PC 도 M1 "나에게 맞춘 홈": 위 줄에 학식 | 내게 맞는 장학금 (내 것 둘을 나란히), 그 아래 내 학과,
-    // 학사·생활관, 그다음 모두의 마감(가장 먼저·그다음)과 달력. 각 칸은 가장 낮은 열에 차례로
-    // 두 칸은 같은 높이로 (짧은 칸 밑이 비지 않게)
-    const pair = ["meal", "schol"].filter((id) => by[id]);
-    const ph = Math.max(...pair.map((id) => sz(id)[1]), 0);
-    for (const id of pair) place(id, 2, pair.length > 1 ? Math.min(ph, 9) : sz(id)[1]);
-    let top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
-    if (by.dept) place("dept", 4, sz("dept")[1], 0);
-    for (const id of ["c-haksa", "c-dorm", "urgent", "next"]) if (by[id]) place(id, 2, sz(id)[1]);
-    top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
+    // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
     if (by.cal) place("cal", ...sz("cal"), 0);
+    if (by.urgent) place("urgent", ...sz("urgent"), 0);
+    if (by.next) place("next", ...sz("next"), 2);
+    if (by.meal) place("meal", ...sz("meal"), 2);
+    if (by.count) place("count", ...sz("count"), 2);
+    if (by.schol) place("schol", ...sz("schol"), 2);
+    // 오른쪽이 비면 왼쪽 높이에 맞춘다
+    const top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
+    for (const id of ["dept"]) if (by[id]) place(id, ...sz(id), 0);
     for (const x of widgets) if (!out.some((o) => o.i === x.id)) place(x.id, ...sz(x.id));
   } else {
     for (const id of order) {
