@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# 판(버전)별로 다시 빌드해 site/ 에 모은다 (12/2).
+#   site/          원래 판   ← 브랜치 ed-orig (D 시안 전 그대로, 고치지 않음)
+#   site/m1/       a·b 판    ← 브랜치 ed-m1  (M1 디자인 + 마케팅 + 처음 설정 그림 A/B)
+#   site/c/        c 판      ← 브랜치 ed-c   (원래 판 + 오늘 기능, 마케팅 없음)
+#   site/d/        d 판      ← 브랜치 main   (c + 마케팅 기법)
+# 링크: 그냥 주소 = 원래 판, ?v=a·b → m1/, ?v=c → c/, ?v=d → d/ (맨 위 index.html 의 작은 넘김 스크립트).
+# data·아이콘·sw.js·onb-schol.jpg 는 맨 위 것을 모든 판이 같이 쓴다.
+set -euo pipefail
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WT="${TMPDIR:-/tmp}/jnu-moa-editions"
+mkdir -p "$WT"
+build() {   # build <브랜치> <ED>
+  local br="$1" ed="$2" d="$WT/$1"
+  if [ ! -d "$d/.git" ] && [ ! -f "$d/.git" ]; then git -C "$REPO" worktree add -q --force "$d" "$br"; else git -C "$d" checkout -q "$br" && git -C "$d" reset -q --hard "$br"; fi
+  ln -sfn "$REPO/web/node_modules" "$d/web/node_modules"
+  (cd "$d/web" && ED="$ed" npm run build >/dev/null)
+}
+# 원래 판: 그 브랜치의 빌드는 자기 site/ 에 낸다 → 맨 위로 복사
+build ed-orig root
+rm -rf "$REPO/site/assets"; cp -r "$WT/ed-orig/site/assets" "$REPO/site/assets"
+python3 - "$WT/ed-orig/site/index.html" "$REPO/site/index.html" <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+redirect = ('<script>(function(){try{var v=(new URLSearchParams(location.search).get("v")||"").toLowerCase();'
+            'var m={a:"m1/",b:"m1/",c:"c/",d:"d/"};if(m[v])location.replace(m[v]+location.search+location.hash);}catch(e){}})();</script>')
+s = s.replace("<head>", "<head>\n" + redirect, 1)
+open(sys.argv[2], "w", encoding="utf-8").write(s)
+PY
+for pair in "ed-m1 m1" "ed-c c"; do
+  set -- $pair
+  build "$1" "$2"
+  rm -rf "$REPO/site/$2"; cp -r "$WT/$1/site/$2" "$REPO/site/$2"
+done
+(cd "$REPO/web" && ED=d npm run build >/dev/null)
+echo "판 빌드 끝: site/ (원래) · site/m1 (a·b) · site/c · site/d"
