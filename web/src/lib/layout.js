@@ -55,7 +55,7 @@ export function catalog(D, P, L) {
     // 글도 칩도 없는 분류는 칸을 만들지 않는다 (옛 판과 같음)
     if (!c.chips && !L.catItems(c).length) continue;
     const h = c.chips ? 8 : 7;
-    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
+    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc2 || c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
   }
   return w;
 }

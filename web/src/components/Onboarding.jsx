@@ -7,8 +7,10 @@ import { track, onbVariant, onbIntro } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
+// 12/2 피드백: "나에 대해"가 한 화면에 길게 이어져 있어 나눔 (학과 / 나의 조건)
 const STEPS = [
-  { t: "나에 대해", lead: "학과를 고르면 학과 공지가 홈 맨 위에 떠요. 이름·학번은 묻지 않아요." },
+  { t: "학과", lead: "학과를 고르면 학과 공지가 홈 맨 위에 떠요. 이름·학번은 묻지 않아요." },
+  { t: "나의 조건", lead: "장학 공고의 소득분위·평점·학년 조건과 맞춰 볼 때 써요. 비워 두고 넘어가도 돼요." },
   { t: "볼 것", lead: "학과에 맞춰 골라 뒀어요. 그대로 넘어가도 되고, 빼거나 더 고를 수 있어요." },
   { t: "홈 화면", lead: "홈에 둘 칸과 표시를 골라요. 자리·크기는 홈에서 칸을 길게 눌러 바꿔요." },
 ];
@@ -26,7 +28,7 @@ function Intro({ onStart, onSkip }) {
         <img src={ROOT + "onb-schol.jpg"} width="640" height="572" alt="나에게 맞는 장학 12건. 곧 마감 D-3, 신청 가능한 장학마다 학적 재학, 직전 학기 평점 2.7 이상처럼 조건이 맞는지 ✓ 로 보여 주는 화면" />
         <figcaption>실제 화면 · 약학과 2학년 · 소득 9구간 · 평점 3.2 일 때의 예시</figcaption>
       </figure>
-      <button className="btn primary intro-cta" data-act="intro-start" onClick={onStart}>시작하기 (3단계, 1분)</button>
+      <button className="btn primary intro-cta" data-act="intro-start" onClick={onStart}>시작하기 (4단계, 1분)</button>
       <p className="hint">학교 공지·학과 게시판·학식을 모아 보여 주는 비공식 사이트예요. 모든 글은 학교 원문으로 연결돼요.</p>
     </div>
   );
@@ -46,17 +48,18 @@ export function Onboarding() {
         <span className="onb-brand">제주대 모아보기</span>
         <button className="btn link" data-act="skip" onClick={skipOnboarding}>건너뛰고 둘러보기</button>
       </header>
-      <div className="steps" aria-label={`3단계 중 ${step + 1}단계`}>{STEPS.map((_, i) => <span key={i} className={i <= step ? "on" : ""} />)}</div>
+      <div className="steps" aria-label={`${STEPS.length}단계 중 ${step + 1}단계`}>{STEPS.map((_, i) => <span key={i} className={i <= step ? "on" : ""} />)}</div>
       <div className="setup">
-        <p className="onb-n mono">{step + 1} / 3</p>
+        <p className="onb-n mono">{step + 1} / {STEPS.length}</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 더 넣기 (선택) — 장학금 중 내게 해당하는 것만</summary><EligFields /></details></>}
-        {step === 1 && <PickStep />}
-        {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
+        {step === 0 && <Step1 />}
+        {step === 1 && <EligFields />}
+        {step === 2 && <PickStep />}
+        {step === 3 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         <div className="actions onb-actions">
           {step > 0 ? <button className="btn" onClick={() => go(step - 1)}>이전</button> : <span />}
-          {step < 2 ? <button className="btn primary" data-act="next" onClick={() => go(step + 1)}>다음</button>
+          {step < STEPS.length - 1 ? <button className="btn primary" data-act="next" onClick={() => go(step + 1)}>{step === 1 && !Object.values(draft.me || {}).some((x) => x != null) ? "건너뛰기" : "다음"}</button>
             : <button className="btn primary" data-act="finish" onClick={finishOnboarding}>시작하기</button>}
         </div>
         {step === 0 && !draft.depts.length && <p className="hint">학과는 비워 둬도 돼요. 나중에 홈의 ‘학과 넣기’로 넣을 수 있어요.</p>}

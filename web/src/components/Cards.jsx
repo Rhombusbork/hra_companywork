@@ -64,7 +64,7 @@ export function CategoryCards({ layer, title, only, except }) {
           const recent = items.filter((it) => diffDays(T, it.date) <= 14).length;
           return (
             <PickCard key={c.id} id={"cat-" + c.id} on={draft.cats.includes(c.id)} onToggle={() => toggle(c.id)}
-              title={c.label} sub={freq(recent)} desc={c.desc} badge={rec[c.id] ? rec[c.id].join("·") + " 추천" : null}
+              title={c.label} sub={freq(recent)} desc={c.desc2 || c.desc} badge={rec[c.id] ? rec[c.id].join("·") + " 추천" : null}
               preview={items.slice(0, 3).map((it) => ({ d: md(it.date), t: cleanTitle(it.title) }))} />
           );
         })}

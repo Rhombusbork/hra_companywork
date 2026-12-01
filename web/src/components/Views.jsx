@@ -113,7 +113,7 @@ export function ListView({ id }) {
   if (id === "kw") { title = "내 키워드 · " + P.kwIn.join(", "); items = L.kwItems(); }
   else {
     cat = L.catById(id); if (!cat) { location.hash = "home"; return null; }
-    title = cat.label; items = L.catItems(cat); extra = <p className="why">{cat.desc}</p>;
+    title = cat.label; items = L.catItems(cat); extra = <p className="why">{cat.desc2 || cat.desc}</p>;
     // 장학: 내 조건(소득분위·평점·학년·학적)으로 바로 거르고, 조건이 안 맞아 숨긴 글도 '전체'에서 본다 (12/1)
     if (id === "scholar") {
       const all = L.catItemsAll(cat);
@@ -126,7 +126,7 @@ export function ListView({ id }) {
       <Header /><Catbar current={"c-" + id} />
       <Back><h2>{title}</h2><SecBar items={items} /></Back>{extra}
       <LinkCards catId={id} full />
-      <div className="list-card">{D.cfg.cat_links && D.cfg.cat_links[id] && <h3 className="edu-h">{D.cfg.cat_links[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
+      <div className="list-card">{(D.cfg.cat_links2 || D.cfg.cat_links || {})[id] && <h3 className="edu-h">{(D.cfg.cat_links2 || D.cfg.cat_links)[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
       <Footer />
     </>
   );

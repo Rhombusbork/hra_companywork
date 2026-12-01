@@ -31,6 +31,18 @@ function QuickRow() {
   );
 }
 
+// 12/2 피드백: 칸에 다 들어가지 않는 글은 반쯤 잘려 보이지 않게 숨긴다 (아래 흐림 대신)
+function fitTiles(root) {
+  if (!root) return;
+  root.querySelectorAll(".b-tile").forEach((tile) => {
+    const tb = tile.getBoundingClientRect().bottom - 6;
+    tile.querySelectorAll(".items > li").forEach((li) => {
+      li.style.visibility = "";
+      if (li.getBoundingClientRect().bottom > tb) li.style.visibility = "hidden";
+    });
+  });
+}
+
 // 다시 왔을 때: 지난번 들어온 뒤 새로 올라온 글이 몇 건인지 한 줄로 (내가 고른 것 안에서만)
 function NewSince() {
   const { L, openItem } = useApp();
@@ -198,6 +210,14 @@ export function Home() {
     return () => document.removeEventListener("keydown", k);
   }, [editing, menu]);
 
+  const gridRef = useRef(null);
+  useEffect(() => {
+    const f = () => fitTiles(gridRef.current);
+    const id = requestAnimationFrame(f);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null;
+    if (ro && gridRef.current) ro.observe(gridRef.current);
+    return () => { cancelAnimationFrame(id); if (ro) ro.disconnect(); };
+  });
   const lookOf = (id) => ({ tone: "auto", shape: "flat", ...(home.look[id] || {}) });
 
   return (
@@ -236,7 +256,7 @@ export function Home() {
         </div>
       )}
 
-      <div className={"home-grid" + (editing ? " editing" : "")} onClickCapture={onClickCapture}>
+      <div ref={gridRef} className={"home-grid" + (editing ? " editing" : "")} onClickCapture={onClickCapture}>
         <RGL
           className="layout"
           layouts={layouts}
