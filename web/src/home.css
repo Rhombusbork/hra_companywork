@@ -471,3 +471,43 @@
 .w-meal .mb-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .w-meal .mb-main { font-size: 20px; font-weight: 900; }
 .w-schol .card-head h2 { font-size: 16px; }
+
+/* ===== 12/2 첫 화면 ①②④ ===== */
+.vp-line { display: grid; gap: 2px; margin-top: 6px; white-space: normal; color: #fff; max-width: 40ch; }
+.vp-line b { font-size: 13.5px; line-height: 1.45; font-weight: 700; }
+.vp-line small { font-size: 11.5px; color: rgba(255, 255, 255, .85); }
+.vp-line a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.loss-box { display: grid; gap: 10px; background: var(--sky-soft); border-radius: 12px; padding: 12px; margin-top: 4px; }
+.loss-t { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.loss-t b { color: var(--due); }
+.loss-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.loss-pick label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; min-width: 0; }
+.loss-pick select, .loss-pick input { height: 38px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--fg); padding: 0 8px; font-size: 14px; min-width: 0; width: 100%; }
+.loss-cta { width: 100%; min-height: 44px; background: var(--fill); color: var(--on-accent); font-size: 15px; font-weight: 700; border: 0; border-radius: 10px; }
+.loss-note { color: var(--muted); font-size: 11.5px; text-align: center; }
+
+/* ===== 12/2 안쪽 화면도 M1 규칙: 모든 화면 머리 남색 띠, 카드 대신 선, 날짜 칸은 글자만 ===== */
+.top { background: var(--fill); color: #fff; border-radius: 0; padding-bottom: var(--s3); }
+body::before { background: var(--fill); }
+.top .brand h1 { color: #fff; }
+.top .brand h1::after { display: none; }
+.top .brand small, .top .brand small .mono { color: rgba(255, 255, 255, .88); }
+.top .icon-btn { background: rgba(255, 255, 255, .16); color: #fff; border-color: transparent; }
+.catbar-wrap { margin-top: var(--s2); }
+.card, .list-card, .meal-page { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding-left: 0; padding-right: 0; box-shadow: none; }
+.card.main { box-shadow: none; }
+.schol-in.full { background: transparent; border-radius: 0; padding: 0 0 var(--s3); border-bottom: 1px solid var(--line); }
+.when, .when.hot, .when.due, .when.closed { background: transparent; height: auto; border-radius: 0; padding-top: 2px; justify-content: flex-start; }
+.when.hot { color: var(--due); }
+.when.hot b { color: var(--due); }
+.when.due, .when.due small { color: var(--fg-2); }
+.when.closed { color: var(--muted); }
+.mb-box { background: transparent; padding-left: 0; padding-right: 0; }
+.meal-glance button { background: transparent; border: 1px solid var(--line); }
+.facts { background: transparent; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px 0; }
+.onb-brand::after { display: none; }
+.top .brand { flex: 1 1 auto; min-width: 0; }
+.vp-line { max-width: none; }
+.vp-line b { white-space: normal; }
+.top.home-band { flex-wrap: wrap; row-gap: 4px; }
+.top.home-band > .me-chips, .top.home-band > .vp-line { flex-basis: 100%; margin-top: 2px; }

@@ -14,7 +14,7 @@ export function Header({ title, home }) {
   const n = Object.keys(P.bm || {}).length;
   return (
     <header className={"top" + (home ? " home-band" : "")}>
-      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small>{home && <MeChips />}</div>
+      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></div>
       <div className="top-btns">
         <button className="icon-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
           <Star on={false} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
@@ -22,6 +22,7 @@ export function Header({ title, home }) {
         <a className="icon-btn sq" href="#search" aria-label="검색" title="검색"><Search /></a>
         <a className="icon-btn sq" href="#setup" aria-label="설정" title="설정"><Gear /></a>
       </div>
+      {home && <MeChips />}
     </header>
   );
 }
@@ -35,6 +36,17 @@ function MeChips() {
     me.year ? me.year + "학년" : null,
     me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null,
     me.gpa != null ? "평점 " + me.gpa : null].filter(Boolean);
+  if (!chips.length) {
+    // 처음 온 사람 (12/2 20 문서 ①): 무엇을 하는 곳인지 한 줄. 숫자는 데이터에서 센다
+    const boards = (D.deps || []).filter((x) => x.has_board).length;
+    const others = Object.keys((D.meta && D.meta.sources) || {}).filter((k) => k !== "dept").length;
+    return (
+      <span className="vp-line">
+        <b>학과 게시판 {boards}곳 + 본부·생활관·국제교류 등 {others}곳을 하루 4번 모아요</b>
+        <small>모든 글은 학교 원문으로 연결돼요 · 비공식 · <a href="#setup">내 학과·조건 넣기</a></small>
+      </span>
+    );
+  }
   return (
     <span className="me-chips">
       {chips.map((c) => <i key={c}>{c}</i>)}

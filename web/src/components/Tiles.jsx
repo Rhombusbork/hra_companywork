@@ -1,3 +1,4 @@
+import { track } from "../lib/metrics.js";
 import { CatIcon } from "./icons.jsx";
 // 홈 칸 하나하나의 내용. 칸 크기(폭 w칸, 높이 px)에 맞춰 보여 줄 양을 바꾼다:
 // 작게 하면 숫자·제목만, 키우면 글이 더 많이 보인다.
@@ -218,6 +219,36 @@ export function SoonStrip({ items }) {
     </div>
   );
 }
+// 처음 온 사람의 장학 칸 (12/2 20 문서 ②, 손실로 말하기 + 작은 약속): 지금 열린 장학 수를 매번 세서
+// "놓치고 있을 수 있어요" + 소득분위·평점 두 칸 + 버튼 하나. 넣는 동안엔 칸 안에 들고 있다가 버튼을 누르면 저장
+export function LossBox({ n }) {
+  const { update } = useApp();
+  const [inc, setInc] = useState("");
+  const [gpa, setGpa] = useState("");
+  const go = (e) => {
+    e.stopPropagation();
+    const g = parseFloat(gpa);
+    if (inc === "" && isNaN(g)) { location.hash = "c-scholar"; return; }
+    update((p) => { p.me = { ...(p.me || {}), income: inc === "" ? (p.me || {}).income ?? null : +inc, gpa: isNaN(g) ? (p.me || {}).gpa ?? null : Math.min(4.5, Math.max(0, g)) }; });
+    track("cond-set");
+  };
+  return (
+    <div className="loss-box" onClick={(e) => e.stopPropagation()}>
+      <p className="loss-t">지금 열린 장학 <b>{n}건</b> 중<br />나에게 맞는 걸 놓치고 있을 수 있어요</p>
+      <div className="loss-pick">
+        <label>소득분위
+          <select id="loss-income" value={inc} onChange={(e) => setInc(e.target.value)}>
+            <option value="">골라 주세요</option><option value="0">기초·차상위</option>
+            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
+          </select></label>
+        <label>직전 학기 평점
+          <input id="loss-gpa" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="예: 3.2" value={gpa} onChange={(e) => setGpa(e.target.value)} /></label>
+      </div>
+      <button className="btn primary loss-cta" data-act="cond-set" onClick={go}>나에게 맞는 장학 보기</button>
+      <small className="loss-note">이 브라우저에만 저장돼요 · 하나만 넣어도 돼요</small>
+    </div>
+  );
+}
 export const scholPick = (L, P) => (it) => {
   const st = L.elig(it).state, mode = P.scholMode || "fit";
   return mode === "all" ? true : mode === "yes" ? st === "yes" : st !== "no";
@@ -245,13 +276,13 @@ export function ScholTile({ hPx, full }) {
   return (
     <div className="t-list t-schol">
       {/* 12/2 M1: 조건 입력은 머리의 내 조건 줄과 장학 화면으로. 칸 안에는 결과만 */}
-      <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.filter((it) => L.elig(it).state !== "no").length : groups.yes.length}건</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
-      {need && <p className="schol-need">소득분위·평점을 넣으면 신청 가능한 것만 골라 드려요. <a href="#c-scholar">조건 넣기</a></p>}
-      {soon.length > 0 && <SoonStrip items={soon} />}
-      {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
-      {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
-      {unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.filter((it) => L.elig(it).state !== "no").length : groups.yes.length}건</h2>{!need && <div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div>}</div><a href="#c-scholar">장학 전체 ›</a></div>
+      {need && <LossBox n={all.length} />}
+      {!need && soon.length > 0 && <SoonStrip items={soon} />}
+      {need ? null : groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
+      {!need && yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      {!need && unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
+      {!need && unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
       {groups.no.length > 0 && (
         <>
