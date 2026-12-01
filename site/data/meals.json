@@ -509,7 +509,9 @@
    "label": "1호관",
    "source": "https://chefskiss.co.kr/",
    "link_insta": "https://www.instagram.com/chefskiss_jnu/",
-   "link_note": "아침(천원의 아침밥)은 업체 사이트, 점심·저녁은 업체 인스타그램에 올라와요.",
+   "link_morning": "https://chefskiss.co.kr/morning",
+   "link_lunch": "https://chefskiss.co.kr/foodcourt",
+   "link_note": "아침(천원의 아침밥)은 업체 사이트, 점심·저녁은 그날 업체 인스타그램에 올라와요.",
    "days": {
     "2026-11-22": [
      {
@@ -528,7 +530,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "매실쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -536,7 +539,8 @@
        "(우리쌀)비빔밥",
        "핫바",
        "나랑드사이다"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      }
     ],
     "2026-11-23": [
@@ -556,7 +560,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "아메리카노"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -565,7 +570,8 @@
        "메추리알",
        "소보로도넛",
        "사과쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      }
     ],
     "2026-11-24": [
@@ -585,7 +591,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "플레인요거트"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -593,7 +600,8 @@
        "(우리쌀)짜장컵밥",
        "포자고기찐만두",
        "제로복숭아아이스티"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      }
     ],
     "2026-11-25": [
@@ -613,7 +621,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "감귤쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -622,23 +631,8 @@
        "닭가슴살",
        "딸기쉐이크음료",
        "구운계란"
-      ]
-     },
-     {
-      "meal": "중식",
-      "menu": [
-       "사천탕수육과 짜장밥, 양장피"
       ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgJaJ-6j1C4/"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "치킨마요 덮밥과 오꼬노미야끼"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgKDhuSD1HC/"
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      }
     ],
     "2026-11-26": [
@@ -658,7 +652,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "매실쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -666,7 +661,8 @@
        "(우리쌀)김치볶음밥",
        "핫도그",
        "초록메실스파클링"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "중식",
@@ -710,7 +706,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "바나나"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -719,7 +716,8 @@
        "햄버그스테이크",
        "프렌치어니언스프",
        "복숭아쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
      },
      {
       "meal": "중식",
@@ -773,7 +771,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "아메리카노"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -782,7 +781,8 @@
        "훈제계란",
        "바나나는원래하얗다",
        "초코킥"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "중식",
@@ -818,7 +818,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "매실쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -827,7 +828,8 @@
        "마라탕",
        "사과에이드",
        "미니사과쿠키"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "중식",
@@ -863,7 +865,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "사과요거트"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -872,7 +875,16 @@
        "쌀국수닭곰탕",
        "과채데이음료",
        "미니약과"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
+     },
+     {
+      "meal": "중식",
+      "menu": [
+       "흑돈김치찜과 안심파닭전"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/DgY2z27j1BN/"
      }
     ],
     "2026-12-02": [
@@ -892,7 +904,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "감귤쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -901,7 +914,8 @@
        "한맥불벅",
        "구운감자",
        "미닛에이드레몬"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      }
     ],
     "2026-12-03": [
@@ -921,7 +935,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "아메리카노"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -930,7 +945,8 @@
        "탱글프로틴파스타",
        "복숭아제로아이스티",
        "요플레"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      }
     ],
     "2026-12-04": [
@@ -950,7 +966,8 @@
        "씨리얼+우유",
        "셀프토스트+과일쨈",
        "매실쥬스"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      },
      {
       "meal": "간편식(천원의 아침밥)",
@@ -959,15 +976,24 @@
        "가쓰오우동작은컵",
        "소떡소떡",
        "초록매실스파클링"
-      ]
+      ],
+      "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
      }
     ]
    },
-   "updated": "2026-12-01T06:26:13+09:00",
+   "updated": "2026-12-01T17:58:25+09:00",
    "got": [
     "아침",
     "인스타"
-   ]
+   ],
+   "notice": {
+    "2026-11-26": "https://www.instagram.com/p/DgKhINmj-sn/",
+    "2026-11-27": "https://www.instagram.com/p/DgM-ZQQAgDG/",
+    "2026-11-28": "https://www.instagram.com/p/DgPjz7yD5Rv/",
+    "2026-11-29": "https://www.instagram.com/p/DgSHOVGD1MO/",
+    "2026-11-30": "https://www.instagram.com/p/DgU362Yjz_l/",
+    "2026-12-01": "https://www.instagram.com/p/DgXPxM8E96v/"
+   }
   },
   "sara": {
    "label": "사라캠퍼스",

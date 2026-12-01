@@ -919,10 +919,27 @@ def merge_dupes(items, dept_names):
     return out
 
 
+def only_chef(f):
+    """1호관 점심·저녁은 그날 낮·저녁에 인스타에 올라온다. 정기 수집(하루 4번)을 GitHub 가 건너뛰는 날이 있어
+    업체 사이트만 따로 더 읽는다 (meals-one.yml, 12/1). 학교 사이트 요청은 0번."""
+    prev = load_prev("meals.json")
+    if not prev or "restaurants" not in prev:
+        print("meals.json 이 없어 건너뜀")
+        return 0
+    print("1호관만")
+    prev["restaurants"]["one"] = collect_chef(f, prev["restaurants"])
+    for d in OUT_DIRS:
+        (d / "meals.json").write_text(json.dumps(prev, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache")
+    ap.add_argument("--only-chef", action="store_true", help="1호관(업체 사이트)만 다시 읽어 meals.json 의 one 만 바꾼다. 학교 사이트에는 요청하지 않음")
     args = ap.parse_args()
+    if args.only_chef:
+        return only_chef(Fetcher(args.cache))
 
     cfg = json.loads((ROOT / "collector" / "sources.json").read_text(encoding="utf-8"))
     deps = json.loads((OUT_DIRS[0] / "departments.json").read_text(encoding="utf-8"))
