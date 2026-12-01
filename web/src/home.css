@@ -518,3 +518,11 @@ body::before { background: var(--fill); }
 :root[data-theme="dark"] { --band: #0f2457; }
 .top, .top.home-band { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 body::before { background: var(--band); }
+
+/* ===== 12/2 처음 설정 B 판: 시작 전 한 장 ===== */
+.onb-intro { display: grid; gap: var(--s4); max-width: 520px; margin: 0 auto; padding-bottom: var(--s8); }
+.intro-h { margin: var(--s2) 0 0; font-size: 22px; line-height: 1.4; font-weight: 800; text-wrap: balance; }
+.intro-shot { margin: 0; display: grid; gap: 6px; }
+.intro-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.intro-shot figcaption { font-size: 12px; color: var(--muted); text-align: center; }
+.intro-cta { width: 100%; min-height: 48px; font-size: 16px; font-weight: 700; background: var(--fill); color: var(--on-accent); border: 0; border-radius: 12px; }

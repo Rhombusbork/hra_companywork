@@ -10,7 +10,7 @@ import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx
 import { DeptPick, SetupView } from "./components/Setup.jsx";
 import { Onboarding } from "./components/Onboarding.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
-import { track, view as trackView } from "./lib/metrics.js";
+import { track, view as trackView, onbVariant } from "./lib/metrics.js";
 
 const route = () => (location.hash || "").replace(/^#/, "");
 const NAMES = ["config", "departments", "items", "meals", "academic"];
@@ -103,8 +103,8 @@ export default function App() {
       const p = { ...d, done: true, home }; savePrefs(p); setP(p); go("home");
     },
     resetAll: () => { clearPrefs(); const p = applyDefaults(D, blankPrefs()); setP(p); setDraft(clone(p)); setUi({ obStep: 0 }); go("home"); },
-    finishOnboarding: () => { track("onb-finish"); if (draft.depts.length) track("dept-set"); const p = { ...clone(draft), done: true }; fitDepts(D, p); p.cats = draft.cats.slice(); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
-    skipOnboarding: () => { track("onb-skip-" + ((ui.obStep || 0) + 1)); const p = quickPrefs(D); p.depts = draft.depts.slice(); if (p.depts.length) fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
+    finishOnboarding: () => { track("onb-finish"); track("onbimg-" + onbVariant() + "-finish"); if (draft.depts.length) track("dept-set"); const p = { ...clone(draft), done: true }; fitDepts(D, p); p.cats = draft.cats.slice(); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
+    skipOnboarding: () => { track("onb-skip-" + ((ui.obStep || 0) + 1)); track("onbimg-" + onbVariant() + "-skip"); const p = quickPrefs(D); p.depts = draft.depts.slice(); if (p.depts.length) fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
   };
 
   if (err) return <p className="loading">데이터를 불러오지 못했어요 ({err}). 잠시 뒤 새로 고쳐 주세요.</p>;

@@ -5,7 +5,7 @@
 // 보는 곳: https://<GC_CODE>.goatcounter.com  ·  어떤 숫자를 어떻게 읽는지는 제주_웹서비스_MVP/19 의 '혁신 회계' 표.
 
 export const GC_CODE = "jnumoa";        // GoatCounter 가입 때 정한 코드 (예: "jnumoa"). 비우면 측정 끔
-export const APP_VERSION = "12.01"; // 바꿔 내보낼 때마다 올린다 (어느 판에서 나온 숫자인지)
+export const APP_VERSION = "12.02"; // 바꿔 내보낼 때마다 올린다 (어느 판에서 나온 숫자인지)
 const KEY = "jnu-moa-m-v1";
 
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
@@ -29,6 +29,19 @@ export function me() {
   return m;
 }
 export const variant = () => me().ab;
+
+// 처음 설정 그림 A/B (12/2, 20 문서 + 시안 I1·P1): a = 그림 없음(지금 처음 설정), b = 시작 전 한 장(실제 장학 화면 + 시작 버튼).
+// 링크 ?v=a / ?v=b 로 정할 수 있고, 링크가 없으면 처음 들어올 때 반반으로 정해져 그 브라우저에선 계속 같다.
+export function onbVariant() {
+  const m = me();
+  let q = null;
+  try { q = (new URLSearchParams(location.search).get("v") || "").toLowerCase(); } catch (e) {}
+  if (q === "a" || q === "b") { if (m.onb !== q) setMe({ onb: q }); return q; }
+  if (m.onb === "a" || m.onb === "b") return m.onb;
+  const v = Math.random() < 0.5 ? "a" : "b";
+  setMe({ onb: v });
+  return v;
+}
 export function setMe(patch) { save({ ...me(), ...patch }); }
 
 const off = () => !GC_CODE || (typeof navigator !== "undefined" && navigator.doNotTrack === "1") || /^(localhost|127\.)/.test(location.hostname);

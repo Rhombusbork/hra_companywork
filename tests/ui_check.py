@@ -63,8 +63,17 @@ def run_site(b, base, path, c, shots):
 
     url = base + path
     # 0. 처음 온 사람: 세 단계 처음 설정 (나 → 볼 것 → 홈 화면). 끝내면 홈, 다시 오면 바로 홈
+    # 12/2 처음 설정 그림 A/B: B 판은 시작 전 한 장(실제 장학 화면) → 시작하기 → 1단계
+    ctxb, pb = page(PHONE)
+    pb.goto(url + "?v=b"); pb.wait_for_timeout(1200)
+    c.ok(pb.locator(".onb-intro img[src='onb-schol.jpg']").count() == 1, f"{tag}: B 판은 시작 전 한 장(그림)")
+    c.ok(pb.evaluate("() => { const i = document.querySelector('.onb-intro img'); return i && i.complete && i.naturalWidth > 0; }"), f"{tag}: B 판 그림이 실제로 뜸")
+    shot(pb, "0b_onb_intro")
+    pb.locator("[data-act=intro-start]").click(); pb.wait_for_timeout(400)
+    c.ok(pb.locator(".onb-intro").count() == 0 and pb.locator(".onb .steps").count() == 1, f"{tag}: 시작하기 → 1단계")
+    ctxb.close()
     ctx0, p0 = page(PHONE)
-    p0.goto(url); p0.wait_for_timeout(1200)
+    p0.goto(url + "?v=a"); p0.wait_for_timeout(1200)
     c.ok(p0.locator(".onb").count() == 1, f"{tag}: 처음엔 처음 설정 화면")
     shot(p0, "0_onboarding")
     c.ok(p0.locator("button.dept-opt").count() == 0, f"{tag}: 글자 쓰기 전엔 학과 목록을 펼치지 않음")

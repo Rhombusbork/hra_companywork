@@ -1,4 +1,4 @@
-import { track } from "../lib/metrics.js";
+import { track, onbVariant } from "../lib/metrics.js";
 import { CatIcon } from "./icons.jsx";
 // 홈 칸 하나하나의 내용. 칸 크기(폭 w칸, 높이 px)에 맞춰 보여 줄 양을 바꾼다:
 // 작게 하면 숫자·제목만, 키우면 글이 더 많이 보인다.
@@ -230,7 +230,7 @@ export function LossBox({ n }) {
     const g = parseFloat(gpa);
     if (inc === "" && isNaN(g)) { location.hash = "c-scholar"; return; }
     update((p) => { p.me = { ...(p.me || {}), income: inc === "" ? (p.me || {}).income ?? null : +inc, gpa: isNaN(g) ? (p.me || {}).gpa ?? null : Math.min(4.5, Math.max(0, g)) }; });
-    track("cond-set");
+    track("cond-set"); track("onbimg-" + onbVariant() + "-cond");
   };
   return (
     <div className="loss-box" onClick={(e) => e.stopPropagation()}>

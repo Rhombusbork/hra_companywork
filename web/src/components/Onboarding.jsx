@@ -1,8 +1,8 @@
 // 처음 온 사람에게 세 단계로 묻는다: 1 나 → 2 볼 것 → 3 홈 화면.
 // 고른 값은 이 브라우저에 저장되고, 다시 오면 묻지 않고 바로 홈. 언제든 설정에서 같은 카드로 바꿀 수 있다.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "./ctx.js";
-import { track } from "../lib/metrics.js";
+import { track, onbVariant } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
@@ -12,9 +12,32 @@ const STEPS = [
   { t: "홈 화면", lead: "홈에 둘 칸과 표시를 골라요. 자리·크기는 홈에서 칸을 길게 눌러 바꿔요." },
 ];
 
+// B 판: 질문 전에 받을 것을 먼저 보여 주는 한 장 (실제 화면 캡처, 예시 조건). 조사: 장식 그림보다 실제 화면이 효과
+function Intro({ onStart, onSkip }) {
+  return (
+    <div className="onb onb-intro">
+      <header className="onb-top">
+        <span className="onb-brand">제주대 모아보기</span>
+        <button className="btn link" data-act="skip" onClick={onSkip}>건너뛰고 둘러보기</button>
+      </header>
+      <h2 className="intro-h">조건 몇 개만 넣으면<br />나에게 맞는 장학만 골라 드려요</h2>
+      <figure className="intro-shot">
+        <img src="onb-schol.jpg" width="640" height="572" alt="나에게 맞는 장학 12건. 곧 마감 D-3, 신청 가능한 장학마다 학적 재학, 직전 학기 평점 2.7 이상처럼 조건이 맞는지 ✓ 로 보여 주는 화면" />
+        <figcaption>실제 화면 · 약학과 2학년 · 소득 9구간 · 평점 3.2 일 때의 예시</figcaption>
+      </figure>
+      <button className="btn primary intro-cta" data-act="intro-start" onClick={onStart}>시작하기 (3단계, 1분)</button>
+      <p className="hint">학교 공지·학과 게시판·학식을 모아 보여 주는 비공식 사이트예요. 모든 글은 학교 원문으로 연결돼요.</p>
+    </div>
+  );
+}
+
 export function Onboarding() {
   const { D, draft, ui, setUi, finishOnboarding, skipOnboarding } = useApp();
   const step = ui.obStep || 0;
+  const [v] = useState(onbVariant);
+  const [intro, setIntro] = useState(v === "b" && !ui.obStep);
+  useEffect(() => { track("onbimg-" + v + "-view"); }, []);
+  if (intro) return <Intro onStart={() => { track("onbimg-b-start"); setIntro(false); window.scrollTo(0, 0); }} onSkip={skipOnboarding} />;
   const go = (n) => { if (n > step) track("onb-step" + (n + 1)); setUi({ obStep: n }); window.scrollTo(0, 0); };
   return (
     <div className="onb">
