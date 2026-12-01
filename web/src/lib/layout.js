@@ -3,7 +3,7 @@
 // 폭: 좁은 화면(sm) 2열, 넓은 화면(lg) 4열.
 
 export const ROW = 44;
-export const GAP = 8;
+export const GAP = 14;   // 12/2 a·b 피드백: 휴대폰에서 항목 사이가 좁다 → 8 에서 14 로
 export const BREAKPOINTS = { lg: 600, sm: 0 };
 export const COLS = { lg: 4, sm: 2 };
 export const px = (h) => h * ROW + (h - 1) * GAP;

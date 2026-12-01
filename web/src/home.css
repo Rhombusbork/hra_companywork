@@ -529,3 +529,16 @@ body::before { background: var(--band); }
 
 /* 12/2 사용자: 내릴 때 머리(제주대 모아보기)가 따라오지 않고 같이 올라가게. 휴대폰 상태 표시줄 칸(body::before)만 남김 */
 .top, .top.home-band { position: relative; top: auto; z-index: 1; }
+
+/* ===== 12/2 a·b 피드백 ===== */
+/* 휴대폰에서 항목 사이가 좁다 → 칸 안팎 여백과 글 줄 사이를 넓힘 */
+.b-tile.shape-flat { padding-top: 20px; padding-bottom: 20px; }
+.item { padding: 14px 0; gap: 14px; }
+.t-list .item { padding: 12px 0; }
+.quick-row { padding: 16px 0; }
+.loss-box { gap: 12px; padding: 14px; }
+/* PC 에서 좌우가 비어 보인다 → 넓은 화면은 더 넓게 쓰고, 양옆 여백은 고르게 */
+#app.wide { max-width: min(1440px, 100%); }
+@media (min-width: 1100px) { body { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+/* 학식 칸 식당 고르기: 펼침 화살표가 글자와 겹쳐 버튼 안에 묻힘 → 화살표 자리를 비워 둠 */
+.w-meal .mb-select select { padding: 0 30px 0 10px; height: 32px; background-position: right 10px center; }
