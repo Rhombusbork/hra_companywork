@@ -38,6 +38,18 @@
   "url": "https://lib.jejunu.ac.kr/pyxis-api/1/bulletin-boards/1/bulletins?offset=0&max=20",
   "link": "https://lib.jejunu.ac.kr/"
  },
+ "jiles": {
+  "name": "제주평생교육장학진흥원",
+  "url": "https://www.jiles.or.kr/community/notice/notice.htm",
+  "view": "https://www.jiles.or.kr/community/notice/notice.htm?act=view&seq=",
+  "keep": "장학|대학생|대학원생|청년|채용|인재|공모전|외국어|해외|연수|인턴|봉사단|서포터즈|학자금|멘토",
+  "drop": "결과|선정자|합격자|명단|미진행|5060|문해|어르신|노인|교강사|강사 "
+ },
+ "wevity": {
+  "name": "위비티 공모전·대외활동",
+  "url": "https://www.wevity.com/?c=find&s=1&gub=2&cidx=5",
+  "view": "https://www.wevity.com/?c=find&s=1&gbn=view&ix="
+ },
  "youth": {
   "name": "제주청년센터",
   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1",

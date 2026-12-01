@@ -336,6 +336,62 @@ def parse_gnuboard(text, cfg):
     return out
 
 
+def parse_jiles(text, cfg):
+    """제주평생교육장학진흥원 공지 (12/1). 표 한 줄 = 번호·[ 분류 ]·제목(?seq=N&act=view)·첨부·작성자·등록일.
+    도민 평생교육 글(5060·문해 등)이 많아 대학생에게 맞는 제목만 남기고, 결과·선정 발표 글은 뺀다."""
+    soup = BeautifulSoup(text, "html.parser")
+    keep, drop = re.compile(cfg["keep"]), re.compile(cfg["drop"])
+    out, seen = [], set()
+    if not soup.select("table a[href*='act=view']"):
+        raise RuntimeError("글 목록이 없음 (구조가 바뀌었을 수 있음)")
+    for tr in soup.select("table tr"):
+        a = tr.select_one("a[href*='act=view']")
+        if not a:
+            continue
+        seq = seq_of(a.get("href"))
+        if not seq or seq in seen:
+            continue
+        seen.add(seq)
+        title = re.sub(r"\s+", " ", (a.get("title") or a.get_text(" ", strip=True))).strip()
+        if not keep.search(title) or drop.search(title):
+            continue
+        row = tr.get_text(" ", strip=True)
+        cat = re.search(r"\[\s*([^\]]+?)\s*\]", row)
+        out.append(item("jiles", cfg["name"], title, f"{cfg['view']}{seq}", find_date(row), id=f"jiles:{seq}",
+                        category=cat[1] if cat else None))
+    return out
+
+
+def parse_wevity(text, cfg):
+    """위비티 공모전·대외활동 목록 (12/1, 04 3절). 줄마다 제목(…gbn=view…&ix=N)·분야·주최사·D-N 현황·조회수.
+    제목·주최·마감·링크만 가져오고 포스터·본문은 가져오지 않는다. 마감(D-N)은 오늘 + N."""
+    soup = BeautifulSoup(text, "html.parser")
+    out, seen = [], set()
+    for a in soup.select("a[href*='gbn=view']"):
+        if a.find("img"):
+            continue          # 위쪽 포스터 슬라이드
+        m = re.search(r"ix=(\d+)", a.get("href", ""))
+        li = a.find_parent("li")
+        if not m or not li or m[1] in seen:
+            continue
+        row = li.get_text(" ", strip=True)
+        d = re.search(r"D-(\d+)", row)
+        if not d and "D-day" not in row and "오늘" not in row:
+            continue          # 마감됐거나 날짜 없음
+        seen.add(m[1])
+        title = a.find(string=True, recursive=False) or a.get_text(" ", strip=True)
+        title = re.sub(r"\s+", " ", str(title)).strip()
+        cols = li.find_all(recursive=False)
+        host = cols[1].get_text(" ", strip=True) if len(cols) > 1 else None
+        field = re.search(r"분야\s*:\s*([^\n]+?)(?=\s{2,}|$)", cols[0].get_text(" ", strip=True)) if cols else None
+        # '접수예정' 글의 D-N 은 접수 시작까지인지 마감까지인지 알 수 없어 마감일을 비운다
+        dl = None if "접수예정" in row else (TODAY + timedelta(days=int(d[1]) if d else 0)).isoformat()
+        out.append(item("wevity", cfg["name"], title, f"{cfg['view']}{m[1]}", TODAY.isoformat(), id=f"wevity:{m[1]}",
+                        dept=host, deadline=dl, deadline_src="field" if dl else None,
+                        category=(field[1].split(",")[0].strip() if field else None)))
+    return out
+
+
 def parse_meals(text, cfg, year):
     """caption 이 식당 이름인 표. 메뉴 사이가 </br> 라서 html.parser 가 구분을 버린다 → 셀 원문을 먼저 자른다 (07 4-1절)."""
     raw = re.sub(r"</?br\s*/?>", "\n", text, flags=re.I)
@@ -586,7 +642,8 @@ def cat_match(cat, it, cfg=None):
     m = cat.get("match", {})
     if it["source"] == "dept":
         return False
-    if m.get("regex") and it["source"] not in m.get("not_source", []) and re.search(m["regex"], it["title"], re.I):
+    if (m.get("regex") and it["source"] not in m.get("not_source", []) and (not m.get("only_source") or it["source"] in m["only_source"])
+            and re.search(m["regex"], it["title"], re.I)):
         return True   # 다른 분류와 겹쳐도 되는 분류 (온라인 교육·수료증, 12/1)
     rc = general_reclass(cfg, it) if cfg else None
     if rc:
@@ -734,13 +791,13 @@ def main():
     prev_src = prev.get("sources", {})
     sources, fresh, failed = {}, {}, []
 
-    def run(sid, name, fn, label=None):
+    def run(sid, name, fn, label=None, allow_empty=False):
         """label 은 학과처럼 한 정보원(dept)에 게시판이 여럿일 때 어느 것인지."""
         who = f"{sid}({label})" if label else sid
         cur = sources.get(sid)
         try:
             got = fn()
-            if not got:
+            if not got and not allow_empty:
                 raise RuntimeError("0건 (구조가 바뀌었을 수 있음)")
             fresh.setdefault(sid, []).extend(got)
             if cur and not cur["ok"]:
@@ -816,6 +873,14 @@ def main():
                                        for x in parse_jedaero(f.get(j["url"] + (f"?pageIndex={n}" if n > 1 else "")), j)])
     lb = cfg["library"]
     run("library", lb["name"], lambda: parse_library(f.get(lb["url"]), lb))
+    # 학교 밖: 제주평생교육장학진흥원 (robots 허용, 04 조사. 12/1 추가)
+    jc = cfg.get("jiles")
+    if jc:
+        run("jiles", jc["name"], lambda: parse_jiles(f.get(jc["url"]), jc), allow_empty=True)
+    # 학교 밖: 위비티 공모전·대외활동, 응시대상 '대학생' 첫 쪽만 (robots 허용, 04 3절. 12/1 추가)
+    wv = cfg.get("wevity")
+    if wv:
+        run("wevity", wv["name"], lambda: parse_wevity(f.get(wv["url"]), wv))
     # 학교 밖: 제주청년센터 (robots 허용, 11/27 확인)
     yc = cfg.get("youth")
     if yc:
@@ -842,6 +907,8 @@ def main():
         old = prev_items.get(it["id"])
         if old:
             it["first_seen"] = old.get("first_seen", it["first_seen"])
+            if it["source"] == "wevity" and old.get("date"):
+                it["date"] = old["date"]      # 위비티는 게시일이 없어 처음 본 날을 게시일로 둔다
         # 오래된 글을 처음 본 것(첫 수집, 학과 추가, 첫 페이지에 다시 올라온 고정 글)은 '새 글'이 아니다.
         # 처음 본 시각은 게시일 + 2일을 넘지 않게 한다.
         if it.get("date"):

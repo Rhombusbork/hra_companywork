@@ -16,7 +16,7 @@ export function reclass(cfg, it) {
 // 정규식 분류(온라인 교육·수료증)는 다른 분류와 겹쳐도 된다 (12/1)
 const _re = new Map();
 const reHit = (m, it) => {
-  if (!m.regex || (m.not_source && m.not_source.includes(it.source))) return false;
+  if (!m.regex || (m.not_source && m.not_source.includes(it.source)) || (m.only_source && !m.only_source.includes(it.source))) return false;
   if (!_re.has(m.regex)) _re.set(m.regex, new RegExp(m.regex, "i"));
   return _re.get(m.regex).test(it.title);
 };
