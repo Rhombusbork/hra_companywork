@@ -54,7 +54,7 @@ export function catalog(D, P, L) {
     // 글도 칩도 없는 분류는 칸을 만들지 않는다 (옛 판과 같음)
     if (!c.chips && !L.catItems(c).length) continue;
     const h = c.chips ? 8 : 7;
-    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
+    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc2 || c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
   }
   return w;
 }
@@ -78,18 +78,18 @@ export function defaultLayout(widgets, bp) {
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
   // 휴대폰 첫 화면 (12/1 다시 봄): 바로 쓸 것(가장 먼저 마감 · 학식 · 내게 맞는 장학금)을 위로, 달력·그다음 마감은 그 아래
-  const order = ["urgent", "meal", "schol", "cal", "next", "count", "dept", "kw"];
+  // 12/2 피드백: 가장 먼저 마감이 모든 시선을 끌 만큼 중요하진 않다 → 학식·장학·학과 아래로
+  const order = ["meal", "schol", "dept", "urgent", "next", "cal", "count", "kw"];
   if (bp === "lg") {
-    // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
+    // 12/2 피드백 판: 위 줄에 학식 | 내게 맞는 장학금 (같은 높이), 그 아래 내 학과, 마감·달력은 그 아래
+    const pair = ["meal", "schol"].filter((id) => by[id]);
+    const ph = Math.max(...pair.map((id) => sz(id)[1]), 0);
+    for (const id of pair) place(id, 2, pair.length > 1 ? Math.min(ph, 9) : sz(id)[1]);
+    let top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
+    if (by.dept) place("dept", 4, sz("dept")[1], 0);
+    for (const id of ["urgent", "next"]) if (by[id]) place(id, 2, sz(id)[1]);
+    top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
     if (by.cal) place("cal", ...sz("cal"), 0);
-    if (by.urgent) place("urgent", ...sz("urgent"), 0);
-    if (by.next) place("next", ...sz("next"), 2);
-    if (by.meal) place("meal", ...sz("meal"), 2);
-    if (by.count) place("count", ...sz("count"), 2);
-    if (by.schol) place("schol", ...sz("schol"), 2);
-    // 오른쪽이 비면 왼쪽 높이에 맞춘다
-    const top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
-    for (const id of ["dept"]) if (by[id]) place(id, ...sz(id), 0);
     for (const x of widgets) if (!out.some((o) => o.i === x.id)) place(x.id, ...sz(x.id));
   } else {
     for (const id of order) {

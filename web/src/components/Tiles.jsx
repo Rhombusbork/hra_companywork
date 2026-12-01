@@ -185,7 +185,26 @@ export function MyCondInputs({ full }) {
         <input aria-label="만 나이" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""}
           onChange={(e) => { const v = parseInt(e.target.value, 10); setMe("age", isNaN(v) ? null : v); }} /></label>}
       {full && seg("jeju", ["예", "아니오"], (o) => o === "예", "제주 출신")}
-      {full ? <small className="schol-saved">{saved ? "✓ 내 조건 저장됨 (이 브라우저)" : "넣으면 바로 저장돼요 (이 브라우저에만)"}</small> : <a href="#c-scholar">학년·학적 · 장학 전체</a>}
+      {!full && <a href="#c-scholar">학년·학적 · 장학 전체</a>}
+    </div>
+  );
+}
+
+// 12/2 피드백: 장학 화면 위의 내 조건은 한 줄 요약. "바꾸기"를 눌러야 입력 칸이 펼쳐진다 (한 번 정하면 그만인 설정과 필터를 나눔)
+function CondSummary() {
+  const { P } = useApp();
+  const me = P.me || {};
+  const parts = [me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null, me.gpa != null ? "평점 " + me.gpa : null,
+    me.year ? me.year + "학년" : null, me.status || null, me.age ? "만 " + me.age + "세" : null, me.jeju ? "제주 출신" : null].filter(Boolean);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="cond-sum">
+      <div className="cond-row">
+        <b>내 조건</b>
+        <span className="cond-v">{parts.length ? parts.join(" · ") : "넣으면 신청할 수 있는 장학만 골라 봐요"}</span>
+        <button className="btn link" data-act="cond-edit" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "닫기" : parts.length ? "바꾸기" : "넣기"}</button>
+      </div>
+      {open && <MyCondInputs full />}
     </div>
   );
 }
@@ -199,12 +218,11 @@ export function ScholFilter({ items }) {
   const modes = [["yes", "신청 가능만", n.yes], ["fit", "신청 가능 + 조건 확인", n.yes + n.unknown + n.none], ["all", "전체", items.length]];
   return (
     <div className="schol-filter">
-      <MyCondInputs full />
+      <CondSummary />
       <div className="tagrow" role="group" aria-label="보기">
         {modes.map(([k, label, c]) => <button key={k} className={"chip" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{label}<span className="n">{c}</span></button>)}
       </div>
       {mode !== "all" && n.no > 0 && <small className="schol-hide">내 조건과 안 맞는 {n.no}개를 뺐어요.</small>}
-      {(() => { const soon = items.filter((it) => L.elig(it).state !== "no" && it.deadline && diffDays(it.deadline, L.TODAY) >= 0 && diffDays(it.deadline, L.TODAY) <= 3); return soon.length ? <SoonStrip items={soon} /> : null; })()}
     </div>
   );
 }
@@ -278,19 +296,11 @@ export function ScholTile({ hPx, full }) {
       {/* 12/2 M1: 조건 입력은 머리의 내 조건 줄과 장학 화면으로. 칸 안에는 결과만 */}
       <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.length : groups.yes.length}건</h2>{!need && <div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div>}</div><a href="#c-scholar">장학 전체 ›</a></div>
       {need && <LossBox n={all.length} />}
-      {!need && soon.length > 0 && <SoonStrip items={soon} />}
       {need ? null : groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
       {!need && yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!need && unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
       {!need && unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
-      {groups.no.length > 0 && (
-        <>
-          <button className="btn link schol-no" aria-expanded={showNo} onClick={(e) => { e.stopPropagation(); setShowNo((v) => !v); }}>안 맞는 장학금 {groups.no.length}개 {showNo ? "접기" : "보기"}</button>
-          {showNo && <ul className="items">{groups.no.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-        </>
-      )}
-      <small className="schol-foot">공고문을 규칙·AI 로 읽은 조건이라 틀릴 수 있어요. 신청 전에 원문에서 꼭 확인하세요.</small>
     </div>
   );
 }
@@ -362,63 +372,42 @@ export function DeptBlock({ limit, full }) {
   );
 }
 
-// 분류 하나 (학사·장학 …). 학사처럼 칩이 있는 분류는 칩으로 나눠 본다
-// 열리는 때: 학사일정(acad 정규식)에서 지금 열린 것·다음 것, 모은 공지(items 정규식)에서 마감이 남았거나 최근 30일 글 (12/1)
-function whenLines(w, D, L, P) {
-  if (!w) return [];
+// 12/2 피드백 판: 바로가기 카드 (config.json cat_links2). 묶음 제목 "학교 포털 바로가기", 카드 이름은 할 일,
+// 기간은 학사일정에서 찾은 것만 "학사일정 진행 중/예정 · 일정 이름 · 날짜". 공지 줄·"늘 열려 있어요"는 없앰
+function periodLines(acad, D, L, P) {
+  if (!acad) return [];
   const grad = P && P.level === "대학원";
-  const T = L.T, out = [];
-  if (w.acad) {
-    const re = new RegExp(w.acad);
-    const ev = D.academic.events.filter((e) => e.end >= T && re.test(e.title) && (grad || !e.title.startsWith("(대학원)"))).sort((x, y) => (x.start < y.start ? -1 : 1));
-    const open = ev.filter((e) => e.start <= T);
-    const next = ev.find((e) => e.start > T);
-    open.slice(0, 1).forEach((e) => out.push({ k: "open", t: e.title, d: e.end === e.start ? "오늘" : "~" + md(e.end) }));
-    if (next) out.push({ k: "next", t: next.title, d: md(next.start) + (next.end !== next.start ? "~" + md(next.end) : "") });
-  }
-  if (w.items) {
-    const re = new RegExp(w.items);
-    const its = D.items.filter((it) => it.source !== "library" && re.test(it.title));
-    const due = its.filter((it) => it.deadline && it.deadline >= T).sort((x, y) => (x.deadline < y.deadline ? -1 : 1))[0];
-    const recent = its.filter((it) => it.date && diffDays(T, it.date) <= 30).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
-    const it = due || recent;
-    if (it) out.push({ k: "notice", t: cleanTitle(it.title), d: due ? "~" + md(it.deadline) : md(it.date) + " 공지", id: it.id });
-  }
-  if (!out.length && w.always) out.push({ k: "always", t: w.always });
+  const T = L.T, re = new RegExp(acad);
+  const ev = D.academic.events.filter((e) => e.end >= T && re.test(e.title) && (grad || !e.title.startsWith("(대학원)"))).sort((x, y) => (x.start < y.start ? -1 : 1));
+  const span = (e) => (e.end === e.start ? md(e.start) : md(e.start) + "~" + md(e.end));
+  const now = ev.find((e) => e.start <= T), next = ev.find((e) => e.start > T);
+  const out = [];
+  if (now) out.push({ k: "now", t: now.title, d: span(now) });
+  if (next) out.push({ k: "next", t: next.title, d: span(next) });
   return out;
 }
-const WHEN_LABEL = { open: "지금 열림", next: "다음", notice: "공지", always: "" };
+const PERIOD_LABEL = { now: "학사일정 진행 중", next: "학사일정 예정" };
 
-// 분류 바로가기 카드 (config.json cat_links, 12/1): 온라인 교육 플랫폼, 채용 사이트, 학교 포털 메뉴(열리는 때 포함). 수집이 아니라 손으로 적은 목록
 export function LinkCards({ catId, limit, full, onlyOpen }) {
-  const { D, L, P, openItem } = useApp();
-  const set = D.cfg.cat_links && D.cfg.cat_links[catId];
-  let ps = set ? set.items.map((p) => ({ ...p, _w: whenLines(p.when, D, L, P) })) : [];
-  if (onlyOpen) ps = ps.filter((p) => p._w.some((x) => x.k === "open" || (x.k === "notice" && x.d.startsWith("~"))));
+  const { D, L, P } = useApp();
+  const src = D.cfg.cat_links2 || D.cfg.cat_links;
+  const set = src && src[catId];
+  let ps = set ? set.items.map((p) => ({ ...p, _w: periodLines(p.acad, D, L, P) })) : [];
+  if (onlyOpen) ps = ps.filter((p) => p._w.some((x) => x.k === "now"));
   ps = ps.slice(0, limit || 99);
   if (!ps.length) return null;
   return (
     <section className={"edu" + (full ? " full" : "")}>
-      {full && <h3 className="edu-h">{set.title} {set.sub && <small>{set.sub}</small>}</h3>}
+      {full && <h3 className="edu-h">{set.title}{set.sub && <small>{set.sub}</small>}</h3>}
       <ul className="edu-list">
         {ps.map((p) => (
           <li key={p.name} className="edu-card">
             <a href={p.url} target="_blank" rel="noopener">
-              <span className="edu-t"><b>{p.name}</b><span className="edu-cert">{p.badge}</span></span>
-              <span className="edu-org">{p.org}</span>
-              {full && <span className="edu-note">{p.note}</span>}
+              <span className="edu-t"><b>{p.name}</b>{p.badge && <span className="edu-cert">{p.badge}</span>}</span>
+              {full && p.note && <span className="edu-note">{p.note}</span>}
+              {p._w.map((x, i) => <span key={i} className={"period p-" + x.k}><b>{PERIOD_LABEL[x.k]}</b> {x.t} <span className="mono">{x.d}</span></span>)}
+              <span className="edu-go">{p.go || "이동"} ↗</span>
             </a>
-            {p._w.length > 0 && (
-              <ul className="opens">
-                {p._w.map((x, i) => (
-                  <li key={i} className={"w-" + x.k}>
-                    {WHEN_LABEL[x.k] && <b>{WHEN_LABEL[x.k]}</b>}
-                    {x.id ? <button className="w-link" onClick={() => openItem(x.id)}>{x.t}</button> : <span>{x.t}</span>}
-                    {x.d && <span className="mono w-d">{x.d}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         ))}
       </ul>
@@ -456,7 +445,7 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
         <div className="tagrow">
           <button className={"chip" + (sel === "all" ? " on" : "")} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>
           {cat.chips.map((c) => [c, c.academic ? L.acadUpcoming().length : items.filter((it) => L.chipHit(c, it, cat)).length]).filter(([, k]) => k).map(([c, k]) => (
-            <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
+            <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label2 || c.label}<span className="n">{k}</span></button>
           ))}
         </div>
       )}
@@ -490,7 +479,7 @@ export function TileBody({ w, hPx, used }) {
       if (w.cat) {
         // 칸 위에 어느 층(모두에게 필요한 것 …)인지, 학과 계열 추천이면 어느 단과대 추천인지 (옛 판의 층 제목·추천 줄)
         const rec = recommendedBy(D, P)[w.cat.id];
-        const sub = [LAYER[w.cat.layer], rec && rec.join("·") + " 추천"].filter(Boolean).join(" · ");
+        const sub = [rec && rec.join("·") + " 추천"].filter(Boolean).join(" · ");
         return <div className="t-list"><CatBlock cat={w.cat} items={L.catItems(w.cat, used)} limit={tileLimit(w, hPx, L)} catId={w.cat.id} title={w.cat.label} sub={sub} href={"c-" + w.cat.id} /></div>;
       }
       return null;
