@@ -37,13 +37,6 @@ function MeChips() {
     me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null,
     me.gpa != null ? "평점 " + me.gpa : null].filter(Boolean);
   return (
-      <span className="vp-line">
-        <b>학과 게시판 {boards}곳 + 본부·생활관·국제교류 등 {others}곳을 하루 4번 모아요</b>
-        <small>모든 글은 학교 원문으로 연결돼요 · 비공식 · <a href="#setup">내 학과·조건 넣기</a></small>
-      </span>
-    );
-  }
-  return (
     <span className="me-chips">
       {chips.map((c) => <i key={c}>{c}</i>)}
       <a href="#setup">{chips.length ? "조건 바꾸기" : "내 학과·조건 넣기"}</a>
