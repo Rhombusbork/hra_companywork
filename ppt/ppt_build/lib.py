@@ -44,11 +44,27 @@ class Slide:
         return i
 
     def get(self, name):
-        for el in self.sp:
-            c = el.find('.//p:cNvPr', ns)
-            if c is not None and c.get('name') == name:
-                return el
+        """이름으로 도형을 찾는다. 묶음(grpSp) 안에 든 것도 찾는다."""
+        tags = ('{%s}sp' % P, '{%s}pic' % P, '{%s}grpSp' % P, '{%s}cxnSp' % P, '{%s}graphicFrame' % P)
+        for el in self.sp.iter():
+            if el.tag in tags:
+                c = el.find('./p:nvSpPr/p:cNvPr', ns)
+                if c is None:
+                    c = el.find('.//p:cNvPr', ns)
+                if c is not None and c.get('name') == name:
+                    return el
         raise KeyError(name)
+
+    def names(self):
+        """이 장에 있는 도형 이름을 모두 준다 (묶음 안까지). 템플릿을 열어 볼 때 쓴다."""
+        out = []
+        tags = ('{%s}sp' % P, '{%s}pic' % P, '{%s}grpSp' % P, '{%s}cxnSp' % P, '{%s}graphicFrame' % P)
+        for el in self.sp.iter():
+            if el.tag in tags:
+                c = el.find('.//p:cNvPr', ns)
+                if c is not None:
+                    out.append((c.get('name'), el.tag.split('}')[1]))
+        return out
 
     def sid(self, el):
         return int(el.find('.//p:cNvPr', ns).get('id'))

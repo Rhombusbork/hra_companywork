@@ -195,4 +195,12 @@
 
 - 사이트 색 상수 `NAVY`·`BLUE`·`SKY`·`TINT`·`ORANGE`·`GREY2` 추가
 - `picture(img, x, y, w, h, crop)` 캡처 얹기 · `swap_picture(name, img)` 템플릿 그림 알맹이만 교체 · `fill_picture(name, img)` 도형 채우기를 그림으로 · `phone_frame(x, y, w)` 휴대폰 틀 직접 그리기(화면 비 390:844)
-- **아직 실제 pptx 로 시험하지 않았다.** 템플릿 파일이 오면 한 장으로 먼저 시험한다
+- `get(name)` 이 **묶음(group) 안의 도형까지** 찾게 고쳤다. 목업은 대개 도형 묶음이라 이게 없으면 화면 칸을 못 집는다. 장의 도형 이름을 다 보는 `names()` 도 넣었다
+- **실제 pptx 로 시험했다 (2026-12-01)**: PresentationGO 폰 틀 파일에 `fill_picture` 로 화면 칸을 가짜 캡처로 바꾸고 `picture` 로 한 장 더 얹어 다시 묶었다. rels·media·XML 다 정상. 다만 이 컴퓨터에 LibreOffice 가 없어 **눈으로 렌더링해 보지는 못했다**
+
+### 휴대폰 틀 파일 (받아 둠)
+
+`ppt/templates/PresentationGO_Phone_Flat_Mockups_16x9.pptx` (git 제외). 로그인 없이 받아지는 무료 파일이다.
+
+- 장 2개(밝은 판·어두운 판), 각 장에 평면 휴대폰 3개. **모두 도형 묶음**이다(Group 29·30·31 안에 Oval·Shape·Rectangle·Circle). 화면 칸은 `Rectangle` 이라 `fill_picture` 로 캡처를 바로 넣을 수 있다 [확인]
+- 크레딧("Design by PresentationGO")을 남기거나 presentationgo.com 링크를 걸어야 한다
