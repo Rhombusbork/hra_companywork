@@ -13,7 +13,9 @@ function DeptPicker({ which }) {
   const q = ui[key];
   const taken = new Set(draft.depts);
   const got = new Set(D.meta.dept_boards || []);
+  const [all, setAll] = useState(false);   // 12/1: 글자를 쓰기 전엔 104개 목록을 펼치지 않는다
   const list = D.deps.filter((d) => !d.is_college_board && (!q.trim() || deptMatch(d, q.trim())));
+  const showList = all || q.trim().length > 0;
   const groups = {};
   list.forEach((d) => (groups[d.college] = groups[d.college] || []).push(d));
   const pick = (id) => {
@@ -37,7 +39,8 @@ function DeptPicker({ which }) {
     <>
       <input type="search" id={"dept-q-" + which} placeholder="학과 이름이나 초성 (예: 약학, ㄱㅇ)" value={q} autoComplete="off" enterKeyHint="done" aria-label="학과 찾기"
         onChange={(e) => setUi({ [key]: e.target.value })} onKeyDown={onKey} />
-      <div className="dept-list">
+      {!showList && <p className="hint dept-hint">학과 이름을 쓰면 바로 찾아 줘요. <button className="btn link inline" data-act="dept-all" onClick={() => setAll(true)}>전체 목록 보기</button></p>}
+      {showList && <div className="dept-list">
         {Object.keys(groups).length ? Object.entries(groups).map(([col, ds]) => (
           <div key={col} className="dept-group-wrap">
             <div className="dept-group">{col}</div>
@@ -48,7 +51,7 @@ function DeptPicker({ which }) {
             ))}
           </div>
         )) : <p className="empty" style={{ padding: 10 }}>찾는 학과가 없어요.</p>}
-      </div>
+      </div>}
     </>
   );
 }
@@ -109,12 +112,13 @@ export function Step1() {
   return (
     <>
       <DeptFields requiredMain />
-      <div className="field">
+      <details className="field more-me">
+        <summary>학부·캠퍼스·기숙사·교직 <small>{draft.level} · {draft.campus}캠퍼스{draft.dorm ? " · 기숙사" : ""}{draft.teach ? " · 교직" : ""}{main ? " — 학과에 맞춰 골라 뒀어요" : ""}</small></summary>
         <div className="row"><div className="k">학부 / 대학원<small>{main ? "학과에 맞춰 골라 뒀어요. 다르면 바꿔 주세요." : ""}</small></div><Seg options={["학부", "대학원"]} value={draft.level} onPick={(v) => set((n) => { n.level = v; })} /></div>
         <div className="row"><div className="k">캠퍼스<small>학식 식당을 고르는 데 써요</small></div><Seg options={["아라", "사라"]} value={draft.campus} onPick={(v) => set((n) => { n.campus = v; if (!n.touched) n.rest = D.cfg.restaurants.filter((r) => r.campus === v).map((r) => r.id); })} /></div>
         <div className="row"><div className="k">학생생활관(기숙사)에 사나요?<small>예라고 하면 생활관 공지를 위쪽에 보여 드려요</small></div><Seg options={["예", "아니오"]} value={draft.dorm ? "예" : "아니오"} onPick={(v) => set((n) => { n.dorm = v === "예"; const s = new Set(n.cats); n.dorm ? s.add("dorm") : s.delete("dorm"); n.cats = [...s]; })} /></div>
         <div className="row"><div className="k">교직을 이수하나요?<small>{teachAuto ? "사범·교육 계열이라 켜 뒀어요" : "교직 글을 학과 공지에 함께 모아 드려요"}</small></div><Seg options={["예", "아니오"]} value={draft.teach ? "예" : "아니오"} onPick={(v) => set((n) => { n.teach = v === "예"; })} /></div>
-      </div>
+      </details>
     </>
   );
 }

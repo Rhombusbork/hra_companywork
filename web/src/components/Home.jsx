@@ -10,6 +10,7 @@ import { TileBody, tileLimit } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer, SampleNote } from "./Chrome.jsx";
 import { Grid as GridIcon, Dots, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
+import { shareSite } from "../lib/share.js";
 
 const RGL = WidthProvider(Responsive);
 const strip = (ls) => Object.fromEntries(Object.entries(ls).map(([bp, l]) => [bp, l.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }))]));
@@ -29,6 +30,44 @@ function NewSince() {
       {fresh.slice(0, 2).map((it) => <button key={it.id} className="ns-item" onClick={() => openItem(it.id)}>{it.title}</button>)}
       {fresh.length > 2 && <span className="ns-more">외 {fresh.length - 2}건은 아래 칸의 초록 점</span>}
     </p>
+  );
+}
+
+
+// 홈 화면에 추가 + 친구에게 보내기 (12/1, 린스타트업 피드백 3·4번)
+// 서버가 없어 진짜 푸시 알림은 못 보낸다. 대신 홈 화면 아이콘으로 열면 새 글 수가 맨 위에 뜬다.
+const KEEP_KEY = "jnu-moa-keep-v1";
+const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function KeepStrip() {
+  const { D, P } = useApp();
+  const [gone, setGone] = useState(() => { try { return !!localStorage.getItem(KEEP_KEY); } catch (e) { return false; } });
+  const [how, setHow] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [bip, setBip] = useState(() => window.__bip || null);
+  useEffect(() => { const f = () => setBip(window.__bip); window.addEventListener("bip-ready", f); return () => window.removeEventListener("bip-ready", f); }, []);
+  if (gone || standalone()) return null;
+  const close = () => { try { localStorage.setItem(KEEP_KEY, "1"); } catch (e) {} setGone(true); };
+  const add = () => {
+    if (bip) { bip.prompt(); bip.userChoice.then((r) => { if (r.outcome === "accepted") close(); }); window.__bip = null; setBip(null); }
+    else setHow((v) => !v);
+  };
+  return (
+    <section className="keep" aria-label="홈 화면에 두기">
+      <div className="keep-row">
+        <p className="keep-t"><b>홈 화면에 두면 앱처럼 열려요</b><small>알림은 못 보내지만, 열 때마다 새 글 수가 맨 위에 떠요</small></p>
+        <div className="keep-btns">
+          <button className="btn primary" data-act="install" onClick={add}>홈 화면에 추가</button>
+          <button className="btn" data-act="share-site" onClick={() => shareSite(D, P, setMsg)}>친구에게 보내기</button>
+          <button className="x" aria-label="닫기" onClick={close}>×</button>
+        </div>
+      </div>
+      {how && (isIOS()
+        ? <p className="keep-how">아이폰 사파리: 아래쪽 <b>공유</b> 버튼(네모에 위 화살표) → <b>홈 화면에 추가</b> → <b>추가</b>. 카카오톡 안에서 열었으면 먼저 오른쪽 아래 ⋯ → <b>다른 브라우저로 열기</b>.</p>
+        : <p className="keep-how">안드로이드 크롬: 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). 삼성 인터넷: 아래 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>. PC 크롬은 주소창 오른쪽의 설치 아이콘.</p>)}
+      {msg && <p className="hint keep-msg" role="status">{msg}</p>}
+    </section>
   );
 }
 
@@ -107,6 +146,7 @@ export function Home() {
       <StaleNote />
       <Catbar current="home" />
       <NewSince />
+      <KeepStrip />
       {L.eligHiddenCount() > 0 && <p className="elig-note">내게 해당하지 않는 글 {L.eligHiddenCount()}개를 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">나의 조건</a></p>}
       {!P.depts.length && <div className="dept-banner"><span>내 학과를 넣으면 학과 공지가 맨 위에 떠요</span><a className="btn primary" href="#dept">학과 넣기</a></div>}
 

@@ -91,7 +91,8 @@
 .t-urgent .b-big { font-size: clamp(40px, 26cqw, 92px); }
 .t-count .b-big { font-size: clamp(40px, 38cqw, 72px); color: var(--accent); }
 .tone-sky .t-count .b-big { color: var(--fill); }
-.t-urgent.calm .b-big { opacity: .5; }
+.t-urgent.calm .b-big { opacity: 1; }
+.t-urgent .b-big small { font-size: .32em; margin-left: .15em; font-weight: 600; }
 .b-tile .b-k { color: var(--muted); }
 .b-tile .b-foot { color: var(--muted); }
 .t-urgent .b-title { font-size: clamp(14px, 5.2cqw, 17px); }
@@ -378,3 +379,21 @@
 .theme-seg { display: inline-flex; border: 1px solid var(--line-2, var(--line)); border-radius: 999px; overflow: hidden; flex: none; }
 .theme-seg button { border: 0; background: var(--surface); color: var(--fg); padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .theme-seg button.on { background: var(--ink, var(--accent)); color: var(--surface); }
+
+/* ---------- 12/1: 홈 화면에 추가 · 친구에게 보내기 ---------- */
+.keep { margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
+.keep-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+.keep-t { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; min-width: 0; }
+.keep-t small { color: var(--muted); font-size: 12.5px; }
+.keep-btns { display: flex; align-items: center; gap: var(--s2); }
+.keep-btns .btn { white-space: nowrap; }
+.keep-btns .x { background: none; border: 0; font-size: 20px; line-height: 1; color: var(--muted); padding: 4px 6px; cursor: pointer; }
+.keep-how { margin: var(--s2) 0 0; font-size: 13px; line-height: 1.6; color: var(--fg-2); }
+.keep-msg { margin: var(--s2) 0 0; word-break: break-all; }
+
+/* ---------- 12/1: 처음 설정 줄이기 (접힌 칸) ---------- */
+.more-me > summary, .more-pick > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 8px 2px; list-style-position: inside; }
+.more-me > summary small, .more-pick > summary small { display: block; margin: 2px 0 0 1.2em; font-weight: 500; color: var(--muted); font-size: 12.5px; }
+.more-me[open] > summary { margin-bottom: 6px; }
+.more-pick { margin: 6px 0 14px; }
+.dept-hint { margin: 6px 2px 0; }

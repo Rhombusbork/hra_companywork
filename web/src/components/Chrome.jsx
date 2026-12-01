@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx.js";
 import { md } from "../lib/util.js";
+import { shareSite } from "../lib/share.js";
 import { Star, Search, Gear } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
@@ -72,7 +73,8 @@ export function StaleNote() {
 }
 
 export function Footer() {
-  const { D, openBm } = useApp();
+  const { D, P, openBm } = useApp();
+  const [shareMsg, setShareMsg] = useState("");
   const openSubs = () => { openBm(); setTimeout(() => { const el = document.getElementById("subs"); if (el) el.scrollIntoView({ block: "start" }); }, 60); };
   const at = (iso) => (iso ? `${md(iso)} ${iso.slice(11, 16)}` : "아직 없음");
   return (
@@ -80,6 +82,7 @@ export function Footer() {
       <span>제주대학교 공식 서비스가 아닙니다. 글 제목과 날짜만 모으고, 내용은 모두 원문 게시판 링크로 봅니다.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
       <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${s.name} ${at(s.updated)}`).join(" · ")}</span>
+      <span className="sub-links">친구에게: <button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>이 사이트 보내기</button>{shareMsg && <> · {shareMsg}</>}</span>
       {FEEDBACK_URL && <a className="feedback" href={FEEDBACK_URL} target="_blank" rel="noopener">의견 보내기</a>}
     </footer>
   );

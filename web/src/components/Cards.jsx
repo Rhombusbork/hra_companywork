@@ -41,7 +41,8 @@ export function PickCard({ on, onToggle, title, sub, desc, badge, preview, id, e
   );
 }
 
-export function CategoryCards({ layer, title }) {
+// only / except: 처음 설정 2단계에서 '골라 둔 것'만 먼저 펼치고 나머지는 '더 고르기'에 접어 둘 때 (12/1)
+export function CategoryCards({ layer, title, only, except }) {
   const { D, draft, setDraft } = useApp();
   const T = D.meta.generated_at;
   const rec = {};
@@ -49,7 +50,8 @@ export function CategoryCards({ layer, title }) {
     const d = D.deps.find((x) => x.id === id); const r = d && D.cfg.recommend[d.college];
     if (r) r.add.forEach((c) => { (rec[c] = rec[c] || []).includes(d.college) || rec[c].push(d.college); });
   }
-  const cs = D.cfg.categories.filter((c) => c.layer === layer && (!c.dorm_only || draft.dorm));
+  const cs = D.cfg.categories.filter((c) => (layer == null || c.layer === layer) && (!c.dorm_only || draft.dorm)
+    && (!only || only.has(c.id)) && (!except || !except.has(c.id)));
   if (!cs.length) return null;
   const toggle = (id) => setDraft((dr) => { const s = new Set(dr.cats); s.has(id) ? s.delete(id) : s.add(id); return { ...dr, cats: [...s], touched: true }; });
   return (

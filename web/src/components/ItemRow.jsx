@@ -43,6 +43,7 @@ export function ItemRow({ it, catId }) {
         </div>
         <div className="meta">
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}
+          {it.deadline && it.deadline_src === "body" && dueOn && <span className="badge ai" title="제목엔 없고 공고문(본문·첨부)에서 자동으로 읽은 마감일이에요. 원문에서 확인하세요">공고문에서</span>}
           <EligBadge it={it} />
           {multi && <span className="badge tag">{it._who}</span>}
           {tag && <span className="badge tag">{tag.label}</span>}

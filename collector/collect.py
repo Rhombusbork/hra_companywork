@@ -762,7 +762,14 @@ def main():
     for b in cfg["boards"]:
         run(b["id"], b["name"], lambda b=b: parse_artpq_table(f.get(b["url"]), b["url"], b["id"], b["name"], b.get("has_category", False)))
 
-    # 학과: 같은 게시판을 쓰는 학과(약학대학·약학과)는 한 번만 받는다
+    # 학과: 같은 게시판을 쓰는 학과(약학대학·약학과)는 한 번만 받는다.
+    # departments(약학·간호)는 매번, 나머지 학과는 dept_rotate 일 때 4개 묶음으로 나눠 돌아가며 받는다.
+    # 하루 4번 수집이라 학과마다 하루 한 번씩 갱신되고, 한 번에 늘어나는 요청은 약 26번(2.5초 간격, 1분 남짓).
+    # 돌아가며 받는 학과는 실패해도 수집 전체를 '실패'로 치지 않는다 (학과 홈페이지마다 모양이 조금씩 다를 수 있음).
+    board_name = {}
+    for d in deps:   # 게시판 주소 → 학과 이름 (여러 학과가 같은 게시판이면 처음 것)
+        if d.get("board"):
+            board_name.setdefault(d["board"], d["name"])
     dept_names, boards_done = {}, set()
     for did in cfg["departments"]:
         d = next((x for x in deps if x["id"] == did), None)
@@ -771,6 +778,35 @@ def main():
         boards_done.add(d["board"])
         dept_names[d["board"]] = d["name"]
         run("dept", "학과 게시판", lambda d=d: parse_artpq_table(f.get(d["board"]), d["board"], "dept", "학과 게시판", dept_board=d["board"]), d["name"])
+    dept_soft = {}
+    if cfg.get("dept_rotate"):
+        rot = sorted(b for b in board_name if b not in boards_done)
+        slot = (NOW.timetuple().tm_yday * 4 + NOW.hour // 6) % 4      # 6시간마다 다음 묶음
+        mine = [b for i, b in enumerate(rot) if i % 4 == slot]
+        print(f"  학과 돌아가며 받기: {len(rot)}곳 중 묶음 {slot} ({len(mine)}곳)")
+        for b in mine:
+            try:
+                got = parse_artpq_table(f.get(b), b, "dept", "학과 게시판", dept_board=b)
+                if not got:
+                    raise RuntimeError("0건")
+                # 학과 홈페이지마다 글 번호가 따로라서 id 에 학과 주소를 넣는다 (약학·간호는 옛 id 그대로)
+                slug = re.sub(r"^https?://([^./]+).*", r"\1", b)
+                for it in got:
+                    it["id"] = it["id"].replace("dept:", f"dept:{slug}:", 1)
+                fresh.setdefault("dept", []).extend(got)
+                dept_names[b] = board_name[b]
+                print(f"  dept({board_name[b]}): {len(got)}건")
+            except Exception as e:
+                dept_soft[board_name[b]] = f"{type(e).__name__}: {e}"[:120]
+                print(f"  dept({board_name[b]}): 건너뜀 {e}", file=sys.stderr)
+        if "dept" in sources:
+            sources["dept"]["count"] = len(fresh.get("dept", []))
+            if dept_soft:
+                sources["dept"]["skipped"] = dept_soft
+        # 지난 수집에서 받은 학과 게시판은 이번 묶음이 아니어도 '모으는 곳'으로 친다 (글은 아래에서 60일 동안 남긴다)
+        for b in prev.get("dept_boards", []):
+            if b in board_name:
+                dept_names.setdefault(b, board_name[b])
 
     # jedaero 는 robots.txt 가 없다(404, 11/26 확인). 한 쪽 10건 중 교수·기업용이 많아 3쪽까지 본다.
     j = cfg["jedaero"]
@@ -920,6 +956,17 @@ def main():
         for d in OUT_DIRS:
             (d / "conditions.json").write_text(json.dumps(cond_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"  새로 읽음 {done}건, 남은 것 {left}건")
+        # 본문·첨부에서 찾은 마감일을 제목에 마감일이 없는 글에 넣는다 (12/1). 화면엔 '공고문에서' 표시
+        n_dl = 0
+        for it in uniq:
+            a = auto.get(it["id"])
+            if a and a.get("deadline") and not it.get("deadline"):
+                it["deadline"], it["deadline_src"], it["deadline_ev"] = a["deadline"], "body", a.get("deadline_ev")
+                n_dl += 1
+        if n_dl:
+            for d in OUT_DIRS:
+                (d / "items.json").write_text(json.dumps(items_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print(f"  공고문에서 찾은 마감일 {n_dl}건")
     except Exception as e:
         print(f"  조건 읽기 실패 {type(e).__name__}: {e}"[:200], file=sys.stderr)
     try:

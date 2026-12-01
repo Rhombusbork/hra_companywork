@@ -37,12 +37,12 @@ export function DetailSheet({ id }) {
   const it = L.findItem(id);
   if (!it) return null;
   const bm = P.bm[it.id];
-  const srcLabel = { field: "게시판의 접수 마감 칸", title: "제목에 적힌 날짜", ai: "AI 추정 · 첨부 문서에서 읽음, 원문에서 꼭 확인" }[it.deadline_src] || "";
+  const srcLabel = { field: "게시판의 접수 마감 칸", title: "제목에 적힌 날짜", ai: "AI 추정 · 첨부 문서에서 읽음, 원문에서 꼭 확인", body: "공고문(본문·첨부)에서 자동으로 읽음 · 원문에서 확인" }[it.deadline_src] || "";
   const hasAtt = it.attachments && it.attachments.length > 0;
   let due = hasAtt ? <>첨부에서 확인<small>제목·게시판 칸에 없어요. 마감일은 대개 첨부 공고문에 있어요</small></> : "알 수 없음 (제목·칸에 없음)";
   if (it.deadline) {
     const d = diffDays(it.deadline, L.TODAY);
-    due = <>{mdw(it.deadline)} · {d < 0 ? "마감됨" : d === 0 ? "오늘 마감" : "D-" + d}<small>{srcLabel}</small></>;
+    due = <>{mdw(it.deadline)} · {d < 0 ? "마감됨" : d === 0 ? "오늘 마감" : "D-" + d}<small>{srcLabel}{it.deadline_ev ? <> · “{it.deadline_ev}”</> : null}</small></>;
   }
   const src = it.source === "dept" ? (it._who || "학과") + " 게시판" : it.source_name + (it.dept ? " · " + it.dept : "");
   return (

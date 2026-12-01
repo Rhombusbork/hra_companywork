@@ -213,6 +213,52 @@ def extract(text):
     return cond, ev
 
 
+# ---------- 마감일 (12/1) ----------
+# 제목에 마감일이 없는 글이 많다(214건 중 25건만 있음). 본문·첨부의 "신청기간 … ~ 12. 5.(금)" 에서 끝 날짜를 뽑는다.
+_D = r"(?:(20\d\d)\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\.?"
+_KEY = re.compile(r"(신청|접수|모집|제출|지원|응모|원서)\s*(기간|기한|마감|일정|일시|일)?\s*[:：]?")
+_DATE = re.compile(_D)
+
+
+def _mk(y, mo, d, base):
+    from datetime import date, timedelta
+    mo, d = int(mo), int(d)
+    if not (1 <= mo <= 12 and 1 <= d <= 31):
+        return None
+    yr = int(y) if y else base.year
+    try:
+        dl = date(yr, mo, d)
+        if not y and dl < base - timedelta(days=7):
+            dl = date(yr + 1, mo, d)
+    except ValueError:
+        return None
+    return dl if base - timedelta(days=1) <= dl <= base + timedelta(days=200) else None
+
+
+def deadline(text, posted):
+    """→ (YYYY-MM-DD, 근거 조각) 또는 (None, None). posted 는 글 날짜(문자열)"""
+    from datetime import date
+    try:
+        base = date.fromisoformat(posted) if posted else date.today()
+    except ValueError:
+        base = date.today()
+    t = norm(text)
+    for k in _KEY.finditer(t):
+        win = t[k.end(): k.end() + 70].split("\n")[0] if "기간" in k.group(0) or "마감" in k.group(0) or "기한" in k.group(0) \
+            else t[k.end(): k.end() + 40].split("\n")[0]
+        ds = list(_DATE.finditer(win))
+        if not ds:
+            continue
+        # 범위(~)면 물결 뒤 날짜, 아니면 마지막 날짜. 물결 뒤 날짜에 연도·월이 빠지는 "11.24.~ 5." 꼴은 드물어 무시
+        tail = win.find("~") if "~" in win else win.find("∼")
+        cand = [m for m in ds if tail >= 0 and m.start() > tail] or ds[-1:]
+        m = cand[0]
+        dl = _mk(m.group(1), m.group(2), m.group(3), base)
+        if dl:
+            return dl.isoformat(), snip(t, k)
+    return None, None
+
+
 # ---------- collect.py 에서 부르기 ----------
 
 def update(f, items, prev, today, log=print):
@@ -253,6 +299,11 @@ def update(f, items, prev, today, log=print):
                 if k not in cond:
                     cond[k], ev[k] = v, e[k]
         auto[it["id"]] = {"title": it["title"], "cond": cond, "ev": ev, "read": read, "checked": today}
+        for t in texts:
+            dl, dev = deadline(t, it.get("date"))
+            if dl:
+                auto[it["id"]]["deadline"], auto[it["id"]]["deadline_ev"] = dl, dev
+                break
         by_title[it["title"]] = it["id"]
         log(f"  조건 {it['id']}: {cond or '못 찾음'} ({', '.join(read) or '못 읽음'})")
     left = len([it for it in todo if it["id"] not in auto])
