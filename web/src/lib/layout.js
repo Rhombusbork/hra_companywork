@@ -78,7 +78,8 @@ export function defaultLayout(widgets, bp) {
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
   // 휴대폰 첫 화면 (12/1 다시 봄): 바로 쓸 것(가장 먼저 마감 · 학식 · 내게 맞는 장학금)을 위로, 달력·그다음 마감은 그 아래
-  const order = ["urgent", "meal", "schol", "c-haksa", "c-dorm", "cal", "next", "count", "dept", "kw"];
+  // 12/2 M1 "나에게 맞춘 홈": 내 것(학식·내게 맞는 장학·내 학과)을 위로, 모두의 마감은 그 아래
+  const order = ["meal", "schol", "dept", "c-haksa", "c-dorm", "urgent", "cal", "next", "count", "kw"];
   if (bp === "lg") {
     // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
     if (by.cal) place("cal", ...sz("cal"), 0);

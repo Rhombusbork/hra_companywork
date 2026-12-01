@@ -65,7 +65,7 @@ export function CalTile({ hPx }) {
       </div>
       {showWeek && (
         <div className="cal-week">
-          <div className="b-head"><span className="b-k"><span className="mono">THIS WEEK</span> 이번 주</span><a href="#schedule">일정 ›</a></div>
+          <div className="b-head"><span className="b-k">이번 주</span><a href="#schedule">일정 ›</a></div>
           <div className="wk">
             {week.map((day) => {
               const es = L.eventsOn(day);
@@ -97,10 +97,10 @@ export function UrgentTile() {
     // 7일 안 마감이 없으면 큰 "0" 대신 새 글을 보여 준다 (12/1: 첫 화면이 비어 보이지 않게)
     const fresh = L.sortItems(L.myItems().filter((it) => L.isNew(it)));
     const first = fresh[0] || L.sortItems(L.myItems())[0];
-    if (!first) return <div className="t-urgent calm"><span className="b-k"><span className="mono">DUE</span> 마감</span><span className="b-title">7일 안에 마감되는 글이 없어요</span></div>;
+    if (!first) return <div className="t-urgent calm"><span className="b-k">마감</span><span className="b-title">7일 안에 마감되는 글이 없어요</span></div>;
     return (
       <a className="t-urgent calm" href={first.url} data-open={first.id} onClick={(e) => { e.preventDefault(); openItem(first.id); }}>
-        <span className="b-k"><span className="mono">NEW</span> {fresh.length ? "새 글" : "가장 최근 글"}</span>
+        <span className="b-k">{fresh.length ? "새 글" : "가장 최근 글"}</span>
         {fresh.length > 0 && <span className="b-big mono">{fresh.length}<small>건</small></span>}
         <span className="b-title">{cleanTitle(first.title)}</span>
         <span className="b-foot"><span>7일 안 마감은 없어요</span><span className="mono">{mdw(first.date)}</span></span>
@@ -110,7 +110,7 @@ export function UrgentTile() {
   const d = diffDays(top.deadline, L.TODAY);
   return (
     <a className="t-urgent" href={top.url} data-open={top.id} onClick={(e) => { e.preventDefault(); openItem(top.id); }}>
-      <span className="b-k"><span className="mono">DUE</span> 가장 먼저 마감</span>
+      <span className="b-k">가장 먼저 마감</span>
       <span className="b-big mono">{dLabel(d)}</span>
       <span className="b-title">{cleanTitle(top.title)}</span>
       <span className="b-foot"><span>{L.srcOf(top)}</span><span className="mono">{mdw(top.deadline)}</span></span>
@@ -122,7 +122,7 @@ export function CountTile() {
   const { L } = useApp();
   return (
     <a className="t-count" href="#schedule">
-      <span className="b-k"><span className="mono">WEEK</span> 이번 주 마감</span>
+      <span className="b-k">이번 주 마감</span>
       <span className="b-big mono">{L.soonList().length}</span>
       <span className="b-foot"><span>건</span><span>일정 ›</span></span>
     </a>
@@ -269,7 +269,7 @@ export function NextTile({ hPx }) {
   const next = L.soonList().slice(1, 1 + n);
   return (
     <div className="t-next">
-      <div className="b-head"><span className="b-k"><span className="mono">NEXT</span> 그다음 마감</span><a href="#schedule">달력 ›</a></div>
+      <div className="b-head"><span className="b-k">그다음 마감</span><a href="#schedule">달력 ›</a></div>
       {next.length ? (
         <ol className="b-list">{next.map((it) => (
           <li key={it.id}><a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}><b className="mono">{dLabel(diffDays(it.deadline, L.TODAY))}</b><span>{cleanTitle(it.title)}</span></a></li>

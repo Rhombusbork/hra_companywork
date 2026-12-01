@@ -14,7 +14,7 @@ export function Header({ title, home }) {
   const n = Object.keys(P.bm || {}).length;
   return (
     <header className={"top" + (home ? " home-band" : "")}>
-      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>{home ? "공지·장학·학식 한 화면 · " : ""}마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></div>
+      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small>{home && <MeChips />}</div>
       <div className="top-btns">
         <button className="icon-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
           <Star on={false} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
@@ -23,6 +23,23 @@ export function Header({ title, home }) {
         <a className="icon-btn sq" href="#setup" aria-label="설정" title="설정"><Gear /></a>
       </div>
     </header>
+  );
+}
+
+// 홈 머리의 내 조건 줄 (12/2 M1): 내 학과 · 학년 · 소득분위 · 평점. 누르면 설정. 아무것도 없으면 넣으라는 한 칩
+function MeChips() {
+  const { D, P } = useApp();
+  const me = P.me || {};
+  const dep = (id) => { const d = (D.deps || []).find((x) => x.id === id); return d ? d.name : null; };
+  const chips = [...(P.depts || []).map(dep).filter(Boolean),
+    me.year ? me.year + "학년" : null,
+    me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null,
+    me.gpa != null ? "평점 " + me.gpa : null].filter(Boolean);
+  return (
+    <span className="me-chips">
+      {chips.map((c) => <i key={c}>{c}</i>)}
+      <a href="#setup">{chips.length ? "조건 바꾸기" : "내 학과·조건 넣기"}</a>
+    </span>
   );
 }
 

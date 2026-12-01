@@ -1,4 +1,6 @@
-/* 제주대 모아보기 — "제주대 블루 + 작은 포인트"
+/* 제주대 모아보기 — 12/2 K1: 제주대 남색 한 색을 밝기 단계로만 (KRDS 방식). 파랑·하늘을 따로 쓰지 않는다.
+   초록(새 글·학사일정)·귤색(마감)은 상태 표시에만. 그러데이션·파스텔 칸 바탕은 쓰지 않는다.
+   (아래는 예전 설명) 제주대 모아보기 — "제주대 블루 + 작은 포인트"
    색: 제주대 홈페이지에서 쓰는 남색(#042880)·파랑(#0E6FC1)·하늘(#049EDC)을 바탕으로,
    포인트는 두 가지만 — 로고의 초록(학사일정·새 글)과 귤색(마감). 회색도 푸른 기가 도는 회색으로 맞춘다.
    벤토 칸: 파랑 칸 하나, 연하늘 칸 하나, 나머지는 흰 칸. 검은 덩어리와 흐르는 띠는 뺐다.
@@ -13,12 +15,12 @@
   --fg-2: #2b3a52;
   --muted: #5a6474;
   --ink: #042880;            /* 제주대 남색: 선택된 탭·오늘·주 버튼 */
-  --accent: #0e6fc1;         /* 제주대 파랑: 링크·숫자 */
-  --fill: #0e6fc1;           /* 파랑 칸 (위 글자는 흰색) */
+  --accent: #2348a8;         /* 남색 50: 링크·숫자 */
+  --fill: #042880;           /* 남색 80 칸 (위 글자는 흰색) */
   --on-accent: #ffffff;
-  --sky: #049edc;            /* 하늘: 점·막대 같은 작은 장식만 */
-  --sky-soft: #e5f3fb;
-  --accent-soft: #e5f3fb;
+  --sky: #5a74c0;            /* 남색 40: 점·막대 같은 작은 장식만 */
+  --sky-soft: #eef2fb;       /* 남색 10 */
+  --accent-soft: #eef2fb;
   --due: #b5470e; --due-soft: #ffeadb; --due-dot: #f2711c;   /* 귤: 마감 */
   --acad: #357514; --acad-soft: #e8f3df; --acad-dot: #54a323; /* 초록: 학사일정·새 글 */
   --ai: #5b4a8a; --ai-soft: #ece8f4;
@@ -34,7 +36,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0c1422; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
     --fg: #e8eef7; --fg-2: #c7d3e4; --muted: #95a3b8;
-    --ink: #9fd3f7; --accent: #6cb6f5; --fill: #1f6dbd; --on-accent: #ffffff; --sky: #49cbff; --sky-soft: #15304d; --accent-soft: #15304d;
+    --ink: #b4c6f5; --accent: #94adf0; --fill: #2a4aa6; --on-accent: #ffffff; --sky: #7f98e0; --sky-soft: #1a2643; --accent-soft: #1a2643;
     --due: #ffa56b; --due-soft: #3a2416; --due-dot: #ff8a3d; --acad: #93d36a; --acad-soft: #1d3320; --acad-dot: #7cc548;
     --ai: #b9a8ea; --ai-soft: #2a2538; --star: #f3c14d; --scrim: rgba(0, 0, 0, .6); color-scheme: dark;
   }
@@ -42,7 +44,7 @@
 :root[data-theme="dark"] {
   --bg: #0c1422; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
   --fg: #e8eef7; --fg-2: #c7d3e4; --muted: #95a3b8;
-  --ink: #9fd3f7; --accent: #6cb6f5; --fill: #1f6dbd; --on-accent: #ffffff; --sky: #49cbff; --sky-soft: #15304d; --accent-soft: #15304d;
+  --ink: #b4c6f5; --accent: #94adf0; --fill: #2a4aa6; --on-accent: #ffffff; --sky: #7f98e0; --sky-soft: #1a2643; --accent-soft: #1a2643;
   --due: #ffa56b; --due-soft: #3a2416; --due-dot: #ff8a3d; --acad: #93d36a; --acad-soft: #1d3320; --acad-dot: #7cc548;
   --ai: #b9a8ea; --ai-soft: #2a2538; --star: #f3c14d; --scrim: rgba(0, 0, 0, .6); color-scheme: dark;
 }
@@ -750,3 +752,16 @@ input[type="search"]:focus, input[type="text"]:focus, textarea:focus { border-co
 .b-tile.w-schol { box-shadow: inset 0 0 0 2px var(--acad); }
 .b-tile.w-schol .card-head h2 { color: var(--acad); }
 .w-c-scholar .card-head h2, .w-c-haksa .card-head h2, .w-c-dorm .card-head h2 { display: flex; align-items: center; }
+
+/* ===== 12/2 M1 + K1: 머리 남색 단색 + 내 조건 줄, 바로가기 한 색, 학식·장학 칸은 왼쪽 선 하나 ===== */
+.top.home-band { background: var(--fill); }
+.top.home-band .brand h1::after { background: var(--sky-soft); }
+.me-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; white-space: normal; }
+.me-chips i { font-style: normal; font-size: 11.5px; color: #fff; background: rgba(255, 255, 255, .16); border-radius: 6px; padding: 2px 8px; }
+.me-chips a { font-size: 11.5px; color: #fff; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; padding: 1px 8px; text-decoration: none; }
+.me-chips a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.q-scholar .q-ico, .q-meal .q-ico, .q-haksa .q-ico, .q-dorm .q-ico, .q-dept .q-ico { background: var(--sky-soft); color: var(--ink); }
+.b-tile.w-meal { background: var(--surface); border-color: var(--line); box-shadow: inset 3px 0 0 var(--ink); }
+.b-tile.w-meal .b-k { color: var(--ink); }
+.b-tile.w-schol { box-shadow: inset 3px 0 0 var(--accent); }
+.b-tile.w-schol .card-head h2 { color: var(--ink); }
