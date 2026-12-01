@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # PC 수집 (2026-12-01 사용자 결정): 학교 사이트가 GitHub 러너 연결을 끊어서, 학교 공지·학식·학사일정·공고문 읽기는
 # 사용자 PC 가 한다. 비서 엔진(~/personal_assistant/pa/hra_collect.py)이 하루 4번(07·12·17·22시 40분) 이 스크립트를 부른다.
+# 엔진이 꺼져 있으면 WSL systemd 타이머(hra-collect.timer, 55분)가 --if-due 로 대신 부른다.
 # 요청 규칙은 GitHub 때와 같다 (첫 페이지만, 요청 사이 2~3초, 하루 4번). GitHub 는 PC 가 5시간 안에 모았으면 건너뛰고,
 # 아니면 학교 밖 정보원만 모은다 (SKIP_SCHOOL, .github/workflows/collect.yml).
 #
 #   collector/pc_collect.sh          수집만
 #   collector/pc_collect.sh --ai     수집 + Claude 로 공고문 읽기 (비서 대시보드가 열려 있을 때만 엔진이 붙임)
+#   collector/pc_collect.sh --if-due PC 가 3시간 안에 이미 모았으면 그냥 끝냄 (systemd 타이머가 씀. 엔진이 꺼져 있을 때 대신)
 #
 # 사용자 작업 폴더(~/hra/companywork)는 건드리지 않는다. 따로 둔 worktree 에서 origin/main 을 받아 돌리고 main 에 push 한다.
 set -uo pipefail
@@ -20,7 +22,18 @@ flock -n 9 || { echo "이미 도는 중"; exit 0; }
 echo "== PC 수집 $(date '+%m/%d %H:%M') ${AI}"
 
 [ -x "$V/bin/python" ] || python3 -m venv "$V" || exit 1
-git -C "$REPO" fetch -q origin main || { echo "GitHub 에 못 붙음"; exit 1; }
+# GitHub 에 붙는 것도 가끔 끊긴다: 세 번까지
+for i in 1 2 3; do git -C "$REPO" fetch -q origin main && break; [ $i = 3 ] && { echo "GitHub 에 못 붙음"; exit 1; }; sleep 20; done
+if [ "$AI" = "--if-due" ]; then
+  AI=""
+  git -C "$REPO" show origin/main:site/data/items.json | python3 -c '
+import json, sys
+from datetime import datetime, timezone, timedelta
+d = json.load(sys.stdin)
+at = d.get("generated_at")
+sys.exit(0 if d.get("collector") == "pc" and at and datetime.now(timezone.utc) - datetime.fromisoformat(at) < timedelta(hours=3) else 1)
+' && { echo "PC 가 3시간 안에 모았음 — 건너뜀"; exit 0; }
+fi
 [ -e "$WT/.git" ] || git -C "$REPO" worktree add -q --detach "$WT" origin/main || exit 1
 cd "$WT" || exit 1
 git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq && rm -rf ai_queue || exit 1

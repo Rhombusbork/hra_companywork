@@ -40,6 +40,8 @@ KST = timezone(timedelta(hours=9))
 UA = "jnu-moa/0.1 (HRA student project; +https://github.com/Rhombusbork/hra_companywork)"
 KEEP_DAYS = 60
 PAUSE = 2.5
+RETRY_WAITS = [10, 30, 60]   # 연결이 끊기면 이만큼 쉬고 다시 (12/1)
+HOST_FAILS = 3              # 한 호스트가 연달아 이만큼 끝내 실패하면 이번 수집에서 건너뜀
 
 NOW = datetime.now(KST).replace(microsecond=0)
 NOW_S = NOW.isoformat()
@@ -88,26 +90,41 @@ class Fetcher:
         self.cache = Path(cache_dir) if cache_dir else None
         self.last = 0.0
         self.count = 0
+        self.dead = {}
+
+    def _request(self, url, **kw):
+        """연결이 중간에 끊겨도 이어 가게 (12/1). 학교 CMS 는 연결을 자주 끊는다(RemoteDisconnected).
+        - 끊기면 묵은 연결을 버리고(새 연결로) 10초 → 30초 → 60초 쉬며 세 번까지 다시 한다.
+        - 한 주소(호스트)가 연달아 HOST_FAILS 번 끝내 실패하면 이번 수집에서는 그 호스트를 더 두드리지 않는다
+          (막힌 곳에 요청을 쌓지 않으려고. 그 정보원은 지난 데이터를 쓴다)."""
+        host = re.sub(r"^https?://([^/]+).*", r"\1", url)
+        if self.dead.get(host, 0) >= HOST_FAILS:
+            raise requests.ConnectionError(f"{host}: 이번 수집에서 연달아 끊겨 건너뜀")
+        for attempt, rest in enumerate(RETRY_WAITS + [None]):
+            wait = PAUSE - (time.time() - self.last)
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                r = self.s.get(url, **kw)
+                self.dead[host] = 0
+                return r
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if rest is None:
+                    self.dead[host] = self.dead.get(host, 0) + 1
+                    raise
+                print(f"    끊김, {rest}초 뒤 다시 ({attempt + 1}/{len(RETRY_WAITS)}): {type(e).__name__}", file=sys.stderr)
+                self.s.close()          # 서버가 닫은 연결을 다시 쓰지 않게 연결 묶음을 비운다
+                time.sleep(rest)
+            finally:
+                self.last = time.time()
+                self.count += 1
 
     def get(self, url):
         if self.cache:
             p = self.cache / (hashlib.md5(url.encode()).hexdigest() + ".txt")
             if p.exists():
                 return p.read_text(encoding="utf-8")
-        wait = PAUSE - (time.time() - self.last)
-        if wait > 0:
-            time.sleep(wait)
-        for attempt in (1, 2):  # 연결이 끊기면 10초 쉬고 한 번만 다시
-            try:
-                r = self.s.get(url, timeout=30)
-                break
-            except (requests.ConnectionError, requests.Timeout):
-                if attempt == 2:
-                    raise
-                time.sleep(10)
-            finally:
-                self.last = time.time()
-                self.count += 1
+        r = self._request(url, timeout=30)
         r.raise_for_status()
         if not r.encoding or r.encoding.lower() == "iso-8859-1":
             r.encoding = r.apparent_encoding
@@ -144,14 +161,7 @@ class Fetcher:
             p = self.cache / (hashlib.md5(url.encode()).hexdigest() + ".bin")
             if p.exists():
                 return p.read_bytes()
-        wait = PAUSE - (time.time() - self.last)
-        if wait > 0:
-            time.sleep(wait)
-        try:
-            r = self.s.get(url, timeout=60, stream=True)
-        finally:
-            self.last = time.time()
-            self.count += 1
+        r = self._request(url, timeout=60, stream=True)
         r.raise_for_status()
         if int(r.headers.get("Content-Length") or 0) > limit:
             r.close()
@@ -1068,6 +1078,17 @@ def main():
     yc = cfg.get("youth")
     if yc:
         run("youth", yc["name"], lambda: parse_gnuboard(f.get(yc["url"]), yc))
+
+    # 끊겨서 실패한 학교 게시판은 마지막에 한 번 더 (12/1). 학교 CMS 는 잠깐 끊었다가 다시 받아 주는 일이 많다.
+    again = [b for b in cfg["boards"] if b["id"] in failed] if not SKIP_SCHOOL else []
+    if again:
+        print(f"  끊긴 게시판 {len(again)}곳, 90초 쉬고 한 번 더")
+        time.sleep(90)
+        f.dead.clear()
+        for b in again:
+            failed.remove(b["id"])
+            sources.pop(b["id"], None)
+            run(b["id"], b["name"], lambda b=b: parse_artpq_table(f.get(b["url"]), b["url"], b["id"], b["name"], b.get("has_category", False)))
 
     # 실패한 곳은 이전 글을 그대로 쓴다
     all_items = []
