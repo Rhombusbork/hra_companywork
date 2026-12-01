@@ -441,3 +441,11 @@
 .edu .opens .w-d { margin-left: auto; }
 .edu .opens { align-self: stretch; width: 100%; box-sizing: border-box; justify-items: start; }
 .edu .opens li { width: 100%; }
+
+/* ===== 12/2 기본 판 (사용자: "메뉴도 올리면 올라가게", "더 넓어지게") =====
+   머리와 분류 탭 줄이 스크롤을 따라오지 않고 같이 올라간다. 휴대폰 상태 표시줄 칸(body::before)만 남김.
+   PC 홈은 일정 탭처럼 넓게(최대 1200px) */
+.top, .catbar, .catbar-wrap { position: relative; top: auto; }
+.edit-bar.on { top: env(safe-area-inset-top, 0px); }
+@media (min-width: 900px) { .sched .cal { top: calc(env(safe-area-inset-top, 0px) + 12px); } }
+#app.wide { max-width: min(1200px, 100%); }

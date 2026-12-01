@@ -77,7 +77,7 @@ export default function App() {
 
   useEffect(() => { document.body.classList.toggle("locked", !!sheet); }, [sheet]);
   // 일정 탭만 넓게 (달력 + 옆 목록)
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" ? "wide" : ""; }, [r]);
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" || r === "" ? "wide" : ""; }, [r]); // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게")
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 
