@@ -441,3 +441,33 @@
 .edu .opens .w-d { margin-left: auto; }
 .edu .opens { align-self: stretch; width: 100%; box-sizing: border-box; justify-items: start; }
 .edu .opens li { width: 100%; }
+
+/* ===== 12/2 M1 시안 그대로: 흰 바탕, 칸은 둥근 카드 대신 아래 선으로 나눔 =====
+   학식 칸만 옅은 귤색 바탕 + 왼쪽 남색 선, 내게 맞는 장학금 칸은 왼쪽 남색(50) 선. 색 덩어리 칸은 기본에서 뺌 */
+.top.home-band { border-radius: 0; }
+.quick-row { margin: 0; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.keep, .dept-banner { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding: var(--s3) 0; }
+.dept-banner { color: var(--fg); }
+.b-tile.shape-flat { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); padding-left: 2px; padding-right: 2px; }
+.b-tile.shape-flat.tone-white, .b-tile.shape-flat.tone-clear { background: var(--surface); }
+.is-main.tone-white.shape-flat { box-shadow: none; }
+.b-tile.w-meal.shape-flat { background: var(--due-soft); box-shadow: inset 3px 0 0 var(--ink); border-bottom-color: transparent; padding-left: 14px; padding-right: 12px; }
+.b-tile.w-meal .mb-box { background: transparent; padding-left: 0; }
+.b-tile.w-meal .b-k { color: var(--ink); }
+.b-tile.w-schol.shape-flat { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; }
+.b-tile.w-schol .card-head h2 { color: var(--ink); }
+.home-grid .react-grid-item.react-grid-placeholder { border-radius: 0; }
+/* 다른 화면의 흰 카드는 흰 바탕에서 사라지지 않게 선 하나 */
+.card { border: 1px solid var(--line); }
+/* M1 마무리: 제목 점 없음, 학식 칸은 더 옅은 귤색에 식당·끼니 고르기를 작게 */
+.top.home-band .brand h1::after { display: none; }
+:root { --meal-bg: #fff4e8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --meal-bg: #2f2419; } }
+:root[data-theme="dark"] { --meal-bg: #2f2419; }
+.b-tile.w-meal.shape-flat { background: var(--meal-bg); }
+.w-meal .mb-select select { height: 28px; font-size: 12.5px; padding: 0 6px; border-radius: 6px; }
+.w-meal .mb-tabs { gap: 4px; }
+.w-meal .mb-tabs button { height: 24px; font-size: 12px; padding: 0 8px; border-radius: 6px; background: transparent; border: 1px solid var(--line-2); flex: none; }
+.w-meal .mb-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.w-meal .mb-main { font-size: 20px; font-weight: 900; }
+.w-schol .card-head h2 { font-size: 16px; }

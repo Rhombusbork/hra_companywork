@@ -6,7 +6,7 @@
    벤토 칸: 파랑 칸 하나, 연하늘 칸 하나, 나머지는 흰 칸. 검은 덩어리와 흐르는 띠는 뺐다.
    글꼴: Pretendard(글) + IBM Plex Mono(숫자). 간격 4px 단위. */
 :root {
-  --bg: #f2f5f9;
+  --bg: #ffffff;             /* 12/2 M1: 흰 바탕, 칸은 선으로 나눔 */
   --surface: #ffffff;
   --surface-2: #f5f8fb;
   --line: #e6ebf1;
@@ -34,7 +34,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c1422; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
+    --bg: #131e30; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
     --fg: #e8eef7; --fg-2: #c7d3e4; --muted: #95a3b8;
     --ink: #b4c6f5; --accent: #94adf0; --fill: #2a4aa6; --on-accent: #ffffff; --sky: #7f98e0; --sky-soft: #1a2643; --accent-soft: #1a2643;
     --due: #ffa56b; --due-soft: #3a2416; --due-dot: #ff8a3d; --acad: #93d36a; --acad-soft: #1d3320; --acad-dot: #7cc548;
@@ -42,7 +42,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0c1422; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
+  --bg: #131e30; --surface: #131e30; --surface-2: #1a2740; --line: #1f2d45; --line-2: #2c3d5a;
   --fg: #e8eef7; --fg-2: #c7d3e4; --muted: #95a3b8;
   --ink: #b4c6f5; --accent: #94adf0; --fill: #2a4aa6; --on-accent: #ffffff; --sky: #7f98e0; --sky-soft: #1a2643; --accent-soft: #1a2643;
   --due: #ffa56b; --due-soft: #3a2416; --due-dot: #ff8a3d; --acad: #93d36a; --acad-soft: #1d3320; --acad-dot: #7cc548;

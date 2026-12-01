@@ -230,6 +230,7 @@ const WHY_KEYS = ["income_max", "gpa_min", "age_max", "jeju", "year", "status", 
 export function ScholTile({ hPx, full }) {
   const { P, L } = useApp();
   const me = P.me || {};
+  const need = me.income == null && me.gpa == null;
   const [showNo, setShowNo] = useState(false);
   const all = L.scholItems(true);
   const groups = { yes: [], unknown: [], no: [], none: [] };
@@ -243,9 +244,9 @@ export function ScholTile({ hPx, full }) {
   const yesShown = take(groups.yes), unkShown = take(unk);
   return (
     <div className="t-list t-schol">
-      <div className="card-head"><div><h2><CatIcon id="scholar" /> 내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
-      <MyCondInputs />
-      {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
+      {/* 12/2 M1: 조건 입력은 머리의 내 조건 줄과 장학 화면으로. 칸 안에는 결과만 */}
+      <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.filter((it) => L.elig(it).state !== "no").length : groups.yes.length}건</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
+      {need && <p className="schol-need">소득분위·평점을 넣으면 신청 가능한 것만 골라 드려요. <a href="#c-scholar">조건 넣기</a></p>}
       {soon.length > 0 && <SoonStrip items={soon} />}
       {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
       {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}

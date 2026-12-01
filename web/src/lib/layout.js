@@ -26,6 +26,7 @@ export const TONES = [
   { id: "navy", label: "남색" },
 ];
 export const SHAPES = [
+  { id: "flat", label: "선으로" },   // 12/2 M1 기본: 흰 바탕에 아래 선만
   { id: "round", label: "둥글게" },
   { id: "square", label: "각지게" },
 ];
