@@ -7,6 +7,7 @@
 
 JS 오류가 하나라도 나거나 확인이 실패하면 종료 코드 1.
 """
+import json
 import argparse
 import functools
 import http.server
@@ -204,10 +205,16 @@ def run_site(b, base, path, c, shots):
         ctx.close()
 
     # 7-1. 글을 모으지 않는 학과는 안내가 뜬다
-    ctx, pg = page(PHONE)
-    pg.goto(url + "?dept=korean"); pg.wait_for_timeout(1000)
-    c.ok("아직 모으지 않아요" in pg.inner_text("body"), f"{tag}: 안 모으는 학과(국어국문) 안내")
-    ctx.close()
+    # 학과 게시판은 돌아가며 받으니(12/1) 고정 학과 대신 지금 데이터에서 안 모으는 학과를 고른다
+    _data = Path(__file__).resolve().parent.parent / "site" / "data"
+    _got = set(json.loads((_data / "items.json").read_text(encoding="utf-8")).get("dept_boards", []))
+    _off = next((d for d in json.loads((_data / "departments.json").read_text(encoding="utf-8"))
+                 if d.get("board") and d["board"] not in _got), None)
+    if _off:
+        ctx, pg = page(PHONE)
+        pg.goto(url + "?dept=" + _off["id"]); pg.wait_for_timeout(1000)
+        c.ok("아직 모으지 않아요" in pg.inner_text("body"), f"{tag}: 안 모으는 학과({_off['name']}) 안내")
+        ctx.close()
     ctx, pg = page(PHONE)
     pg.goto(url + "#dept"); pg.wait_for_timeout(1000)
     pg.click("[data-act=dept-all]"); pg.wait_for_timeout(300)
