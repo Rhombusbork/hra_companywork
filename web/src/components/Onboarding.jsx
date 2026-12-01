@@ -2,6 +2,7 @@
 // 고른 값은 이 브라우저에 저장되고, 다시 오면 묻지 않고 바로 홈. 언제든 설정에서 같은 카드로 바꿀 수 있다.
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx.js";
+import { ROOT } from "../lib/root.js";
 import { track, onbVariant } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
@@ -22,7 +23,7 @@ function Intro({ onStart, onSkip }) {
       </header>
       <h2 className="intro-h">조건 몇 개만 넣으면<br />나에게 맞는 장학만 골라 드려요</h2>
       <figure className="intro-shot">
-        <img src="onb-schol.jpg" width="640" height="572" alt="나에게 맞는 장학 12건. 곧 마감 D-3, 신청 가능한 장학마다 학적 재학, 직전 학기 평점 2.7 이상처럼 조건이 맞는지 ✓ 로 보여 주는 화면" />
+        <img src={ROOT + "onb-schol.jpg"} width="640" height="572" alt="나에게 맞는 장학 12건. 곧 마감 D-3, 신청 가능한 장학마다 학적 재학, 직전 학기 평점 2.7 이상처럼 조건이 맞는지 ✓ 로 보여 주는 화면" />
         <figcaption>실제 화면 · 약학과 2학년 · 소득 9구간 · 평점 3.2 일 때의 예시</figcaption>
       </figure>
       <button className="btn primary intro-cta" data-act="intro-start" onClick={onStart}>시작하기 (3단계, 1분)</button>
