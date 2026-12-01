@@ -276,7 +276,7 @@ export function ScholTile({ hPx, full }) {
   return (
     <div className="t-list t-schol">
       {/* 12/2 M1: 조건 입력은 머리의 내 조건 줄과 장학 화면으로. 칸 안에는 결과만 */}
-      <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.filter((it) => L.elig(it).state !== "no").length : groups.yes.length}건</h2>{!need && <div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div>}</div><a href="#c-scholar">장학 전체 ›</a></div>
+      <div className="card-head"><div><h2>{need ? "장학" : "나에게 맞는 장학"} {need ? all.length : groups.yes.length}건</h2>{!need && <div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div>}</div><a href="#c-scholar">장학 전체 ›</a></div>
       {need && <LossBox n={all.length} />}
       {!need && soon.length > 0 && <SoonStrip items={soon} />}
       {need ? null : groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}

@@ -511,3 +511,10 @@ body::before { background: var(--fill); }
 .vp-line b { white-space: normal; }
 .top.home-band { flex-wrap: wrap; row-gap: 4px; }
 .top.home-band > .me-chips, .top.home-band > .vp-line { flex-basis: 100%; margin-top: 2px; }
+
+/* ===== 12/2 PC: 머리 띠를 화면 양옆 끝까지, 다크 모드 띠는 차분한 짙은 남색 ===== */
+:root { --band: #042880; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --band: #0f2457; } }
+:root[data-theme="dark"] { --band: #0f2457; }
+.top, .top.home-band { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+body::before { background: var(--band); }
