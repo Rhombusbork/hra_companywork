@@ -78,7 +78,7 @@ export default function App() {
 
   useEffect(() => { document.body.classList.toggle("locked", !!sheet); }, [sheet]);
   // 일정 탭만 넓게 (달력 + 옆 목록)
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" ? "wide" : "";   // 12/2 a·b 피드백: PC 에서 홈 좌우가 비어 보임 → 홈도 넓게 }, [r]);
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" ? "wide" : ""; }, [r]); // 12/2 a·b 피드백: PC 에서 홈 좌우가 비어 보임 → 홈도 넓게
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 
