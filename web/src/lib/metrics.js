@@ -32,13 +32,16 @@ export const variant = () => me().ab;
 
 // 처음 설정 그림 A/B (12/2, 20 문서 + 시안 I1·P1): a = 그림 없음(지금 처음 설정), b = 시작 전 한 장(실제 장학 화면 + 시작 버튼).
 // 링크 ?v=a / ?v=b 로 정할 수 있고, 링크가 없으면 처음 들어올 때 반반으로 정해져 그 브라우저에선 계속 같다.
+// 처음 설정 앞에 "시작 전 한 장"을 보일지: b 판과 마케팅 판(d·e·f)
+export const onbIntro = () => ["b", "d", "e", "f"].includes(onbVariant());
+
 export function onbVariant() {
   const m = me();
   let q = null;
   try { q = (new URLSearchParams(location.search).get("v") || "").toLowerCase(); } catch (e) {}
   if (q === "a" || q === "b") { if (m.onb !== q) setMe({ onb: q }); return q; }
-  if (q === "d") return "b";   // d 판(마케팅 기법 판)은 늘 시작 전 한 장을 보여 준다. a·b 묶음은 건드리지 않음
-  if (q === "c") return "a";
+  // c·d·e·f 판은 판 이름 그대로 (숫자가 a·b 시험과 섞이지 않게). 시작 전 한 장을 보일지는 onbIntro()
+  if (["c", "d", "e", "f"].includes(q)) return q;
   if (m.onb === "a" || m.onb === "b") return m.onb;
   const v = Math.random() < 0.5 ? "a" : "b";
   setMe({ onb: v });
