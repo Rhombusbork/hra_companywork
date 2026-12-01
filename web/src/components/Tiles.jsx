@@ -204,19 +204,20 @@ export function DeptBlock({ limit, full }) {
 }
 
 // 분류 하나 (학사·장학 …). 학사처럼 칩이 있는 분류는 칩으로 나눠 본다
-// 온라인 교육·수료증: 늘 열려 있는 무료 강좌 플랫폼 (config.json edu_platforms, 12/1). 수집이 아니라 손으로 적은 목록
-export function EduPlatforms({ limit, full }) {
+// 분류 바로가기 카드 (config.json cat_links, 12/1): 온라인 교육·수료증 플랫폼, 취업·인턴의 채용 사이트·학교 취업관리. 수집이 아니라 손으로 적은 목록
+export function LinkCards({ catId, limit, full }) {
   const { D } = useApp();
-  const ps = (D.cfg.edu_platforms || []).slice(0, limit || 99);
+  const set = D.cfg.cat_links && D.cfg.cat_links[catId];
+  const ps = set ? set.items.slice(0, limit || 99) : [];
   if (!ps.length) return null;
   return (
     <section className={"edu" + (full ? " full" : "")}>
-      {full && <h3 className="edu-h">늘 열려 있는 무료 온라인 강좌 <small>어디 살든 들을 수 있어요 · 수료 기준은 플랫폼마다 달라요</small></h3>}
+      {full && <h3 className="edu-h">{set.title} {set.sub && <small>{set.sub}</small>}</h3>}
       <ul className="edu-list">
         {ps.map((p) => (
           <li key={p.name}>
             <a href={p.url} target="_blank" rel="noopener">
-              <span className="edu-t"><b>{p.name}</b><span className="edu-cert">{p.cert}</span></span>
+              <span className="edu-t"><b>{p.name}</b><span className="edu-cert">{p.badge}</span></span>
               <span className="edu-org">{p.org}</span>
               {full && <span className="edu-note">{p.note}</span>}
             </a>
@@ -242,8 +243,10 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
     const picked = ch ? items.filter((it) => L.chipHit(ch, it, cat)) : items; n = picked.length;
     const shown = full ? L.pinBm(picked) : picked;
     body = shown.length ? <ul className="items">{shown.slice(0, limit).map((it) => <ItemRow key={it.id} it={it} catId={catId} />)}</ul>
-      : fil ? <NoMatch /> : cat && cat.id === "edu" ? (full ? <p className="empty">지금 올라온 모집 글은 없어요. 위 플랫폼은 언제든 들을 수 있어요.</p> : null) : <p className="empty">{cat && cat.chips ? "이 유형의 글이 없어요." : "글이 없어요."}</p>;
-    if (cat && cat.id === "edu" && !full) body = <>{body}<EduPlatforms limit={Math.max(2, (limit || 4) - shown.length)} /></>;
+      : fil ? <NoMatch /> : cat && cat.id === "edu" ? (full ? <p className="empty">지금 올라온 모집 글은 없어요. 위 사이트는 언제든 들을 수 있어요.</p> : null) : <p className="empty">{cat && cat.chips ? "이 유형의 글이 없어요." : "글이 없어요."}</p>;
+    // 바로가기 카드: 온라인 교육은 글이 적어 칸을 채우고, 취업·인턴은 글 아래에 학교 취업관리 하나만
+    if (cat && cat.id === "edu" && !full) body = <>{body}<LinkCards catId="edu" limit={Math.max(2, (limit || 4) - shown.length)} /></>;
+    if (cat && cat.id === "career" && !full) body = <>{body}<LinkCards catId="career" limit={1} /></>;
   }
   const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
   return (

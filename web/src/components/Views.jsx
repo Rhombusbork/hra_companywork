@@ -2,7 +2,7 @@
 import { useApp } from "./ctx.js";
 import { Header, Catbar, Footer, Back } from "./Chrome.jsx";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
-import { DeptBlock, CatBlock, EduPlatforms } from "./Tiles.jsx";
+import { DeptBlock, CatBlock, LinkCards } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
@@ -105,7 +105,7 @@ function SecBar({ items }) {
 }
 
 export function ListView({ id }) {
-  const { L, P } = useApp();
+  const { D, L, P } = useApp();
   if (id === "dept") {
     return (<><Header /><Catbar current="c-dept" /><Back><h2>내 학과</h2><SecBar items={L.deptItems()} /></Back><div className="stack"><section className="card main"><DeptBlock limit={999} full /></section></div><Footer /></>);
   }
@@ -119,8 +119,8 @@ export function ListView({ id }) {
     <>
       <Header /><Catbar current={"c-" + id} />
       <Back><h2>{title}</h2><SecBar items={items} /></Back>{extra}
-      {id === "edu" && <EduPlatforms full />}
-      <div className="list-card">{id === "edu" && <h3 className="edu-h">공지에 올라온 온라인 교육 모집</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
+      <LinkCards catId={id} full />
+      <div className="list-card">{D.cfg.cat_links && D.cfg.cat_links[id] && <h3 className="edu-h">{D.cfg.cat_links[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
       <Footer />
     </>
   );
