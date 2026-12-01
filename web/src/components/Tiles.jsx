@@ -150,16 +150,67 @@ export function MealTile({ hPx }) {
   );
 }
 
+// 내 조건 입력 (소득분위·평점, full 이면 학년·학적도). 바꾸는 즉시 이 브라우저에 저장되고 설정의 '나의 조건'과 같은 값이다
+export function MyCondInputs({ full }) {
+  const { P, update } = useApp();
+  const me = P.me || {};
+  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
+  const setMe = (k, v) => update((p) => { p.me = { ...(p.me || {}), [k]: v }; });
+  const seg = (k, opts, toVal, label) => (
+    <span className="schol-seg" role="group" aria-label={label}>{label}
+      {["모름", ...opts].map((o) => { const v = o === "모름" ? null : toVal(o); const on = (me[k] ?? null) === v;
+        return <button key={o} className={"chip sm" + (on ? " on" : "")} aria-pressed={on} onClick={(e) => { e.stopPropagation(); setMe(k, v); }}>{o}</button>; })}
+    </span>
+  );
+  const saved = ["income", "gpa", "year", "status"].some((k) => me[k] != null);
+  return (
+    <div className={"schol-in" + (full ? " full" : "")} onClick={(e) => e.stopPropagation()}>
+      <label>소득분위
+        <select aria-label="소득분위" value={me.income == null ? "" : String(me.income)} onChange={(e) => setMe("income", e.target.value === "" ? null : +e.target.value)}>
+          <option value="">모름</option><option value="0">기초·차상위</option>
+          {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
+        </select></label>
+      <label>직전 학기 평점
+        <input aria-label="직전 학기 평점" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
+          onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); setMe("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} />
+        <small>/4.5</small></label>
+      {full && seg("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o), "학년")}
+      {full && seg("status", ["재학", "휴학", "졸업예정"], (o) => o, "학적")}
+      {full ? <small className="schol-saved">{saved ? "✓ 내 조건 저장됨 (이 브라우저)" : "넣으면 바로 저장돼요 (이 브라우저에만)"}</small> : <a href="#c-scholar">학년·학적 · 장학 전체</a>}
+    </div>
+  );
+}
+
+// 장학 화면 위: 내 조건 입력 + 보기(신청 가능만 / 조건 확인까지 / 전체). 보기도 저장
+export function ScholFilter({ items }) {
+  const { P, L, update } = useApp();
+  const mode = P.scholMode || "fit";
+  const n = { yes: 0, unknown: 0, none: 0, no: 0 };
+  for (const it of items) n[L.elig(it).state]++;
+  const modes = [["yes", "신청 가능만", n.yes], ["fit", "신청 가능 + 조건 확인", n.yes + n.unknown + n.none], ["all", "전체", items.length]];
+  return (
+    <div className="schol-filter">
+      <MyCondInputs full />
+      <div className="tagrow" role="group" aria-label="보기">
+        {modes.map(([k, label, c]) => <button key={k} className={"chip" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{label}<span className="n">{c}</span></button>)}
+      </div>
+      {mode !== "all" && n.no > 0 && <small className="schol-hide">내 조건과 안 맞는 {n.no}개를 뺐어요.</small>}
+    </div>
+  );
+}
+export const scholPick = (L, P) => (it) => {
+  const st = L.elig(it).state, mode = P.scholMode || "fit";
+  return mode === "all" ? true : mode === "yes" ? st === "yes" : st !== "no";
+};
+
 // 내게 맞는 장학금 (12/1). 칸 안에서 소득분위·평점을 바로 넣고, 결과를 셋으로 나눈다:
 // 신청 가능(조건이 다 맞음) / 조건 확인(내 정보가 모자라거나 공고문에 조건이 안 읽힘) / 안 맞음(접어 둠).
 // 글마다 소득·평점·학년 같은 조건을 ✓ ✗ ? 로 보여 준다. 마감 지난 글은 뺀다.
 const WHY_KEYS = ["income_max", "gpa_min", "year", "status", "level", "intl", "gender", "depts", "notStudent", "dorm"];
 export function ScholTile({ hPx, full }) {
-  const { P, L, update } = useApp();
+  const { P, L } = useApp();
   const me = P.me || {};
-  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
   const [showNo, setShowNo] = useState(false);
-  const setMe = (k, v) => update((p) => { p.me = { ...(p.me || {}), [k]: v }; });
   const all = L.scholItems(true);
   const groups = { yes: [], unknown: [], no: [], none: [] };
   for (const it of all) groups[L.elig(it).state].push(it);
@@ -172,18 +223,7 @@ export function ScholTile({ hPx, full }) {
   return (
     <div className="t-list t-schol">
       <div className="card-head"><div><h2>내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
-      <div className="schol-in" onClick={(e) => e.stopPropagation()}>
-        <label>소득분위
-          <select aria-label="소득분위" value={me.income == null ? "" : String(me.income)} onChange={(e) => setMe("income", e.target.value === "" ? null : +e.target.value)}>
-            <option value="">모름</option><option value="0">기초·차상위</option>
-            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
-          </select></label>
-        <label>직전 학기 평점
-          <input aria-label="직전 학기 평점" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
-            onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); setMe("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} />
-          <small>/4.5</small></label>
-        <a href="#setup">학년·학적 등</a>
-      </div>
+      <MyCondInputs />
       {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
       {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
       {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}

@@ -2,7 +2,7 @@
 import { useApp } from "./ctx.js";
 import { Header, Catbar, Footer, Back } from "./Chrome.jsx";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
-import { DeptBlock, CatBlock, LinkCards } from "./Tiles.jsx";
+import { DeptBlock, CatBlock, LinkCards, ScholFilter, scholPick } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
@@ -114,6 +114,12 @@ export function ListView({ id }) {
   else {
     cat = L.catById(id); if (!cat) { location.hash = "home"; return null; }
     title = cat.label; items = L.catItems(cat); extra = <p className="why">{cat.desc}</p>;
+    // 장학: 내 조건(소득분위·평점·학년·학적)으로 바로 거르고, 조건이 안 맞아 숨긴 글도 '전체'에서 본다 (12/1)
+    if (id === "scholar") {
+      const all = L.catItemsAll(cat);
+      extra = <>{extra}<ScholFilter items={all} /></>;
+      items = all.filter(scholPick(L, P));
+    }
   }
   return (
     <>

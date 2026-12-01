@@ -14,8 +14,10 @@ export function EligBadge({ it }) {
 }
 
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
-export function ItemRow({ it, catId, why }) {
+export function ItemRow({ it, catId, why: whyIn }) {
   const { D, P, L, openItem, toggleBm } = useApp();
+  // 장학 화면에선 글마다 소득·평점·학년·학적 조건을 ✓✗? 로
+  const why = whyIn || (catId === "scholar" ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level"].includes(r.k)) : null);
   const marksOff = P.marks.off.includes(catId);
   const dueOn = it.deadline && P.marks.dueOn && !marksOff;
   const d = it.deadline ? diffDays(it.deadline, L.TODAY) : null;

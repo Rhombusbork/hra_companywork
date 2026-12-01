@@ -123,6 +123,8 @@ export function makeLogic(D, P) {
   }
 
   const catItems = (cat, exclude) => sortItems(D.items.filter((it) => visible(it) && inCat(cat, it) && !(exclude && exclude.has(it.id))));
+  // 분류 글 전부 (조건이 안 맞아 숨긴 것도). 장학 화면의 '전체' 보기에 쓴다
+  const catItemsAll = (cat) => sortItems(D.items.filter((it) => !(P.kwOut.length && has(it.title, P.kwOut)) && !P.hidden.includes(it.source) && inCat(cat, it)));
   // 내게 맞는 장학금 (12/1): 장학 분류 글 + 소득·평점 조건이 있는 글. 내 조건과 하나라도 안 맞으면 빼고, 마감 지난 것도 뺀다.
   // 다 맞는 것('내 해당') 먼저, 그다음 내 정보가 모자란 것('조건 확인'). 같은 무리 안에선 마감 가까운 순 → 최신 순
   function scholItems(withNo) {
@@ -216,7 +218,7 @@ export function makeLogic(D, P) {
   return {
     TODAY, T, depById, catById, deptTags, inCat, visible, myBoards, sortItems, deptItems, catItems, kwItems, shownCats,
     myItems, isNew, soonList, srcOf, events, eventsOn, dotKinds, isLong, kindOrder, weekDays, acadUpcoming, chipSel, chipHit,
-    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive, elig, eligHiddenCount, scholItems,
+    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive, elig, eligHiddenCount, scholItems, catItemsAll,
   };
 }
 

@@ -148,6 +148,18 @@ def run_site(b, base, path, c, shots):
     pg.goto(url + "#schedule"); pg.wait_for_timeout(500)
     c.ok("[예시]" not in pg.inner_text("body"), f"{tag}: 일정 탭에 [예시] 없음")
     shot(pg, "3_schedule")
+    # 장학 화면: 내 조건으로 바로 거르기 + 저장 (12/1)
+    pg.goto(url + "#c-scholar"); pg.wait_for_timeout(600)
+    c.ok(pg.locator(".schol-filter").count() == 1, f"{tag}: 장학 화면에 조건 거르기")
+    if pg.locator(".schol-filter select").count():
+        n_all = pg.locator("[data-schol-mode=all] .n").inner_text()
+        pg.locator(".schol-filter select").first.select_option("8"); pg.locator(".schol-filter input").first.fill("2.8"); pg.wait_for_timeout(300)
+        pg.locator("[data-schol-mode=yes]").click(); pg.wait_for_timeout(300)
+        n_yes = pg.locator("[data-schol-mode=yes] .n").inner_text()
+        c.ok(int(n_yes) <= int(n_all) and pg.locator(".list-card .item").count() == int(n_yes), f"{tag}: 신청 가능만 {n_yes}/{n_all}")
+        pg.reload(); pg.wait_for_timeout(800)
+        c.ok(pg.locator(".schol-filter select").first.input_value() == "8" and "저장됨" in pg.inner_text(".schol-filter"), f"{tag}: 내 조건이 새로고침 뒤에도 남음")
+        pg.locator(".schol-filter select").first.select_option(""); pg.locator(".schol-filter input").first.fill(""); pg.locator("[data-schol-mode=fit]").click(); pg.wait_for_timeout(300)
     pg.goto(url + "#c-haksa"); pg.wait_for_timeout(500)
     chips = pg.locator(".tagrow .chip, .chipbar .chip, button.chip")
     if chips.count() > 1:
