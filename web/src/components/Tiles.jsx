@@ -150,18 +150,53 @@ export function MealTile({ hPx }) {
   );
 }
 
-// 내게 맞는 장학금 (12/1). 소득분위·평점을 안 넣었으면 넣으라는 줄을 먼저
-export function ScholTile({ hPx }) {
-  const { P, L } = useApp();
+// 내게 맞는 장학금 (12/1). 칸 안에서 소득분위·평점을 바로 넣고, 결과를 셋으로 나눈다:
+// 신청 가능(조건이 다 맞음) / 조건 확인(내 정보가 모자라거나 공고문에 조건이 안 읽힘) / 안 맞음(접어 둠).
+// 글마다 소득·평점·학년 같은 조건을 ✓ ✗ ? 로 보여 준다. 마감 지난 글은 뺀다.
+const WHY_KEYS = ["income_max", "gpa_min", "year", "status", "level", "intl", "gender", "depts", "notStudent", "dorm"];
+export function ScholTile({ hPx, full }) {
+  const { P, L, update } = useApp();
   const me = P.me || {};
-  const items = L.scholItems();
-  const yes = items.filter((it) => L.elig(it).state === "yes").length;
-  const need = me.income == null || me.gpa == null;
-  const limit = listLimit(hPx, need ? 120 : 80);
+  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
+  const [showNo, setShowNo] = useState(false);
+  const setMe = (k, v) => update((p) => { p.me = { ...(p.me || {}), [k]: v }; });
+  const all = L.scholItems(true);
+  const groups = { yes: [], unknown: [], no: [], none: [] };
+  for (const it of all) groups[L.elig(it).state].push(it);
+  const unk = [...groups.unknown, ...groups.none];
+  const why = (it) => L.elig(it).rows.filter((r) => WHY_KEYS.includes(r.k));
+  const limit = full ? 99 : Math.max(2, listLimit(hPx, 190));
+  let left = limit;
+  const take = (arr) => { const out = arr.slice(0, Math.max(0, left)); left -= out.length; return out; };
+  const yesShown = take(groups.yes), unkShown = take(unk);
   return (
     <div className="t-list t-schol">
-      {need && <p className="schol-need">{me.income == null && me.gpa == null ? "소득분위·평점" : me.income == null ? "소득분위" : "평점"}을 넣으면 공고문 조건과 맞는 장학금만 골라 드려요. <a href="#setup">나의 조건 넣기</a></p>}
-      <CatBlock items={items} limit={limit} catId="schol" title="내게 맞는 장학금" sub={items.length ? `다 맞음 ${yes} · 조건 확인 ${items.length - yes}` : ""} href="c-scholar" />
+      <div className="card-head"><div><h2>내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
+      <div className="schol-in" onClick={(e) => e.stopPropagation()}>
+        <label>소득분위
+          <select aria-label="소득분위" value={me.income == null ? "" : String(me.income)} onChange={(e) => setMe("income", e.target.value === "" ? null : +e.target.value)}>
+            <option value="">모름</option><option value="0">기초·차상위</option>
+            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
+          </select></label>
+        <label>직전 학기 평점
+          <input aria-label="직전 학기 평점" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
+            onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); setMe("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} />
+          <small>/4.5</small></label>
+        <a href="#setup">학년·학적 등</a>
+      </div>
+      {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
+      {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
+      {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
+      {unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+      {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
+      {groups.no.length > 0 && (
+        <>
+          <button className="btn link schol-no" aria-expanded={showNo} onClick={(e) => { e.stopPropagation(); setShowNo((v) => !v); }}>안 맞는 장학금 {groups.no.length}개 {showNo ? "접기" : "보기"}</button>
+          {showNo && <ul className="items">{groups.no.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
+        </>
+      )}
+      <small className="schol-foot">공고문을 규칙·AI 로 읽은 조건이라 틀릴 수 있어요. 신청 전에 원문에서 꼭 확인하세요.</small>
     </div>
   );
 }

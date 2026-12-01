@@ -14,7 +14,7 @@ export function EligBadge({ it }) {
 }
 
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
-export function ItemRow({ it, catId }) {
+export function ItemRow({ it, catId, why }) {
   const { D, P, L, openItem, toggleBm } = useApp();
   const marksOff = P.marks.off.includes(catId);
   const dueOn = it.deadline && P.marks.dueOn && !marksOff;
@@ -52,6 +52,7 @@ export function ItemRow({ it, catId }) {
           {!it.deadline && it.attachments && it.attachments.length > 0 && P.marks.dueOn && !marksOff && it.source !== "library" && <span className="due-att" title="제목·게시판 칸에 마감일이 없어요. 대개 첨부 공고문에 있어요">마감일은 첨부에서</span>}
           {it.attachments && it.attachments.length > 0 && <span className="att-n" title={it.attachments.map((a) => a.name).join(", ")}><Clip />{it.attachments.length}</span>}
         </div>
+        {why && why.length > 0 && <div className="why">{why.map((r) => <span key={r.k} className={r.ok === true ? "ok" : r.ok === false ? "bad" : "unk"}>{r.ok === true ? "✓" : r.ok === false ? "✗" : "?"} {r.label} {r.need}</span>)}</div>}
       </div>
     </li>
   );
