@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx.js";
 import { ROOT } from "../lib/root.js";
-import { track, onbVariant } from "../lib/metrics.js";
+import { track, onbVariant, onbIntro } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
@@ -36,9 +36,9 @@ export function Onboarding() {
   const { D, draft, ui, setUi, finishOnboarding, skipOnboarding } = useApp();
   const step = ui.obStep || 0;
   const [v] = useState(onbVariant);
-  const [intro, setIntro] = useState(v === "b" && !ui.obStep);
+  const [intro, setIntro] = useState(() => onbIntro() && !ui.obStep);
   useEffect(() => { track("onbimg-" + v + "-view"); }, []);
-  if (intro) return <Intro onStart={() => { track("onbimg-b-start"); setIntro(false); window.scrollTo(0, 0); }} onSkip={skipOnboarding} />;
+  if (intro) return <Intro onStart={() => { track("onbimg-" + v + "-start"); setIntro(false); window.scrollTo(0, 0); }} onSkip={skipOnboarding} />;
   const go = (n) => { if (n > step) track("onb-step" + (n + 1)); setUi({ obStep: n }); window.scrollTo(0, 0); };
   return (
     <div className="onb">
