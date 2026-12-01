@@ -50,6 +50,12 @@ def clean_cond(c):
     v = c.get("gender")
     if v in ("여", "남"):
         out["gender"] = v
+    v = c.get("age_max")
+    if isinstance(v, int) and not isinstance(v, bool) and 15 <= v <= 60:
+        out["age_max"] = v
+    v = c.get("jeju")
+    if v is True:
+        out["jeju"] = True
     return out
 
 
@@ -68,6 +74,14 @@ def clean_one(o, posted):
             if base - timedelta(days=1) <= d <= base + timedelta(days=200):
                 r["deadline"] = dl
                 r["deadline_ev"] = _str(o.get("deadline_ev"), 90)
+                st = o.get("apply_start")
+                if isinstance(st, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", st):
+                    try:
+                        sd = date.fromisoformat(st)
+                        if sd <= d and (d - sd).days <= 120:
+                            r["apply_start"] = st
+                    except ValueError:
+                        pass
         except ValueError:
             pass
     summ = o.get("summary")
@@ -112,6 +126,8 @@ def main(qdir):
         it = by_id[iid]
         if r.get("deadline") and not it.get("deadline"):
             it["deadline"], it["deadline_src"], it["deadline_ev"] = r["deadline"], "ai", r.get("deadline_ev")
+            if r.get("apply_start"):
+                it["apply_start"] = r["apply_start"]
             n_dl += 1
         print(f"  AI {iid}: {r['cond'] or '-'} 마감 {r.get('deadline') or '-'}")
     cpath.write_text(json.dumps(cond, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

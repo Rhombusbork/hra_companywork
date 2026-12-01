@@ -19,7 +19,7 @@ import zipfile
 MAX_ITEMS = 6            # 한 번 돌 때 새로 읽을 글 수 (요청 = 글마다 본문 1 + 첨부 2 까지)
 # AI 읽기 (12/1, Claude 구독). 환경변수 AI_QUEUE 에 폴더를 주면, 규칙으로 덜 읽힌 글의 글자를 그 폴더에 남긴다.
 # Actions 에서 Claude 가 읽고(ai_read), collector/ai_merge.py 가 conditions.json 의 ai 에 넣는다. 폴더는 커밋하지 않는다.
-AI_FIELDS = ["income_max", "gpa_min", "year", "intl", "level", "status", "gender"]
+AI_FIELDS = ["income_max", "gpa_min", "year", "intl", "level", "status", "gender", "age_max", "jeju"]
 AI_MAX_CHARS = 14000     # 글 하나에서 Claude 에게 넘기는 글자 수
 MAX_FILES = 2
 MAX_BYTES = 10 * 1024 * 1024
@@ -241,7 +241,7 @@ def _mk(y, mo, d, base):
 
 def deadline(text, posted):
     """→ (YYYY-MM-DD, 근거 조각) 또는 (None, None). posted 는 글 날짜(문자열)"""
-    from datetime import date
+    from datetime import date, timedelta
     try:
         base = date.fromisoformat(posted) if posted else date.today()
     except ValueError:
@@ -259,8 +259,21 @@ def deadline(text, posted):
         m = cand[0]
         dl = _mk(m.group(1), m.group(2), m.group(3), base)
         if dl:
+            # 신청 시작일 (12/1): "기간 12.2.~12.8." 처럼 물결 앞 날짜가 있으면. 화면에 '12/2~12/8'
+            st = None
+            before = [x for x in ds if tail >= 0 and x.start() < tail]
+            if before:
+                b0 = before[-1]
+                sd = _mk(b0.group(1), b0.group(2), b0.group(3), dl - timedelta(days=100))  # 시작일은 게시일보다 앞설 수 있다
+                if sd and sd <= dl and (dl - sd).days <= 120:
+                    st = sd.isoformat()
+            DEADLINE_START[0] = st
             return dl.isoformat(), snip(t, k)
+    DEADLINE_START[0] = None
     return None, None
+
+
+DEADLINE_START = [None]   # deadline() 이 마지막으로 찾은 신청 시작일 (돌려주는 값 모양을 안 바꾸려고 따로 둠)
 
 
 # ---------- collect.py 에서 부르기 ----------
@@ -339,6 +352,8 @@ def update(f, items, prev, today, log=print, ai_done=None):
             dl, dev = deadline(t, it.get("date"))
             if dl:
                 auto[it["id"]]["deadline"], auto[it["id"]]["deadline_ev"] = dl, dev
+                if DEADLINE_START[0]:
+                    auto[it["id"]]["apply_start"] = DEADLINE_START[0]
                 break
         by_title[it["title"]] = it["id"]
         log(f"  조건 {it['id']}: {cond or '못 찾음'} ({', '.join(read) or '못 읽음'})")

@@ -698,3 +698,31 @@ input[type="search"]:focus, input[type="text"]:focus, textarea:focus { border-co
 /* 1호관 '점심·저녁은 그날 인스타에' 안내를 크게 (12/1) */
 .mb-later { font-size: 14px; font-weight: 600; color: var(--fg); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
 .mb-later a, .mb-later .mb-board { font-size: 14px; }
+
+/* 12/1 묶음: 운영 시간, 식당 한눈에, AI 요약 줄, 신청 기간, 곧 마감, 학교 공지 멈춤 */
+.mb-open { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 1px 7px; margin-bottom: 4px; }
+.mb-open.on { color: #fff; background: var(--ok, #1a7f4b); }
+.mb-view { margin-left: 6px; font-size: 12px; padding: 0; height: auto; }
+.meal-glance { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.meal-glance button { width: 100%; text-align: left; display: grid; grid-template-columns: 92px 1fr; gap: 2px 10px; align-items: center; border: 0; border-radius: 10px; background: var(--surface-2); padding: 8px 10px; cursor: pointer; color: var(--fg); }
+.meal-glance li.on button { outline: 2px solid var(--accent); }
+.meal-glance .mg-rest { font-weight: 700; font-size: 13px; }
+.meal-glance .mg-rest small { font-weight: 400; color: var(--muted); }
+.meal-glance .mg-main { font-size: 14px; font-weight: 600; }
+.meal-glance .mb-open { grid-column: 2; justify-self: start; margin: 0; }
+.mg-h { margin: 10px 0 0; font-size: 13px; }
+.mg-hours { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.item .ai-line { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.item .ai-line::before { content: "AI "; font-size: 10px; font-weight: 700; color: var(--accent); }
+.meta .period { font-size: 11.5px; color: var(--muted); }
+.soon-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: #fdecea; color: #8a1c12; }
+.soon-strip b { font-size: 13px; }
+.soon-strip button { border: 0; background: #fff; color: #8a1c12; border-radius: 8px; padding: 4px 8px; font-size: 12.5px; cursor: pointer; text-align: left; }
+.soon-strip em { font-style: normal; font-weight: 800; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .soon-strip { background: #3a1714; color: #ffb4a9; } :root:not([data-theme="light"]) .soon-strip button { background: #2a1210; color: #ffb4a9; } }
+:root[data-theme="dark"] .soon-strip { background: #3a1714; color: #ffb4a9; }
+:root[data-theme="dark"] .soon-strip button { background: #2a1210; color: #ffb4a9; }
+.stale-note.big { font-size: 14px; line-height: 1.5; padding: 10px 14px; border-radius: 12px; background: #fff4d6; color: #6b4a00; }
+.stale-note.big a { color: inherit; font-weight: 700; }
+:root[data-theme="dark"] .stale-note.big { background: #3a2e10; color: #ffd98a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stale-note.big { background: #3a2e10; color: #ffd98a; } }

@@ -17,14 +17,14 @@ export function EligBadge({ it }) {
 export function ItemRow({ it, catId, why: whyIn }) {
   const { D, P, L, openItem, toggleBm } = useApp();
   // 장학 화면에선 글마다 소득·평점·학년·학적 조건을 ✓✗? 로
-  const why = whyIn || (catId === "scholar" ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level"].includes(r.k)) : null);
+  const why = whyIn || (catId === "scholar" ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level", "age_max", "jeju"].includes(r.k)) : null);
   const marksOff = P.marks.off.includes(catId);
   const dueOn = it.deadline && P.marks.dueOn && !marksOff;
   const d = it.deadline ? diffDays(it.deadline, L.TODAY) : null;
   let when;
   if (dueOn && d < 0) when = <span className="when closed"><b>마감</b><small>{md(it.deadline)}</small></span>;
   else if (dueOn && d <= 7) when = <span className="when hot"><b>{d === 0 ? "오늘" : "D-" + d}</b><small>마감</small></span>;
-  else if (dueOn) when = <span className="when due"><b>{md(it.deadline)}</b><small>마감</small></span>;
+  else if (dueOn) when = <span className="when due"><b>{md(it.deadline)}</b><small>{it.apply_start && it.apply_start > L.TODAY.slice(0, 10) ? md(it.apply_start) + "부터" : "마감"}</small></span>;
   else { const [, m, dd] = it.date.slice(0, 10).split("-"); when = <span className="when"><b>{+dd}</b><small>{+m}월</small></span>; }
   const fresh = P.marks.newOn && !marksOff && L.isNew(it);
   const multi = it._tags && P.depts.length > 1 && !["교직", "졸업요건"].includes(it._who);
@@ -43,7 +43,9 @@ export function ItemRow({ it, catId, why: whyIn }) {
             <Star on={bm} />
           </button>
         </div>
+        {it._ai && it._ai.summary && it._ai.summary[0] && <p className="ai-line" title="AI 가 공고문을 읽고 쓴 요약 첫 줄. 원문에서 확인하세요">{it._ai.summary[0]}</p>}
         <div className="meta">
+          {it.apply_start && it.deadline && dueOn && <span className="period">신청 {md(it.apply_start)}~{md(it.deadline)}</span>}
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}
           {it.deadline && it.deadline_src === "body" && dueOn && <span className="badge ai" title="제목엔 없고 공고문(본문·첨부)에서 자동으로 읽은 마감일이에요. 원문에서 확인하세요">공고문에서</span>}
           <EligBadge it={it} />

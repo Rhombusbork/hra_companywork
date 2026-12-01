@@ -9,7 +9,7 @@ import { has } from "./util.js";
 // 조건 칸 이름 → 화면에 쓰는 이름
 export const FIELD_LABEL = {
   notStudent: "대상", level: "과정", year: "학년", status: "학적", gender: "성별", intl: "외국인 유학생",
-  income_max: "소득분위", gpa_min: "직전 학기 평점", dorm: "생활관", depts: "학과",
+  income_max: "소득분위", gpa_min: "직전 학기 평점", dorm: "생활관", depts: "학과", age_max: "나이", jeju: "제주 출신",
 };
 
 export const incomeLabel = (v) => (v === 0 ? "기초·차상위" : v + "구간");
@@ -69,6 +69,8 @@ export function judge(cond, P, depName) {
   if (c.intl !== undefined) add("intl", c.intl ? "유학생만" : "내국인만", me.intl == null ? null : me.intl ? "유학생" : "내국인", me.intl == null ? null : me.intl === c.intl);
   if (c.income_max !== undefined) add("income_max", incomeLabel(c.income_max) + " 이하", me.income == null ? null : incomeLabel(me.income), me.income == null ? null : me.income <= c.income_max);
   if (c.gpa_min !== undefined) add("gpa_min", c.gpa_min + " 이상", me.gpa == null ? null : String(me.gpa), me.gpa == null ? null : me.gpa >= c.gpa_min);
+  if (c.age_max !== undefined) add("age_max", "만 " + c.age_max + "세 이하", me.age == null ? null : "만 " + me.age + "세", me.age == null ? null : me.age <= c.age_max);
+  if (c.jeju) add("jeju", "제주 출신·연고", me.jeju == null ? null : me.jeju ? "예" : "아니오", me.jeju == null ? null : !!me.jeju);
   if (c.dorm) add("dorm", "생활관 사는 학생", P.dorm ? "삶" : "안 삶", !!P.dorm);
   if (c.depts) {
     const mine = P.depts.map(depName).filter(Boolean);

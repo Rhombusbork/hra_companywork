@@ -2,7 +2,7 @@
 // 홈 칸(작게 접힘)과 학식 화면(날짜 넘기기까지)에서 같이 쓴다.
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx.js";
-import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay, mainIndex } from "../lib/meals.js";
+import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay, mainIndex, openState, HOURS, slotNow } from "../lib/meals.js";
 import { mdw, WD } from "../lib/util.js";
 
 export function useFavRest() {
@@ -62,6 +62,7 @@ export function MealBoard({ day, compact, hPx }) {
             })}
           </div>
           <div className="mb-box" role="tabpanel">
+            {(() => { const o = openState(fav, info.slot, iso === L.T); return o ? <span className={"mb-open" + (o.open ? " on" : "")}>{o.label}</span> : null; })()}
             <b className="mb-main">{menu[mi] || "메뉴 없음"}</b>
             {roomy && menu.length > 1 && <p className="mb-rest-list">{menu.filter((_, i) => i !== mi).join(" , ")}</p>}
             {(info.tags.length > 0 || link) && (
@@ -92,6 +93,35 @@ export function MealBoard({ day, compact, hPx }) {
   );
 }
 
+// 식당 여러 곳 한눈에 (12/1): 고른 식당마다 그 날 지금 끼니(오늘이 아니면 점심)의 메인 한 줄. 누르면 그 식당으로
+export function MealGlance({ day, onPick }) {
+  const { D, L } = useApp();
+  const { list, fav, setFav } = useFavRest();
+  const iso = day || L.T;
+  const want = iso === L.T ? slotNow() : 1;
+  return (
+    <ul className="meal-glance">
+      {list.map((id) => {
+        const r = D.meals.restaurants[id];
+        const meals = (r && r.days[iso]) || [];
+        const m = meals[defaultMealIndex(meals, want)];
+        const menu = m ? cleanMenu(m.menu) : [];
+        const info = m && mealInfo(m);
+        const o = info && openState(id, info.slot, iso === L.T);
+        return (
+          <li key={id} className={id === fav ? "on" : ""}>
+            <button onClick={(e) => { e.stopPropagation(); setFav(id); onPick && onPick(id); }}>
+              <span className="mg-rest">{r.label}{info && <small> {info.label}</small>}</span>
+              <span className="mg-main">{menu.length ? menu[mainIndex(menu)] : r.link_insta && iso >= L.T ? "점심·저녁은 그날 인스타에" : "식단 없음"}</span>
+              {o && <small className={"mb-open" + (o.open ? " on" : "")}>{o.label}</small>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 // 인스타 게시물(메뉴판 그림)을 사이트 안에서 본다. 인스타 공식 퍼가기 주소(/embed)를 iframe 으로.
 // 누른 사람만 불러온다 (인스타 쪽 스크립트·쿠키가 모두에게 붙지 않게). 그림은 우리 저장소에 받지 않는다.
 export function InstaSheet({ url, title, onClose }) {
@@ -119,7 +149,7 @@ export function InstaSheet({ url, title, onClose }) {
 // 학식 화면: 날짜 넘기기 + 판
 export function MealPage() {
   const { D, L } = useApp();
-  const { fav } = useFavRest();
+  const { fav, list } = useFavRest();
   const [day, setDay] = useState(() => mealStartDay(L.T));
   const r = fav && D.meals.restaurants[fav];
   const days = r ? Object.keys(r.days).sort() : [];
@@ -135,7 +165,9 @@ export function MealPage() {
         {day !== L.T && <button className="btn link" onClick={() => setDay(L.T)}>오늘</button>}
         {r && <a className="mp-src" href={r.source} target="_blank" rel="noopener">원문</a>}
       </div>
+      {list.length > 1 && <><h3 className="mg-h">식당 한눈에</h3><MealGlance day={day} /></>}
       <MealBoard day={day} />
+      {r && HOURS[fav] && <small className="mg-hours">{r.label} 운영 시간: {HOURS[fav].note}</small>}
     </section>
   );
 }

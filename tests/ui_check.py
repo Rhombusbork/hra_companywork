@@ -160,6 +160,13 @@ def run_site(b, base, path, c, shots):
         pg.reload(); pg.wait_for_timeout(800)
         c.ok(pg.locator(".schol-filter select").first.input_value() == "8" and "저장됨" in pg.inner_text(".schol-filter"), f"{tag}: 내 조건이 새로고침 뒤에도 남음")
         pg.locator(".schol-filter select").first.select_option(""); pg.locator(".schol-filter input").first.fill(""); pg.locator("[data-schol-mode=fit]").click(); pg.wait_for_timeout(300)
+    # 12/1 묶음: AI 요약 줄, 식당 한눈에
+    pg.goto(url + "#c-scholar"); pg.locator("[data-schol-mode=all]").click(); pg.wait_for_timeout(400)
+    c.ok(pg.locator(".item .ai-line").count() >= 1, f"{tag}: 목록에 AI 요약 한 줄")
+    pg.locator("[data-schol-mode=fit]").click()
+    pg.goto(url + "#c-meal"); pg.wait_for_timeout(500)
+    if pg.locator(".meal-glance").count():
+        c.ok(pg.locator(".meal-glance li").count() >= 2 and pg.locator(".meal-glance .mg-main").first.inner_text().strip() != "", f"{tag}: 학식 화면 식당 한눈에")
     pg.goto(url + "#c-haksa"); pg.wait_for_timeout(500)
     chips = pg.locator(".tagrow .chip, .chipbar .chip, button.chip")
     if chips.count() > 1:

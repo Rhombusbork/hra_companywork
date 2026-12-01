@@ -3,7 +3,7 @@
 import { useApp } from "./ctx.js";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
 import { useState } from "react";
-import { MealBoard } from "./Meal.jsx";
+import { MealBoard, MealGlance, useFavRest } from "./Meal.jsx";
 import { addDays, mealStartDay } from "../lib/meals.js";
 import { WD, diffDays, md, mdw, dLabel, cleanTitle, weekday } from "../lib/util.js";
 import { recommendedBy } from "../lib/logic.js";
@@ -131,7 +131,9 @@ export function CountTile() {
 // 오늘 학식: 자주 가는 식당 하나를 골라 두고, 지금 시간 끼니를 탭으로 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁)
 // 마지막 끼니(19시) 뒤엔 내일로 넘어간다. 머리의 오늘/내일로 언제든 바꾼다.
 export function MealTile({ hPx }) {
-  const { L } = useApp();
+  const { L, P, update } = useApp();
+  const many = useFavRest().list.length > 1;
+  const glance = many && P.mealView === "glance";
   const tmr = addDays(L.T, 1);
   const [day, setDay] = useState(() => mealStartDay(L.T));
   const isT = day === L.T;
@@ -143,9 +145,10 @@ export function MealTile({ hPx }) {
           <button role="tab" aria-selected={isT} className={isT ? "on" : ""} onClick={() => setDay(L.T)}>오늘</button>
           <button role="tab" aria-selected={!isT} className={!isT ? "on" : ""} onClick={() => setDay(tmr)}>내일</button>
         </span>
+        {many && <button className="btn link mb-view" onClick={(e) => { e.stopPropagation(); update((p) => { p.mealView = glance ? "one" : "glance"; }); }}>{glance ? "한 곳" : "한눈에"}</button>}
         <a href="#c-meal">전체 ›</a>
       </div>
-      <MealBoard compact hPx={hPx} day={day} />
+      {glance ? <MealGlance day={day} onPick={() => update((p) => { p.mealView = "one"; })} /> : <MealBoard compact hPx={hPx} day={day} />}
     </div>
   );
 }
@@ -162,7 +165,7 @@ export function MyCondInputs({ full }) {
         return <button key={o} className={"chip sm" + (on ? " on" : "")} aria-pressed={on} onClick={(e) => { e.stopPropagation(); setMe(k, v); }}>{o}</button>; })}
     </span>
   );
-  const saved = ["income", "gpa", "year", "status"].some((k) => me[k] != null);
+  const saved = ["income", "gpa", "year", "status", "age", "jeju"].some((k) => me[k] != null);
   return (
     <div className={"schol-in" + (full ? " full" : "")} onClick={(e) => e.stopPropagation()}>
       <label>소득분위
@@ -174,8 +177,12 @@ export function MyCondInputs({ full }) {
         <input aria-label="직전 학기 평점" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
           onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); setMe("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} />
         <small>/4.5</small></label>
-      {full && seg("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o), "학년")}
+      {seg("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o), "학년")}
       {full && seg("status", ["재학", "휴학", "졸업예정"], (o) => o, "학적")}
+      {full && <label>만 나이
+        <input aria-label="만 나이" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""}
+          onChange={(e) => { const v = parseInt(e.target.value, 10); setMe("age", isNaN(v) ? null : v); }} /></label>}
+      {full && seg("jeju", ["예", "아니오"], (o) => o === "예", "제주 출신")}
       {full ? <small className="schol-saved">{saved ? "✓ 내 조건 저장됨 (이 브라우저)" : "넣으면 바로 저장돼요 (이 브라우저에만)"}</small> : <a href="#c-scholar">학년·학적 · 장학 전체</a>}
     </div>
   );
@@ -195,6 +202,18 @@ export function ScholFilter({ items }) {
         {modes.map(([k, label, c]) => <button key={k} className={"chip" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{label}<span className="n">{c}</span></button>)}
       </div>
       {mode !== "all" && n.no > 0 && <small className="schol-hide">내 조건과 안 맞는 {n.no}개를 뺐어요.</small>}
+      {(() => { const soon = items.filter((it) => L.elig(it).state !== "no" && it.deadline && diffDays(it.deadline, L.TODAY) >= 0 && diffDays(it.deadline, L.TODAY) <= 3); return soon.length ? <SoonStrip items={soon} /> : null; })()}
+    </div>
+  );
+}
+// 사흘 안에 마감되는, 신청 가능하거나 조건 확인인 장학 (12/1)
+export function SoonStrip({ items }) {
+  const { L, openItem } = useApp();
+  return (
+    <div className="soon-strip" role="note">
+      <b>곧 마감</b>
+      {items.slice(0, 3).map((it) => { const d = diffDays(it.deadline, L.TODAY);
+        return <button key={it.id} onClick={(e) => { e.stopPropagation(); openItem(it.id); }}><em>{d === 0 ? "오늘" : "D-" + d}</em> {cleanTitle(it.title).slice(0, 34)}</button>; })}
     </div>
   );
 }
@@ -206,7 +225,7 @@ export const scholPick = (L, P) => (it) => {
 // 내게 맞는 장학금 (12/1). 칸 안에서 소득분위·평점을 바로 넣고, 결과를 셋으로 나눈다:
 // 신청 가능(조건이 다 맞음) / 조건 확인(내 정보가 모자라거나 공고문에 조건이 안 읽힘) / 안 맞음(접어 둠).
 // 글마다 소득·평점·학년 같은 조건을 ✓ ✗ ? 로 보여 준다. 마감 지난 글은 뺀다.
-const WHY_KEYS = ["income_max", "gpa_min", "year", "status", "level", "intl", "gender", "depts", "notStudent", "dorm"];
+const WHY_KEYS = ["income_max", "gpa_min", "age_max", "jeju", "year", "status", "level", "intl", "gender", "depts", "notStudent", "dorm"];
 export function ScholTile({ hPx, full }) {
   const { P, L } = useApp();
   const me = P.me || {};
@@ -219,12 +238,14 @@ export function ScholTile({ hPx, full }) {
   const limit = full ? 99 : Math.max(2, listLimit(hPx, 190));
   let left = limit;
   const take = (arr) => { const out = arr.slice(0, Math.max(0, left)); left -= out.length; return out; };
+  const soon = [...groups.yes, ...unk].filter((it) => it.deadline && diffDays(it.deadline, L.TODAY) >= 0 && diffDays(it.deadline, L.TODAY) <= 3);
   const yesShown = take(groups.yes), unkShown = take(unk);
   return (
     <div className="t-list t-schol">
       <div className="card-head"><div><h2>내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
       <MyCondInputs />
       {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
+      {soon.length > 0 && <SoonStrip items={soon} />}
       {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
       {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}

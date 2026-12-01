@@ -77,3 +77,16 @@ export function mealLink(r, m) {
   }
   return null;
 }
+
+// 운영 시간 (확인한 곳만. 학교 식단 페이지엔 운영 시간이 없어 지어내지 않는다, 12/1)
+// 1호관: 업체 사이트 푸드코트 쪽 "중식 11:00 - 14:00 / 석식 17:00 - 19:00 / 공휴일 휴무" (12/1 확인)
+export const HOURS = { one: { 1: [11, 14], 2: [17, 19], note: "중식 11–14 · 석식 17–19 · 공휴일 휴무" } };
+// → { label, open } 또는 null. slot: 0 아침 1 점심 2 저녁
+export function openState(rid, slot, isToday) {
+  const h = HOURS[rid] && HOURS[rid][slot];
+  if (!h || !isToday) return null;
+  const now = seoulHour() + (new Date().getMinutes() / 60);
+  if (now < h[0]) return { label: `${h[0]}시부터`, open: false };
+  if (now < h[1]) return { label: `지금 운영 중 · ${h[1]}시까지`, open: true };
+  return { label: "오늘은 끝났어요", open: false };
+}

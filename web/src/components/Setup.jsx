@@ -196,6 +196,9 @@ export function EligFields() {
       <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
       <div className="row"><div className="k">성별<small>여학생·남학생만 뽑는 근로·생활관 공지가 있어요</small></div>{opt("gender", ["여", "남"], (o) => o)}</div>
       <div className="row"><div className="k">외국인 유학생인가요?</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
+      <div className="row"><div className="k">만 나이<small>"만 39세 이하" 같은 조건</small></div>
+        <input id="me-age" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""} onChange={(e) => { const v = parseInt(e.target.value, 10); set("age", isNaN(v) ? null : v); }} /></div>
+      <div className="row"><div className="k">제주 출신인가요?<small>제주 출신·도내 고교 졸업만 뽑는 장학이 있어요</small></div>{opt("jeju", ["예", "아니오"], (o) => o === "예")}</div>
       <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간</small></div>
         <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
           <option value="">모름</option><option value="0">기초·차상위</option>

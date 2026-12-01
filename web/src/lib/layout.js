@@ -77,7 +77,8 @@ export function defaultLayout(widgets, bp) {
   };
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
-  const order = ["cal", "urgent", "next", "count", "meal", "schol", "dept", "kw"];
+  // 휴대폰 첫 화면 (12/1 다시 봄): 바로 쓸 것(가장 먼저 마감 · 학식 · 내게 맞는 장학금)을 위로, 달력·그다음 마감은 그 아래
+  const order = ["urgent", "meal", "schol", "cal", "next", "count", "dept", "kw"];
   if (bp === "lg") {
     // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
     if (by.cal) place("cal", ...sz("cal"), 0);

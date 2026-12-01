@@ -65,12 +65,17 @@ export function Catbar({ current }) {
   );
 }
 
+// 학교 공지가 멈췄을 때 눈에 띄게 (12/1). 학교 사이트 수집은 PC 가 해서, PC 가 꺼지면 학교 공지만 멈추고
+// 전체 갱신 시각(학교 밖 정보원)은 계속 바뀔 수 있다. 그래서 학교 쪽 정보원의 마지막 성공 시각으로 본다
+const SCHOOL = ["jnu", "dormitory", "intl", "clip", "dept"];
 export function StaleNote() {
   const { D } = useApp();
-  const h = (Date.now() - new Date(D.meta.generated_at).getTime()) / 3600000;
-  if (!(h > 36)) return null;
+  const src = (D.meta && D.meta.sources) || {};
+  const last = SCHOOL.map((k) => src[k] && src[k].updated).filter(Boolean).sort().pop() || D.meta.generated_at;
+  const h = (Date.now() - new Date(last).getTime()) / 3600000;
+  if (!(h > 12)) return null;
   const ago = h >= 48 ? Math.floor(h / 24) + "일" : Math.floor(h) + "시간";
-  return <p className="stale-note">마지막 갱신이 {ago} 전이에요. 갱신이 멈췄을 수 있어요. 급한 건 원문 게시판에서 확인해 주세요.</p>;
+  return <p className="stale-note big" role="alert"><b>학교 공지가 {ago}째 갱신되지 않았어요</b> (마지막 {md(last)} {last.slice(11, 16)}). 그 뒤에 올라온 학교·학과 공지는 아직 여기 없어요. 급한 건 <a href="https://www.jejunu.ac.kr/" target="_blank" rel="noopener">학교 홈페이지</a>에서 확인해 주세요.</p>;
 }
 
 export function Footer() {

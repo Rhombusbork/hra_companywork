@@ -1251,10 +1251,14 @@ def main():
             a = auto.get(it["id"])
             if a and a.get("deadline") and not it.get("deadline"):
                 it["deadline"], it["deadline_src"], it["deadline_ev"] = a["deadline"], "body", a.get("deadline_ev")
+                if a.get("apply_start"):
+                    it["apply_start"] = a["apply_start"]
                 n_dl += 1
             elif ai.get(it["id"], {}).get("deadline") and not it.get("deadline"):
                 x = ai[it["id"]]
                 it["deadline"], it["deadline_src"], it["deadline_ev"] = x["deadline"], "ai", x.get("deadline_ev")
+                if x.get("apply_start"):
+                    it["apply_start"] = x["apply_start"]
                 n_dl += 1
         if n_dl:
             for d in OUT_DIRS:
