@@ -14,7 +14,7 @@ build() {   # build <브랜치> <ED>
   local br="$1" ed="$2" d="$WT/$1"
   if [ ! -d "$d/.git" ] && [ ! -f "$d/.git" ]; then git -C "$REPO" worktree add -q --force "$d" "$br"; else git -C "$d" checkout -q "$br" && git -C "$d" reset -q --hard "$br"; fi
   ln -sfn "$REPO/web/node_modules" "$d/web/node_modules"
-  (cd "$d/web" && ED="$ed" npm run build >/dev/null)
+  (cd "$d/web" && ED="$ed" npm run build >/dev/null) || { echo "✗ $br 빌드 실패" >&2; exit 1; }
 }
 # 원래 판: 그 브랜치의 빌드는 자기 site/ 에 낸다 → 맨 위로 복사
 build ed-orig root
@@ -33,4 +33,17 @@ for pair in "ed-m1 m1" "ed-c c"; do
   rm -rf "$REPO/site/$2"; cp -r "$WT/$1/site/$2" "$REPO/site/$2"
 done
 (cd "$REPO/web" && ED=d npm run build >/dev/null)
+# 판마다 manifest: 홈 화면에 추가하면 그 판으로 열리게 (맨 위 manifest 는 원래 판을 연다)
+for ed in m1 c d; do
+  python3 - "$REPO/site/manifest.webmanifest" "$REPO/site/$ed" <<'PY'
+import json, sys, re
+m = json.load(open(sys.argv[1], encoding="utf-8")); d = sys.argv[2]
+m["start_url"] = "./"; m["scope"] = "./"
+for ic in m.get("icons", []):
+    if not ic["src"].startswith(("http", "/", "../")): ic["src"] = "../" + ic["src"]
+json.dump(m, open(d + "/manifest.webmanifest", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+p = d + "/index.html"; s = open(p, encoding="utf-8").read()
+open(p, "w", encoding="utf-8").write(s.replace('href="../manifest.webmanifest"', 'href="manifest.webmanifest"'))
+PY
+done
 echo "판 빌드 끝: site/ (원래) · site/m1 (a·b) · site/c · site/d"

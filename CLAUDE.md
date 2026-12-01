@@ -38,3 +38,17 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
 | `제주_웹서비스_MVP/정보원_조사/` | 01 본부 · 02 학과(+02-1 전수표) · 03 학식·생활 · 04 학교 밖 · 05 도메인 탐색 원본 보고서 |
 | `ppt/` | 12/12 발표 PPT. 먼저 [ppt/웹_작업지침.md](ppt/웹_작업지침.md) → [ppt/PPT_제작계획.md](ppt/PPT_제작계획.md). 받은 템플릿은 `ppt/templates/`(git 제외) |
 | (만들 것) `collector/`, `site/`, `.github/workflows/` | 수집기, 정적 사이트, Actions (07 4절) |
+
+## 판(버전) 나눔 (2026-12-02)
+
+사이트는 같은 데이터(site/data)를 쓰는 네 판을 폴더로 나눠 올린다. 링크로 고른다.
+
+| 링크 | 폴더 | 소스 브랜치 | 내용 |
+|---|---|---|---|
+| 그냥 주소 | site/ | ed-orig (고치지 않음) | 원래 판 (D 시안 전) |
+| ?v=a · ?v=b | site/m1/ | ed-m1 | M1 디자인 + 마케팅. a = 처음 설정 그림 없음, b = 시작 전 한 장 |
+| ?v=c | site/c/ | ed-c | 원래 판 + 오늘 기능, 마케팅 없음 |
+| ?v=d | site/d/ | main | c + 마케팅 기법 |
+
+- main 에서 `npm run build` 는 site/d 만 만든다(맨 위 원래 판을 덮지 않음). 전부는 `web/build_editions.sh`.
+- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(다섯 링크).

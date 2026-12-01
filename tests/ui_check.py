@@ -62,11 +62,12 @@ def run_site(b, base, path, c, shots):
             pg.screenshot(path=f"{shots}/{tag}_{name}.png")
 
     url = base + path
+    top = "" if path.rstrip("/").endswith("/site") else "../"   # 하위 폴더 판은 data·아이콘을 맨 위 것을 쓴다
     # 0. 처음 온 사람: 세 단계 처음 설정 (나 → 볼 것 → 홈 화면). 끝내면 홈, 다시 오면 바로 홈
     # 12/2 처음 설정 그림 A/B: B 판은 시작 전 한 장(실제 장학 화면) → 시작하기 → 1단계
     ctxb, pb = page(PHONE)
     pb.goto(url + "?v=b"); pb.wait_for_timeout(1200)
-    c.ok(pb.locator(".onb-intro img[src='onb-schol.jpg']").count() == 1, f"{tag}: B 판은 시작 전 한 장(그림)")
+    c.ok(pb.locator(".onb-intro img[src$='onb-schol.jpg']").count() == 1, f"{tag}: B 판은 시작 전 한 장(그림)")
     c.ok(pb.evaluate("() => { const i = document.querySelector('.onb-intro img'); return i && i.complete && i.naturalWidth > 0; }"), f"{tag}: B 판 그림이 실제로 뜸")
     shot(pb, "0b_onb_intro")
     pb.locator("[data-act=intro-start]").click(); pb.wait_for_timeout(400)
@@ -260,7 +261,7 @@ def run_site(b, base, path, c, shots):
     pg.goto(url); pg.wait_for_timeout(1500)
     man = pg.evaluate("fetch('manifest.webmanifest').then(r => r.ok ? r.json() : null)")
     c.ok(bool(man) and man.get("start_url") == "./", f"{tag}: manifest")
-    c.ok(pg.evaluate("fetch('icons/icon-192.png').then(r => r.ok)"), f"{tag}: 아이콘")
+    c.ok(pg.evaluate("fetch('" + top + "icons/icon-192.png').then(r => r.ok)"), f"{tag}: 아이콘")
     c.ok(pg.evaluate("navigator.serviceWorker.getRegistration().then(r => !!r)"), f"{tag}: 서비스워커 등록")
     ctx.close()
 
@@ -273,7 +274,7 @@ def run_site(b, base, path, c, shots):
     c.ok(any(h.startswith("webcal:") for h in hrefs), f"{tag}: 캘린더 구독 링크")
     for h in [h for h in hrefs if h.startswith("http")]:
         c.ok(pg.evaluate(f"fetch({h!r}).then(r => r.ok)"), f"{tag}: 구독 파일 열림 {h.rsplit('/', 1)[-1]}")
-    c.ok(pg.evaluate("fetch('data/feeds/deadlines.ics').then(r => r.text()).then(t => t.startsWith('BEGIN:VCALENDAR'))"), f"{tag}: .ics 파일")
+    c.ok(pg.evaluate("fetch('" + top + "data/feeds/deadlines.ics').then(r => r.text()).then(t => t.startsWith('BEGIN:VCALENDAR'))"), f"{tag}: .ics 파일")
     ctx.close()
 
     # 8. PC 화면
@@ -290,12 +291,13 @@ def run_site(b, base, path, c, shots):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots")
+    ap.add_argument("--path", action="append", help="시험할 판 폴더 (기본: /site/d/ 와 /site/m1/). 맨 위 /site/ 는 원래 판이라 이 시험의 새 기능이 없다")
     args = ap.parse_args()
     if args.shots:
         Path(args.shots).mkdir(parents=True, exist_ok=True)
     srv, base = serve()
     c = Check()
-    paths = ["/site/"]
+    paths = args.path or ["/site/d/", "/site/m1/"]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for path in paths:

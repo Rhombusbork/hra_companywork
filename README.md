@@ -59,7 +59,7 @@ python collector/collect.py --cache /tmp/c  # 받은 원본을 저장해 두고 
 cd web
 npm install
 npm run dev     # 고치면서 보기 (site/data 를 그대로 씀)
-npm run build   # site/index.html 과 site/assets/ 를 다시 만든다 → 커밋
+npm run build   # main 브랜치(d 판)를 site/d/ 에 다시 만든다 → 커밋. 모든 판(원래·m1·c·d)은 web/build_editions.sh (12/2, CLAUDE.md '판 나눔')
 ```
 
 - 홈은 칸(위젯) 그리드다. 사용자가 '홈 편집'(또는 칸 길게 누르기)으로 칸을 옮기고·크기를 바꾸고·숨기고·색과 모양을 고른다. 배치는 그 사람 브라우저(localStorage `jnu-moa-prefs-v1` 의 `home`)에만 저장된다.
