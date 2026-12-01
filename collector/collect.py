@@ -586,6 +586,8 @@ def cat_match(cat, it, cfg=None):
     m = cat.get("match", {})
     if it["source"] == "dept":
         return False
+    if m.get("regex") and it["source"] not in m.get("not_source", []) and re.search(m["regex"], it["title"], re.I):
+        return True   # 다른 분류와 겹쳐도 되는 분류 (온라인 교육·수료증, 12/1)
     rc = general_reclass(cfg, it) if cfg else None
     if rc:
         return cat["id"] == rc

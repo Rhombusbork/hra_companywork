@@ -405,3 +405,18 @@
 .ask-q small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .ask-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .ask-btns.end { justify-content: flex-end; margin-top: var(--s3); }
+
+/* ---------- 12/1: 온라인 교육·수료증 플랫폼 ---------- */
+.edu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.edu.full .edu-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s2); }
+.edu-list a { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--r-s); background: var(--surface-2, var(--surface)); text-decoration: none; color: inherit; min-width: 0; }
+.edu.full .edu-list a { padding: var(--s3) var(--s4); border: 1px solid var(--line); background: var(--surface); height: 100%; }
+.edu-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.edu-t b { font-size: 14.5px; }
+.edu-cert { flex: none; font-size: 11.5px; font-weight: 700; color: var(--acad, var(--accent)); background: var(--acad-soft, transparent); padding: 2px 8px; border-radius: 999px; }
+.edu-org { font-size: 12.5px; color: var(--muted); }
+.edu-note { font-size: 13px; line-height: 1.55; color: var(--fg-2); margin-top: 4px; }
+.edu.full { margin: 0 0 var(--s4); }
+.edu-h { margin: 0 2px var(--s2); font-size: 15px; }
+.edu-h small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.list-card > .edu-h { margin: 2px 2px var(--s3); }

@@ -13,9 +13,18 @@ export function reclass(cfg, it) {
 }
 
 // 분류에 드는 글인지 (설정과 상관없이)
+// 정규식 분류(온라인 교육·수료증)는 다른 분류와 겹쳐도 된다 (12/1)
+const _re = new Map();
+const reHit = (m, it) => {
+  if (!m.regex || (m.not_source && m.not_source.includes(it.source))) return false;
+  if (!_re.has(m.regex)) _re.set(m.regex, new RegExp(m.regex, "i"));
+  return _re.get(m.regex).test(it.title);
+};
+
 export function inCatAny(cat, it) {
   const m = cat.match;
   if (it.source === "dept") return false;
+  if (reHit(m, it)) return true;
   if (it._rc) return cat.id === it._rc;
   if (m.source && m.source.includes(it.source)) return true;
   if (m.source_category && it.source === "jnu" && m.source_category.includes(it.category)) return true;
@@ -41,6 +50,7 @@ export function makeLogic(D, P) {
   function inCat(cat, it) {
     const m = cat.match;
     if (it.source === "dept") return false;
+    if (reHit(m, it)) return true;
     if (it._rc) return cat.id === it._rc;
     if (m.source && m.source.includes(it.source)) return true;
     if (m.source_category && it.source === "jnu" && m.source_category.includes(it.category)) return true;

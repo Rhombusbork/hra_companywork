@@ -2,7 +2,7 @@
 import { useApp } from "./ctx.js";
 import { Header, Catbar, Footer, Back } from "./Chrome.jsx";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
-import { DeptBlock, CatBlock } from "./Tiles.jsx";
+import { DeptBlock, CatBlock, EduPlatforms } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
@@ -119,7 +119,8 @@ export function ListView({ id }) {
     <>
       <Header /><Catbar current={"c-" + id} />
       <Back><h2>{title}</h2><SecBar items={items} /></Back>{extra}
-      <div className="list-card"><CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
+      {id === "edu" && <EduPlatforms full />}
+      <div className="list-card">{id === "edu" && <h3 className="edu-h">공지에 올라온 온라인 교육 모집</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
       <Footer />
     </>
   );
