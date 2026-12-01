@@ -355,7 +355,9 @@ def update(f, items, prev, today, log=print, ai_done=None):
             try:
                 texts.append(body_text(f.get(it["url"])))
             except Exception as e:
-                log(f"  AI 줄 {it['id']}: 본문 실패 {e}")
+                # 학교 사이트가 연결을 끊는 중이면 더 두드리지 않는다. 표시(ai_q)도 하지 않아 다음에 다시 시도
+                log(f"  AI 줄 {it['id']}: 본문 실패, 이번엔 멈춤 {e}"[:160])
+                break
             for at in [x for x in it.get("attachments", []) if re.search(r"\.(pdf|hwp|hwpx)$", x["name"], re.I)][:MAX_FILES]:
                 try:
                     bb = f.get_bytes(at["url"], MAX_BYTES)
@@ -363,9 +365,11 @@ def update(f, items, prev, today, log=print, ai_done=None):
                         texts.append(file_text(at["name"], bb))
                 except Exception as e:
                     log(f"  AI 줄 {it['id']}: 첨부 실패 {type(e).__name__}")
-            auto[it["id"]]["ai_q"] = today
             if queue_for_ai(qdir, it, texts, auto[it["id"]]):
+                auto[it["id"]]["ai_q"] = today
                 log(f"  AI 줄 {it['id']}: 넣음 (예전 글)")
+            elif texts:
+                auto[it["id"]]["ai_q"] = today      # 읽었는데 글자가 거의 없음(그림 공고 등) → 다시 열지 않음
     return auto, done, left
 
 
