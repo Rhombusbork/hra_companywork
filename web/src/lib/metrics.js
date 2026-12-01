@@ -4,7 +4,7 @@
 // - GC_CODE 가 비어 있으면 아무것도 보내지 않는다 (시험용으로 window.__ev 에만 쌓음).
 // 보는 곳: https://<GC_CODE>.goatcounter.com  ·  어떤 숫자를 어떻게 읽는지는 제주_웹서비스_MVP/19 의 '혁신 회계' 표.
 
-export const GC_CODE = "";          // GoatCounter 가입 때 정한 코드 (예: "jnumoa"). 비우면 측정 끔
+export const GC_CODE = "jnumoa";        // GoatCounter 가입 때 정한 코드 (예: "jnumoa"). 비우면 측정 끔
 export const APP_VERSION = "12.01"; // 바꿔 내보낼 때마다 올린다 (어느 판에서 나온 숫자인지)
 const KEY = "jnu-moa-m-v1";
 
