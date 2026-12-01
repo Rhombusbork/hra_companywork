@@ -486,8 +486,8 @@
    "date": "2026-11-30",
    "dept": "관리자",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-21",
+   "deadline_src": "ai",
    "attachments": [
     {
      "name": "2026학년도 동계 합격자 OT 자료.pdf",
@@ -499,7 +499,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-11-30T12:27:05+09:00"
+   "first_seen": "2026-11-30T12:27:05+09:00",
+   "deadline_ev": "○ 제출 기한: 2026. 12. 21. 까지"
   },
   {
    "id": "intl:283842",
@@ -511,11 +512,12 @@
    "date": "2026-11-30",
    "dept": "관리자",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-31",
+   "deadline_src": "ai",
    "attachments": [],
    "also_posted": [],
-   "first_seen": "2026-11-30T12:27:05+09:00"
+   "first_seen": "2026-11-30T12:27:05+09:00",
+   "deadline_ev": "접수 기간 : 2026. 11. 30.( 월 ) ~ 12. 31.( 목 )"
   },
   {
    "id": "intl:283833",
@@ -527,8 +529,8 @@
    "date": "2026-11-30",
    "dept": "관리자",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-04",
+   "deadline_src": "ai",
    "attachments": [
     {
      "name": "12월 문화탐방 포스터(한).jpg",
@@ -544,7 +546,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-11-30T12:27:05+09:00"
+   "first_seen": "2026-11-30T12:27:05+09:00",
+   "deadline_ev": "신청 기간: 2026. 11. 30.(화)~12. 4.(금)"
   },
   {
    "id": "jnu:283796",
@@ -644,8 +647,8 @@
    "date": "2026-11-27",
    "dept": "대학일자리플러스센터",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-22",
+   "deadline_src": "ai",
    "attachments": [
     {
      "name": "(붙임1) 2027년 창업기숙사 입주생 모집 공고문.pdf",
@@ -661,7 +664,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-11-27T21:19:31+09:00"
+   "first_seen": "2026-11-27T21:19:31+09:00",
+   "deadline_ev": "신청기간: ’26년 11월 27일(금) 09:00 ~ ’26년 12월 22일(화) 18:00"
   },
   {
    "id": "intl:283794",
