@@ -17,6 +17,10 @@ import zlib
 import zipfile
 
 MAX_ITEMS = 6            # 한 번 돌 때 새로 읽을 글 수 (요청 = 글마다 본문 1 + 첨부 2 까지)
+# AI 읽기 (12/1, Claude 구독). 환경변수 AI_QUEUE 에 폴더를 주면, 규칙으로 덜 읽힌 글의 글자를 그 폴더에 남긴다.
+# Actions 에서 Claude 가 읽고(ai_read), collector/ai_merge.py 가 conditions.json 의 ai 에 넣는다. 폴더는 커밋하지 않는다.
+AI_FIELDS = ["income_max", "gpa_min", "year", "intl", "level", "status", "gender"]
+AI_MAX_CHARS = 14000     # 글 하나에서 Claude 에게 넘기는 글자 수
 MAX_FILES = 2
 MAX_BYTES = 10 * 1024 * 1024
 SOURCES = {"jnu", "dept", "dormitory", "intl", "clip"}   # 같은 학교 CMS(act=view·download)
@@ -261,8 +265,40 @@ def deadline(text, posted):
 
 # ---------- collect.py 에서 부르기 ----------
 
-def update(f, items, prev, today, log=print):
-    """prev: 이전 conditions.json 의 auto ({id: {...}}). 새 글을 MAX_ITEMS 개까지 읽어 더한 dict 를 돌려준다"""
+def needs_ai(a):
+    """규칙으로 마감일이나 조건을 못 찾은 글 → AI 에게"""
+    return not a.get("deadline") or len(a.get("cond") or {}) < 2
+
+
+def queue_for_ai(qdir, it, texts, a):
+    """Claude 가 읽을 글자 파일 하나. 첫 줄들은 우리가 아는 것, 그 아래는 공고문 글자(믿지 말 것)"""
+    import os
+    from pathlib import Path
+    q = Path(qdir)
+    q.mkdir(parents=True, exist_ok=True)
+    body = "\n\n".join(" ".join(t.split()) for t in texts if t)[:AI_MAX_CHARS]
+    if len(body) < 80:
+        return False
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", it["id"]) + ".txt"
+    (q / name).write_text(
+        f"id: {it['id']}\ntitle: {it['title']}\nposted: {it.get('date') or ''}\n"
+        f"rule_found: {json_dump(a.get('cond') or {})}\nrule_deadline: {a.get('deadline') or ''}\n"
+        f"----- 공고문 글자 (본문·첨부) -----\n{body}\n", encoding="utf-8")
+    return True
+
+
+def json_dump(o):
+    import json
+    return json.dumps(o, ensure_ascii=False)
+
+
+def update(f, items, prev, today, log=print, ai_done=None):
+    """prev: 이전 conditions.json 의 auto ({id: {...}}). 새 글을 MAX_ITEMS 개까지 읽어 더한 dict 를 돌려준다.
+    AI_QUEUE 가 있으면 규칙으로 덜 읽힌 글을 AI 줄에 넣는다. 예전에 읽은 글도 남는 몫(MAX_ITEMS)만큼 다시 열어 넣는다.
+    ai_done: 이미 AI 가 읽은 id 들 (다시 넣지 않음)"""
+    import os
+    qdir = os.environ.get("AI_QUEUE")
+    ai_done = set(ai_done or [])
     auto = dict(prev or {})
     by_title = {}
     for k, v in auto.items():
@@ -306,7 +342,30 @@ def update(f, items, prev, today, log=print):
                 break
         by_title[it["title"]] = it["id"]
         log(f"  조건 {it['id']}: {cond or '못 찾음'} ({', '.join(read) or '못 읽음'})")
+        if qdir and needs_ai(auto[it["id"]]) and queue_for_ai(qdir, it, texts, auto[it["id"]]):
+            auto[it["id"]]["ai_q"] = today
     left = len([it for it in todo if it["id"] not in auto])
+    # 예전에 규칙으로만 읽은 글: 남은 몫만큼 다시 열어 AI 줄에 (글마다 한 번, ai_q 로 표시)
+    if qdir:
+        old = [it for it in items if it["id"] in auto and not auto[it["id"]].get("same_as")
+               and not auto[it["id"]].get("ai_q") and it["id"] not in ai_done and needs_ai(auto[it["id"]])]
+        old.sort(key=lambda it: it.get("date") or "", reverse=True)
+        for it in old[: max(0, MAX_ITEMS - done)]:
+            texts = []
+            try:
+                texts.append(body_text(f.get(it["url"])))
+            except Exception as e:
+                log(f"  AI 줄 {it['id']}: 본문 실패 {e}")
+            for at in [x for x in it.get("attachments", []) if re.search(r"\.(pdf|hwp|hwpx)$", x["name"], re.I)][:MAX_FILES]:
+                try:
+                    bb = f.get_bytes(at["url"], MAX_BYTES)
+                    if bb:
+                        texts.append(file_text(at["name"], bb))
+                except Exception as e:
+                    log(f"  AI 줄 {it['id']}: 첨부 실패 {type(e).__name__}")
+            auto[it["id"]]["ai_q"] = today
+            if queue_for_ai(qdir, it, texts, auto[it["id"]]):
+                log(f"  AI 줄 {it['id']}: 넣음 (예전 글)")
     return auto, done, left
 
 

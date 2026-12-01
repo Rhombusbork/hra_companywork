@@ -87,8 +87,8 @@
    "date": "2026-11-30",
    "dept": "수의과대학 행정실",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-08",
+   "deadline_src": "ai",
    "attachments": [
     {
      "name": "국가근로 장학생 신청서.hwpx",
@@ -96,7 +96,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-11-30T12:27:05+09:00"
+   "first_seen": "2026-11-30T12:27:05+09:00",
+   "deadline_ev": "신청기간 : 2026. 12. 2.( 수 ) ∼ 12. 8.( 화 ) 18:00"
   },
   {
    "id": "jnu:283848",

@@ -37,6 +37,13 @@ export function itemConds(cfg, deps, condFile, it) {
     for (const [k, v] of Object.entries(a.cond)) { c[k] = v; src[k] = "공고문 자동"; }
     c._ev = a.ev || {}; c._read = a.read; c._checked = a.checked;
   }
+  // Actions 에서 Claude 가 공고문을 읽고 채운 것 (collector/ai_merge.py). 규칙이 못 찾은 칸만 → 출처 "AI 추정"
+  const ai = condFile && condFile.ai && condFile.ai[it.id];
+  if (ai && ai.cond) {
+    for (const [k, v] of Object.entries(ai.cond)) if (!(k in src) || src[k] === "제목") put(k, v, "AI 추정");
+    c._aiev = ai.ev || {};
+    if (!c._checked) c._checked = ai.checked;
+  }
   // 사람이 공고문을 읽고 채운 조건이 있으면 그걸 가장 먼저 쓴다 (id 가 같거나, 제목에 title_has 가 모두 들어 있으면)
   for (const e of (condFile && condFile.items) || []) {
     const hit = e.id ? e.id === it.id : (e.title_has || []).length && e.title_has.every((w) => it.title.includes(w));
@@ -52,7 +59,7 @@ export function judge(cond, P, depName) {
   if (!cond) return { state: "none", rows: [] };
   const me = P.me || {};
   const rows = [];
-  const add = (k, need, mine, ok) => rows.push({ k, label: FIELD_LABEL[k], need, mine, ok, src: cond.src[k], ev: cond.src[k] === "공고문 자동" && cond.c._ev ? cond.c._ev[k] : null });
+  const add = (k, need, mine, ok) => rows.push({ k, label: FIELD_LABEL[k], need, mine, ok, src: cond.src[k], ev: cond.src[k] === "공고문 자동" && cond.c._ev ? cond.c._ev[k] : cond.src[k] === "AI 추정" && cond.c._aiev ? cond.c._aiev[k] : null });
   const c = cond.c;
   if (c.notStudent) add("notStudent", "학생 대상 아님 (교직원·외부 채용)", "학생", false);
   if (c.level) add("level", c.level.join("·"), P.level, c.level.includes(P.level));

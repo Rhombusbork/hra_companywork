@@ -34,7 +34,7 @@ export default function App() {
     const conds = fetch("data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
     Promise.all(NAMES.map((n) => fetch(`data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
       .then(([cfg, deps, items, meals, academic, condFile]) => {
-        items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); });
+        items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
         let p = loadPrefs();
         p = p ? upgrade(p) : null;

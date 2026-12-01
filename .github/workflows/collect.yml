@@ -32,10 +32,41 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           YOUTHCENTER_API_KEY: ${{ secrets.YOUTHCENTER_API_KEY }}
+          # AI 읽기 (12/1): Claude 구독 토큰이 있으면 규칙으로 덜 읽힌 공고문 글자를 ai_queue/ 에 남긴다
+          AI_QUEUE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' && 'ai_queue' || '' }}
         run: |
           set +e
           python collector/collect.py
           echo "status=$?" >> "$GITHUB_OUTPUT"
+          n=$(ls ai_queue/*.txt 2>/dev/null | wc -l)
+          echo "ai_n=$n" >> "$GITHUB_OUTPUT"
+          echo "AI 줄: ${n}건"
+      # ----- AI 읽기 (Claude 구독). 토큰이 없거나 줄이 비면 건너뛴다 -----
+      # 공고문 글자는 남이 쓴 글이라, Claude 에게는 읽기와 ai_queue/out 쓰기만 허락한다 (Bash·웹 없음).
+      # 끝나면 ai_queue 밖에서 바뀐 것은 모두 되돌리고, ai_merge.py 가 정해진 칸·값만 받는다.
+      - name: 수집 결과 따로 두기
+        if: steps.run.outputs.ai_n != '' && steps.run.outputs.ai_n != '0'
+        run: mkdir -p ai_queue/out && cp -r site/data "$RUNNER_TEMP/data_keep"
+      - name: AI 로 공고문 읽기
+        if: steps.run.outputs.ai_n != '' && steps.run.outputs.ai_n != '0'
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: collector/ai_prompt.md 를 읽고 그대로 따라라.
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 60
+            --allowedTools "Read,Glob,Edit(ai_queue/out/**)"
+            --disallowedTools "Bash,WebFetch,WebSearch,NotebookEdit,Task"
+      - name: AI 결과 검사해서 넣기
+        if: steps.run.outputs.ai_n != '' && steps.run.outputs.ai_n != '0'
+        run: |
+          git checkout -q -- . && git clean -fdq -e ai_queue
+          rm -rf site/data && cp -r "$RUNNER_TEMP/data_keep" site/data
+          python collector/ai_merge.py ai_queue || echo "::warning::AI 결과 넣기 실패 (수집 데이터는 그대로)"
       - name: commit data
         run: |
           git config user.name "github-actions[bot]"

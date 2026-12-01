@@ -20,7 +20,7 @@ function EligFact({ it }) {
       ))}</ul>
       {e.note && <small>{e.note}</small>}
       {e.read && e.read.length > 0 && <small>읽은 것: {e.read.join(", ")}</small>}
-      <small>제목·공고문에서 규칙으로 읽은 조건이라 틀릴 수 있어요. 따옴표 안은 공고문 문장이에요. 신청 전에 원문에서 꼭 확인하세요.</small>
+      <small>제목·공고문에서 규칙이나 AI 로 읽은 조건이라 틀릴 수 있어요. 따옴표 안은 공고문 문장이에요. 신청 전에 원문에서 꼭 확인하세요.</small>
     </dd></div>
   );
 }
@@ -54,6 +54,9 @@ export function DetailSheet({ id }) {
         <h2 id="sh-title">{it.title}</h2>
         <dl className="facts">
           <div><dt>게시일</dt><dd>{mdw(it.date)}</dd></div>
+          {it._ai && it._ai.summary && it._ai.summary.length > 0 && (
+            <div><dt>AI 요약</dt><dd><ul className="ai-sum">{it._ai.summary.map((x, i) => <li key={i}>{x}</li>)}</ul><small>AI 가 공고문을 읽고 쓴 세 줄이에요. 틀릴 수 있으니 원문에서 꼭 확인하세요.</small></dd></div>
+          )}
           <div><dt>마감</dt><dd>{due}</dd></div>
           {it.also_posted && it.also_posted.length > 0 && <div><dt>함께 게시</dt><dd>{it.also_posted.join(", ")}</dd></div>}
           <EligFact it={it} />

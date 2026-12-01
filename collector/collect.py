@@ -1165,12 +1165,16 @@ def main():
     try:
         import conditions
         prev_c = load_prev("conditions.json") or {}
-        auto, done, left = conditions.update(f, uniq, prev_c.get("auto"), TODAY.isoformat())
+        prev_ai = prev_c.get("ai") or {}
+        auto, done, left = conditions.update(f, uniq, prev_c.get("auto"), TODAY.isoformat(), ai_done=prev_ai.keys())
         ids = {it["id"] for it in uniq}
         auto = {k: v for k, v in auto.items() if k in ids}   # 사라진 글은 뺀다
+        ai = {k: v for k, v in prev_ai.items() if k in ids}
         cond_out = {"_note": prev_c.get("_note", ""), "items": prev_c.get("items", []),
                     "_auto_note": "collector/conditions.py 가 본문·첨부(PDF·HWP)를 읽고 규칙으로 뽑은 조건. ev 는 근거 문장 조각. 화면엔 '공고문 자동'",
-                    "auto": auto}
+                    "auto": auto,
+                    "_ai_note": "Actions 에서 Claude 가 공고문 글자를 읽고 채운 것(collector/ai_merge.py). 규칙이 못 찾은 칸만 쓴다. 화면엔 'AI 추정'",
+                    "ai": ai}
         for d in OUT_DIRS:
             (d / "conditions.json").write_text(json.dumps(cond_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"  새로 읽음 {done}건, 남은 것 {left}건")
@@ -1180,6 +1184,10 @@ def main():
             a = auto.get(it["id"])
             if a and a.get("deadline") and not it.get("deadline"):
                 it["deadline"], it["deadline_src"], it["deadline_ev"] = a["deadline"], "body", a.get("deadline_ev")
+                n_dl += 1
+            elif ai.get(it["id"], {}).get("deadline") and not it.get("deadline"):
+                x = ai[it["id"]]
+                it["deadline"], it["deadline_src"], it["deadline_ev"] = x["deadline"], "ai", x.get("deadline_ev")
                 n_dl += 1
         if n_dl:
             for d in OUT_DIRS:

@@ -669,3 +669,5 @@ input[type="search"]:focus, input[type="text"]:focus, textarea:focus { border-co
 .insta-sheet .is-head a { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
 .insta-sheet iframe { border: 0; width: 100%; height: min(640px, 76vh); background: #fff; }
 .insta-sheet .is-foot { padding: 6px 14px 10px; color: var(--muted); font-size: 11px; }
+.ai-sum { margin: 0 0 4px; padding-left: 18px; }
+.ai-sum li { margin: 2px 0; }
