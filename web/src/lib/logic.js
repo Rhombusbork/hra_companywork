@@ -123,6 +123,21 @@ export function makeLogic(D, P) {
   }
 
   const catItems = (cat, exclude) => sortItems(D.items.filter((it) => visible(it) && inCat(cat, it) && !(exclude && exclude.has(it.id))));
+  // 내게 맞는 장학금 (12/1): 장학 분류 글 + 소득·평점 조건이 있는 글. 내 조건과 하나라도 안 맞으면 빼고, 마감 지난 것도 뺀다.
+  // 다 맞는 것('내 해당') 먼저, 그다음 내 정보가 모자란 것('조건 확인'). 같은 무리 안에선 마감 가까운 순 → 최신 순
+  function scholItems() {
+    const sch = D.cfg.categories.find((c) => c.id === "scholar");
+    const out = D.items.filter((it) => {
+      if (P.kwOut.length && has(it.title, P.kwOut)) return false;
+      if (P.hidden.includes(it.source)) return false;
+      if (it.deadline && it.deadline < T) return false;
+      const c = it._cond && it._cond.c;
+      if (!(sch && inCat(sch, it)) && !(c && (c.income_max !== undefined || c.gpa_min !== undefined))) return false;
+      return elig(it).state !== "no";
+    });
+    const rank = (it) => (elig(it).state === "yes" ? 0 : elig(it).state === "unknown" ? 1 : 2);
+    return out.sort((a, b) => rank(a) - rank(b) || (a.deadline || "9") .localeCompare(b.deadline || "9") || (b.date || "").localeCompare(a.date || ""));
+  }
   const kwItems = (exclude) => (P.kwIn.length ? sortItems(D.items.filter((it) => visible(it) && has(it.title, P.kwIn) && !(exclude && exclude.has(it.id)))) : []);
   const shownCats = () => D.cfg.categories.filter((c) => P.cats.includes(c.id) && !(c.dorm_only && !P.dorm));
 
@@ -201,7 +216,7 @@ export function makeLogic(D, P) {
   return {
     TODAY, T, depById, catById, deptTags, inCat, visible, myBoards, sortItems, deptItems, catItems, kwItems, shownCats,
     myItems, isNew, soonList, srcOf, events, eventsOn, dotKinds, isLong, kindOrder, weekDays, acadUpcoming, chipSel, chipHit,
-    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive, elig, eligHiddenCount,
+    todayMeals, findItem, visitedBefore: !!lv, pinBm, secFilter, secActive, elig, eligHiddenCount, scholItems,
   };
 }
 

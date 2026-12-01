@@ -109,6 +109,7 @@ def run_site(b, base, path, c, shots):
     c.ok("학과 넣기" in body, f"{tag}: 건너뛰면 학과 넣기 띠")
     c.ok("[예시]" not in body, f"{tag}: 홈에 [예시] 데이터 없음")
     c.ok(pg.locator(".item").count() > 3, f"{tag}: 홈에 글 목록")
+    c.ok(pg.locator(".t-schol").count() == 1 and "나의 조건 넣기" in pg.locator(".t-schol").inner_text(), f"{tag}: 내게 맞는 장학금 칸 + 조건 넣기 안내")
     c.ok(pg.locator("[data-act=install]").count() == 1 and pg.locator("[data-act=share-site]").count() == 1, f"{tag}: 홈 화면에 추가 · 친구에게 보내기")
     pg.click("[data-act=install]"); pg.wait_for_timeout(200)
     c.ok(pg.locator(".keep-how").count() == 1, f"{tag}: 홈 화면에 추가 방법 안내")

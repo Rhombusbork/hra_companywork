@@ -671,3 +671,7 @@ input[type="search"]:focus, input[type="text"]:focus, textarea:focus { border-co
 .insta-sheet .is-foot { padding: 6px 14px 10px; color: var(--muted); font-size: 11px; }
 .ai-sum { margin: 0 0 4px; padding-left: 18px; }
 .ai-sum li { margin: 2px 0; }
+
+/* 내게 맞는 장학금 칸 (12/1) */
+.schol-need { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.schol-need a { color: var(--accent); font-weight: 700; text-decoration: none; }

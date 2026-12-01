@@ -150,6 +150,22 @@ export function MealTile({ hPx }) {
   );
 }
 
+// 내게 맞는 장학금 (12/1). 소득분위·평점을 안 넣었으면 넣으라는 줄을 먼저
+export function ScholTile({ hPx }) {
+  const { P, L } = useApp();
+  const me = P.me || {};
+  const items = L.scholItems();
+  const yes = items.filter((it) => L.elig(it).state === "yes").length;
+  const need = me.income == null || me.gpa == null;
+  const limit = listLimit(hPx, need ? 120 : 80);
+  return (
+    <div className="t-list t-schol">
+      {need && <p className="schol-need">{me.income == null && me.gpa == null ? "소득분위·평점" : me.income == null ? "소득분위" : "평점"}을 넣으면 공고문 조건과 맞는 장학금만 골라 드려요. <a href="#setup">나의 조건 넣기</a></p>}
+      <CatBlock items={items} limit={limit} catId="schol" title="내게 맞는 장학금" sub={items.length ? `다 맞음 ${yes} · 조건 확인 ${items.length - yes}` : ""} href="c-scholar" />
+    </div>
+  );
+}
+
 export function NextTile({ hPx }) {
   const { L, openItem } = useApp();
   const n = Math.max(1, Math.floor((hPx - 60) / 41));
@@ -338,6 +354,7 @@ export function TileBody({ w, hPx, used }) {
     case "count": return <CountTile />;
     case "meal": return <MealTile hPx={hPx} />;
     case "next": return <NextTile hPx={hPx} />;
+    case "schol": return <ScholTile hPx={hPx} />;
     case "dept": return <div className="t-list"><DeptBlock limit={tileLimit(w, hPx, L)} /></div>;
     case "kw": return <div className="t-list"><CatBlock items={L.kwItems(used)} limit={tileLimit(w, hPx, L)} catId="kw" title={"내 키워드 · " + P.kwIn.join(", ")} href="c-kw" /></div>;
     default:

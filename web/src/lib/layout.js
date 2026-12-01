@@ -43,6 +43,8 @@ export function catalog(D, P, L) {
   ];
   if (P.rest.length) w.push({ id: "meal", title: "오늘 학식", size: "추천 넓게 2×5", desc: "자주 가는 식당의 지금 끼니 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁). 끼니 탭으로 넘겨 봐요",
     hint: "넓게 5줄 이상이면 반찬까지, 그보다 작으면 대표 메뉴만 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, 5], lg: [2, 5] } });
+  w.push({ id: "schol", title: "내게 맞는 장학금", size: "추천 넓게 2×7", desc: "소득분위·평점·학년이 공고문 조건과 맞는 장학금. 다 맞는 것 먼저, 마감 가까운 순",
+    hint: "키울수록 글이 더 보여요. 나의 조건(설정)에 소득분위·평점을 넣어야 걸러져요.", min: { w: 1, h: 3 }, def: { sm: [2, 7], lg: [2, 7] } });
   w.push({ id: "next", title: "그다음 마감", size: "추천 넓게 2×4", desc: "그다음으로 마감이 가까운 글들",
     hint: "키울수록 줄이 늘어나요.", min: { w: 1, h: 3 }, def: { sm: [2, 4], lg: [2, 3] } });
   if (P.depts.length) w.push({ id: "dept", title: "내 학과", size: "추천 길게 2×12", desc: "학과 게시판 글을 졸업·장학·취업 칩으로 나눠",
@@ -75,7 +77,7 @@ export function defaultLayout(widgets, bp) {
   };
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
-  const order = ["cal", "urgent", "next", "count", "meal", "dept", "kw"];
+  const order = ["cal", "urgent", "next", "count", "meal", "schol", "dept", "kw"];
   if (bp === "lg") {
     // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
     if (by.cal) place("cal", ...sz("cal"), 0);
@@ -83,6 +85,7 @@ export function defaultLayout(widgets, bp) {
     if (by.next) place("next", ...sz("next"), 2);
     if (by.meal) place("meal", ...sz("meal"), 2);
     if (by.count) place("count", ...sz("count"), 2);
+    if (by.schol) place("schol", ...sz("schol"), 2);
     // 오른쪽이 비면 왼쪽 높이에 맞춘다
     const top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
     for (const id of ["dept"]) if (by[id]) place(id, ...sz(id), 0);
@@ -115,7 +118,7 @@ export function mergedLayouts(widgets, saved, hidden) {
     const s = saved && saved[bp];
     if (!s) { res[bp] = def; continue; }
     const keep = s.filter((l) => show.some((w) => w.id === l.i)).map((l) => ({ i: l.i, x: l.x, y: l.y, w: Math.min(l.w, COLS[bp]), h: l.h }));
-    for (const w of show) if (!keep.some((l) => l.i === w.id)) { const d = def.find((l) => l.i === w.id); keep.push({ ...d, y: 9999 }); }
+    for (const w of show) if (!keep.some((l) => l.i === w.id)) { const d = def.find((l) => l.i === w.id); keep.push({ ...d, y: w.id === "schol" ? 0 : 9999 }); }
     res[bp] = keep;
   }
   // 최소 크기
