@@ -50,6 +50,20 @@
   "url": "https://www.wevity.com/?c=find&s=1&gub=2&cidx=5",
   "view": "https://www.wevity.com/?c=find&s=1&gbn=view&ix="
  },
+ "kmooc": {
+  "name": "K-MOOC 새 강좌",
+  "url": "https://apis.data.go.kr/B552881/kmooc_v2_0/courseList_v2_0",
+  "view": "https://www.kmooc.kr/view/course/detail/",
+  "keep": 40,
+  "recent_days": 45,
+  "_key": "환경변수 DATA_GO_KR_KEY (GitHub Secrets)"
+ },
+ "ontong": {
+  "name": "온통청년 제주 청년정책",
+  "url": "https://www.youthcenter.go.kr/go/ythip/getPlcy",
+  "view": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/",
+  "_key": "환경변수 YOUTHCENTER_API_KEY (GitHub Secrets). 온통청년 마이페이지 > OPEN API 에서 발급, 공공데이터포털 키와 다름"
+ },
  "youth": {
   "name": "제주청년센터",
   "url": "https://jejuyouth.com/bbs/board.php?bo_table=1_2_2_1",

@@ -113,6 +113,26 @@ class Fetcher:
         return text
 
 
+    def api_json(self, url, params, secret, pause=0.6):
+        """공공 API (K-MOOC·온통청년, 12/1). 키가 든 주소는 오류 문구에도 남기지 않는다
+        (오류가 sources 에 적혀 공개 저장소·사이트에 올라가므로)."""
+        wait = pause - (time.time() - self.last)
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = self.s.get(url, params=params, timeout=30)
+        except requests.RequestException as e:
+            raise RuntimeError(type(e).__name__) from None
+        finally:
+            self.last = time.time()
+            self.count += 1
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}")
+        try:
+            return r.json()
+        except ValueError:
+            raise RuntimeError("JSON 아님: " + re.sub(r"\s+", " ", r.text[:120]).replace(secret, "***")) from None
+
     def get_bytes(self, url, limit):
         """첨부 받기 (공고문 조건 읽기용). limit 바이트를 넘으면 받지 않고 None. 간격은 get 과 같다"""
         if self.cache:
@@ -389,6 +409,112 @@ def parse_wevity(text, cfg):
         out.append(item("wevity", cfg["name"], title, f"{cfg['view']}{m[1]}", TODAY.isoformat(), id=f"wevity:{m[1]}",
                         dept=host, deadline=dl, deadline_src="field" if dl else None,
                         category=(field[1].split(",")[0].strip() if field else None)))
+    return out
+
+
+def _to_date(v):
+    """API 날짜: '20260101', '2026-01-01 …', 유닉스 초·밀리초 → date"""
+    if v in (None, ""):
+        return None
+    t = str(v).strip()
+    if t.isdigit() and len(t) >= 9:
+        n = int(t) / (1000 if len(t) >= 13 else 1)
+        return datetime.fromtimestamp(n, KST).date()
+    m = re.match(r"(\d{4})[-./]?(\d{2})[-./]?(\d{2})", t)
+    if not m:
+        return None
+    try:
+        return date(int(m[1]), int(m[2]), int(m[3]))
+    except ValueError:
+        return None
+
+
+def _dict_list(o):
+    """응답 JSON 안에서 강좌·정책 목록(사전의 목록)을 찾는다 (items, item, youthPolicyList 등 모양이 바뀌어도)"""
+    if isinstance(o, list):
+        if o and all(isinstance(x, dict) for x in o):
+            return o
+        for x in o:
+            r = _dict_list(x)
+            if r:
+                return r
+    if isinstance(o, dict):
+        for k in ("items", "item", "youthPolicyList", "list", "data", "body", "result", "response"):
+            if k in o:
+                r = _dict_list(o[k])
+                if r:
+                    return r
+        for v in o.values():
+            r = _dict_list(v)
+            if r:
+                return r
+    return []
+
+
+def collect_kmooc(f, cfg, key):
+    """K-MOOC 강좌정보 API (공공데이터포털 15042355). 지금 수강신청할 수 있는 공개 강좌 중 학습 시작이 가까운 것"""
+    rows, page = [], 1
+    while page <= cfg.get("max_pages", 30):
+        got = _dict_list(f.api_json(cfg["url"], {"ServiceKey": key, "Page": page, "Size": 100}, key))
+        rows += got
+        if len(got) < 100:
+            break
+        page += 1
+    if not rows:
+        raise RuntimeError("0건 (키·응답 모양 확인)")
+    out = []
+    for r in rows:
+        if str(r.get("public_yn", "Y")).upper() not in ("Y", "TRUE", "1"):
+            continue
+        en_end, st_start = _to_date(r.get("enrollment_end")), _to_date(r.get("study_start"))
+        if not r.get("name") or not r.get("id") or (en_end and en_end < TODAY) or not st_start:
+            continue
+        if st_start < TODAY - timedelta(days=cfg.get("recent_days", 45)):
+            continue          # 오래전에 시작한 상시 강좌는 '새 강좌'가 아니다
+        posted = min(_to_date(r.get("enrollment_start")) or st_start, TODAY)
+        dl = en_end if en_end and en_end <= TODAY + timedelta(days=45) else None
+        out.append(item("kmooc", cfg["name"], re.sub(r"\s+", " ", str(r["name"])).strip(),
+                        r.get("url") or cfg["view"] + str(r["id"]), posted.isoformat(), id=f"kmooc:{r['id']}",
+                        dept=r.get("org_name"), deadline=dl.isoformat() if dl else None, deadline_src="field" if dl else None,
+                        category=f"학습 {st_start.month}/{st_start.day} 시작"))
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out[: cfg.get("keep", 40)]
+
+
+def collect_ontong(f, cfg, key):
+    """온통청년 청년정책 API (youthcenter.go.kr 키). 검색 조건이 잘 안 먹는다는 보고가 있어 전부 받아 제주 정책만 거른다.
+    제주: zipCd(법정 시군구 코드)가 모두 50(제주특별자치도)으로 시작하는 정책. 마감(0057003)·신청기간 지난 것은 뺀다."""
+    rows, page, total = [], 1, None
+    while page <= cfg.get("max_pages", 60):
+        j = f.api_json(cfg["url"], {"apiKeyNm": key, "pageNum": page, "pageSize": 100, "rtnType": "json"}, key)
+        got = _dict_list(j)
+        rows += got
+        if total is None:
+            m = re.search(r"'totCount':\s*(\d+)|\"totCount\":\s*(\d+)", json.dumps(j)[:2000])
+            total = int(m[1] or m[2]) if m else None
+        if len(got) < 100 or (total and len(rows) >= total):
+            break
+        page += 1
+    if not rows:
+        raise RuntimeError("0건 (키·응답 모양 확인)")
+    out = []
+    for r in rows:
+        name, no = r.get("plcyNm"), r.get("plcyNo")
+        codes = [c.strip() for c in str(r.get("zipCd") or "").split(",") if c.strip()]
+        if not name or not no or not codes or not all(c.startswith("50") for c in codes):
+            continue
+        if r.get("aplyPrdSeCd") == "0057003":
+            continue
+        ends = [_to_date(x) for x in re.findall(r"~\s*(\d{8})", str(r.get("aplyYmd") or ""))]
+        ends = [d for d in ends if d]
+        if ends and max(ends) < TODAY:
+            continue
+        dl = max(ends) if ends and max(ends) <= TODAY + timedelta(days=200) else None
+        posted = _to_date(r.get("frstRegDt")) or TODAY
+        out.append(item("ontong", cfg["name"], re.sub(r"\s+", " ", str(name)).strip(), cfg["view"] + str(no), min(posted, TODAY).isoformat(),
+                        id=f"ontong:{no}", dept=r.get("sprvsnInstCdNm") or r.get("operInstCdNm"),
+                        deadline=dl.isoformat() if dl else None, deadline_src="field" if dl else None,
+                        category=r.get("lclsfNm")))
     return out
 
 
@@ -881,6 +1007,13 @@ def main():
     wv = cfg.get("wevity")
     if wv:
         run("wevity", wv["name"], lambda: parse_wevity(f.get(wv["url"]), wv))
+    # 공공 API (12/1). 키는 GitHub Secrets → 환경변수. 키가 없으면 건너뛴다
+    km, kkey = cfg.get("kmooc"), os.environ.get("DATA_GO_KR_KEY", "").strip()
+    if km and kkey:
+        run("kmooc", km["name"], lambda: collect_kmooc(f, km, kkey))
+    on, okey = cfg.get("ontong"), os.environ.get("YOUTHCENTER_API_KEY", "").strip()
+    if on and okey:
+        run("ontong", on["name"], lambda: collect_ontong(f, on, okey), allow_empty=True)
     # 학교 밖: 제주청년센터 (robots 허용, 11/27 확인)
     yc = cfg.get("youth")
     if yc:
@@ -907,7 +1040,7 @@ def main():
         old = prev_items.get(it["id"])
         if old:
             it["first_seen"] = old.get("first_seen", it["first_seen"])
-            if it["source"] == "wevity" and old.get("date"):
+            if it["source"] in ("wevity", "ontong") and old.get("date"):
                 it["date"] = old["date"]      # 위비티는 게시일이 없어 처음 본 날을 게시일로 둔다
         # 오래된 글을 처음 본 것(첫 수집, 학과 추가, 첫 페이지에 다시 올라온 고정 글)은 '새 글'이 아니다.
         # 처음 본 시각은 게시일 + 2일을 넘지 않게 한다.
