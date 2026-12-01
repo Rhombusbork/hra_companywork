@@ -2,6 +2,7 @@
 // 고른 값은 이 브라우저에 저장되고, 다시 오면 묻지 않고 바로 홈. 언제든 설정에서 같은 카드로 바꿀 수 있다.
 import { useState } from "react";
 import { useApp } from "./ctx.js";
+import { track } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
@@ -14,7 +15,7 @@ const STEPS = [
 export function Onboarding() {
   const { D, draft, ui, setUi, finishOnboarding, skipOnboarding } = useApp();
   const step = ui.obStep || 0;
-  const go = (n) => { setUi({ obStep: n }); window.scrollTo(0, 0); };
+  const go = (n) => { if (n > step) track("onb-step" + (n + 1)); setUi({ obStep: n }); window.scrollTo(0, 0); };
   return (
     <div className="onb">
       <header className="onb-top">

@@ -11,6 +11,7 @@ import { Header, Catbar, StaleNote, Footer, SampleNote } from "./Chrome.jsx";
 import { Grid as GridIcon, Dots, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
+import { track, variant, me, setMe } from "../lib/metrics.js";
 
 const RGL = WidthProvider(Responsive);
 const strip = (ls) => Object.fromEntries(Object.entries(ls).map(([bp, l]) => [bp, l.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }))]));
@@ -47,26 +48,73 @@ function KeepStrip() {
   const [msg, setMsg] = useState("");
   const [bip, setBip] = useState(() => window.__bip || null);
   useEffect(() => { const f = () => setBip(window.__bip); window.addEventListener("bip-ready", f); return () => window.removeEventListener("bip-ready", f); }, []);
+  const v = variant();
+  useEffect(() => { if (!gone && !standalone() && !me().keepSeen) { setMe({ keepSeen: 1 }); track("keep-shown-" + v); } }, [gone, v]);
   if (gone || standalone()) return null;
-  const close = () => { try { localStorage.setItem(KEEP_KEY, "1"); } catch (e) {} setGone(true); };
+  const close = (why) => { if (why === "x") track("keep-close-" + v); try { localStorage.setItem(KEEP_KEY, "1"); } catch (e) {} setGone(true); };
   const add = () => {
-    if (bip) { bip.prompt(); bip.userChoice.then((r) => { if (r.outcome === "accepted") close(); }); window.__bip = null; setBip(null); }
+    track("install-click-" + v);
+    if (bip) { bip.prompt(); bip.userChoice.then((r) => { if (r.outcome === "accepted") { track("install-accept-" + v); close(); } }); window.__bip = null; setBip(null); }
     else setHow((v) => !v);
   };
   return (
     <section className="keep" aria-label="홈 화면에 두기">
       <div className="keep-row">
-        <p className="keep-t"><b>홈 화면에 두면 앱처럼 열려요</b><small>알림은 못 보내지만, 열 때마다 새 글 수가 맨 위에 떠요</small></p>
+        {/* A/B 시험 (12/1): 같은 띠, 문구만 둘. 어느 쪽이 '홈 화면에 추가'를 더 누르게 하는지 본다 (19 혁신 회계) */}
+        {v === "A" ? <p className="keep-t"><b>홈 화면에 두면 앱처럼 열려요</b><small>알림은 못 보내지만, 열 때마다 새 글 수가 맨 위에 떠요</small></p>
+          : <p className="keep-t"><b>장학금 마감, 아이콘 하나로 확인해요</b><small>홈 화면에 두면 열 때마다 새 글과 가까운 마감이 맨 위에 떠요</small></p>}
         <div className="keep-btns">
           <button className="btn primary" data-act="install" onClick={add}>홈 화면에 추가</button>
-          <button className="btn" data-act="share-site" onClick={() => shareSite(D, P, setMsg)}>친구에게 보내기</button>
-          <button className="x" aria-label="닫기" onClick={close}>×</button>
+          <button className="btn" data-act="share-site" onClick={() => { track("share-site-" + v); shareSite(D, P, setMsg); }}>친구에게 보내기</button>
+          <button className="x" aria-label="닫기" onClick={() => close("x")}>×</button>
         </div>
       </div>
       {how && (isIOS()
         ? <p className="keep-how">아이폰 사파리: 아래쪽 <b>공유</b> 버튼(네모에 위 화살표) → <b>홈 화면에 추가</b> → <b>추가</b>. 카카오톡 안에서 열었으면 먼저 오른쪽 아래 ⋯ → <b>다른 브라우저로 열기</b>.</p>
         : <p className="keep-how">안드로이드 크롬: 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>). 삼성 인터넷: 아래 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>. PC 크롬은 주소창 오른쪽의 설치 아이콘.</p>)}
       {msg && <p className="hint keep-msg" role="status">{msg}</p>}
+    </section>
+  );
+}
+
+
+// 추천 질문 (12/1, 린 스타트업): "괜찮아요?" 대신 "친구에게 추천하겠어요? 무엇이 걸려요?"
+// 세 번째로 들어온 날부터 한 번만 묻는다. 답은 GoatCounter 에 숫자로만 (글로 쓰는 칸은 두지 않음: 개인 정보가 섞이지 않게)
+const BLOCKS = [
+  ["dept", "내 학과 공지가 적어요"], ["due", "마감일을 알기 어려워요"], ["push", "알림이 안 와요"],
+  ["enough", "에타·학교 앱으로 충분해요"], ["setup", "설정이 번거로워요"], ["many", "글이 너무 많아요"],
+  ["meal", "학식 정보가 부족해요"], ["trust", "공식이 아니라 믿기 어려워요"],
+];
+function AskRecommend() {
+  const m = me();
+  const [step, setStep] = useState(m.days >= 3 && !m.asked ? 0 : -1);
+  const [ans, setAns] = useState(null);
+  const [sel, setSel] = useState([]);
+  if (step < 0) return null;
+  const done = (why) => { setMe({ asked: why }); setStep(why === "sent" ? 2 : -1); };
+  if (step === 2) return <section className="ask" role="status"><p className="ask-q">고마워요. 다음 판에서 고쳐 볼게요.</p><button className="x" aria-label="닫기" onClick={() => setStep(-1)}>×</button></section>;
+  return (
+    <section className="ask" aria-label="추천 질문">
+      <button className="x" aria-label="닫기" onClick={() => { track("ask-close"); done("closed"); }}>×</button>
+      {step === 0 ? <>
+        <p className="ask-q">친구에게 제주대 모아보기를 추천하겠어요?</p>
+        <div className="ask-btns">
+          {[["yes", "추천할래요"], ["maybe", "글쎄요"], ["no", "아니요"]].map(([k, t]) => (
+            <button key={k} className="btn" data-ask={k} onClick={() => { track("recommend-" + k); setAns(k); setStep(1); }}>{t}</button>
+          ))}
+        </div>
+      </> : <>
+        <p className="ask-q">{ans === "yes" ? "추천할 때 그래도 걸리는 게 있다면요?" : "추천하기 망설여지는 건 뭔가요?"} <small>여러 개 골라도 돼요</small></p>
+        <div className="ask-btns">
+          {BLOCKS.map(([k, t]) => (
+            <button key={k} className={"chip" + (sel.includes(k) ? " on" : "")} aria-pressed={sel.includes(k)} data-block={k}
+              onClick={() => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : s.concat(k)))}>{t}</button>
+          ))}
+        </div>
+        <div className="ask-btns end">
+          <button className="btn primary" data-ask="send" onClick={() => { (sel.length ? sel : ["none"]).forEach((k) => track("block-" + k)); done("sent"); }}>보내기</button>
+        </div>
+      </>}
     </section>
   );
 }
@@ -147,6 +195,7 @@ export function Home() {
       <Catbar current="home" />
       <NewSince />
       <KeepStrip />
+      <AskRecommend />
       {L.eligHiddenCount() > 0 && <p className="elig-note">내게 해당하지 않는 글 {L.eligHiddenCount()}개를 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">나의 조건</a></p>}
       {!P.depts.length && <div className="dept-banner"><span>내 학과를 넣으면 학과 공지가 맨 위에 떠요</span><a className="btn primary" href="#dept">학과 넣기</a></div>}
 

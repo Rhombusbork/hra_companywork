@@ -10,6 +10,7 @@ import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx
 import { DeptPick, SetupView } from "./components/Setup.jsx";
 import { Onboarding } from "./components/Onboarding.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
+import { track, view as trackView } from "./lib/metrics.js";
 
 const route = () => (location.hash || "").replace(/^#/, "");
 const NAMES = ["config", "departments", "items", "meals", "academic"];
@@ -47,6 +48,7 @@ export default function App() {
         }
         savePrefs(p);
         setD(data); setP(p); setDraft(clone(p));
+        trackView(p.done ? route() : "onboarding");
         // 다음에 올 때 '새 글' 표시를 위해 이번 데이터 시각을 기억한다
         window.addEventListener("pagehide", () => markVisit(items.generated_at));
       })
@@ -58,6 +60,7 @@ export default function App() {
     const on = () => {
       const nr = route();
       setR(nr); setSheet(null); setSheetReturn(null);
+      trackView(nr);
       setUi({ secQ: "", secOpen: false, secNew: false });
       if ((nr === "setup" || nr === "dept") && pRef.current) { setDraft(clone(pRef.current)); setUi({ open2: false, deptQuery: "", deptQuery2: "" }); }
       window.scrollTo(0, 0);
@@ -83,16 +86,16 @@ export default function App() {
   const go = (h) => { if (route() === h) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = h; };
   const actions = {
     update,
-    openItem: (id, fromBm) => { setSheetReturn(fromBm ? { type: "bm" } : null); setSheet({ type: "item", id }); },
+    openItem: (id, fromBm) => { track("item-open"); setSheetReturn(fromBm ? { type: "bm" } : null); setSheet({ type: "item", id }); },
     openBm: () => { setSheetReturn(null); setSheet({ type: "bm" }); },
     closeSheet: () => { setSheet(sheetReturn); setSheetReturn(null); },
     toggleBm: (id) => update((p) => {
       if (p.bm[id]) delete p.bm[id];
-      else { const it = D.items.find((x) => x.id === id); p.bm[id] = { date: null, title: it ? it.title : "", url: it ? it.url : "" }; }
+      else { track("bm-add"); const it = D.items.find((x) => x.id === id); p.bm[id] = { date: null, title: it ? it.title : "", url: it ? it.url : "" }; }
     }),
     hideSource: (src) => { setSheet(null); update((p) => { p.hidden = [...new Set(p.hidden.concat(src))]; }); },
     goDay: (d) => { setUi({ selDay: d, calMonth: d.slice(0, 7) }); if (route() !== "schedule") location.hash = "schedule"; },
-    saveDept: () => { const p = clone(P); p.depts = draft.depts.slice(); fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
+    saveDept: () => { track("dept-set"); const p = clone(P); p.depts = draft.depts.slice(); fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
     // 코드로 불러온 설정이면 홈 배치·색도 그 코드의 것을 쓴다 ("홈 칸 배치도 같이 옮겨져요")
     saveSetup: () => {
       const { _imported, ...d } = clone(draft);
@@ -100,8 +103,8 @@ export default function App() {
       const p = { ...d, done: true, home }; savePrefs(p); setP(p); go("home");
     },
     resetAll: () => { clearPrefs(); const p = applyDefaults(D, blankPrefs()); setP(p); setDraft(clone(p)); setUi({ obStep: 0 }); go("home"); },
-    finishOnboarding: () => { const p = { ...clone(draft), done: true }; fitDepts(D, p); p.cats = draft.cats.slice(); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
-    skipOnboarding: () => { const p = quickPrefs(D); p.depts = draft.depts.slice(); if (p.depts.length) fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
+    finishOnboarding: () => { track("onb-finish"); if (draft.depts.length) track("dept-set"); const p = { ...clone(draft), done: true }; fitDepts(D, p); p.cats = draft.cats.slice(); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
+    skipOnboarding: () => { track("onb-skip-" + ((ui.obStep || 0) + 1)); const p = quickPrefs(D); p.depts = draft.depts.slice(); if (p.depts.length) fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
   };
 
   if (err) return <p className="loading">데이터를 불러오지 못했어요 ({err}). 잠시 뒤 새로 고쳐 주세요.</p>;

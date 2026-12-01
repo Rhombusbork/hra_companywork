@@ -84,8 +84,20 @@ def run_site(b, base, path, c, shots):
     c.ok(p0.locator("#tile-cal").count() == 1, f"{tag}: 홈 칸 고르기")
     p0.click("[data-act=finish]"); p0.wait_for_timeout(800)
     c.ok(p0.locator(".home-grid").count() == 1 and "약학과" in p0.inner_text("body"), f"{tag}: 처음 설정 끝 → 홈에 약학과")
+    ev = p0.evaluate("window.__ev || []")
+    c.ok(any(e.startswith("ev/new/") for e in ev) and "ev/onb-finish" in ev and "ev/dept-set" in ev and "ev/onb-step2" in ev, f"{tag}: 측정 이벤트(새 사람·처음 설정 단계·완료·학과)")
     p0.reload(); p0.wait_for_timeout(1200)
     c.ok(p0.locator(".onb").count() == 0 and "약학과" in p0.inner_text("body"), f"{tag}: 다시 오면 저장된 설정으로 바로 홈")
+    # 세 번째 날 온 사람에게만 추천 질문
+    p0.evaluate("(() => { const m = JSON.parse(localStorage.getItem('jnu-moa-m-v1')); m.days = 3; m.last = '2000-01-01'; localStorage.setItem('jnu-moa-m-v1', JSON.stringify(m)); })()")
+    p0.reload(); p0.wait_for_timeout(1200)
+    c.ok(p0.locator(".ask").count() == 1, f"{tag}: 3번째 날엔 '친구에게 추천하겠어요?' 질문")
+    if p0.locator(".ask").count():
+        p0.click("[data-ask=maybe]"); p0.click("[data-block=push]"); p0.click("[data-ask=send]"); p0.wait_for_timeout(200)
+        ev = p0.evaluate("window.__ev || []")
+        c.ok("ev/recommend-maybe" in ev and "ev/block-push" in ev and any(e.startswith("ev/return/") for e in ev), f"{tag}: 추천 답·걸리는 점·재방문 코호트 세기")
+        p0.reload(); p0.wait_for_timeout(1000)
+        c.ok(p0.locator(".ask").count() == 0, f"{tag}: 한 번 답하면 다시 안 물음")
     ctx0.close()
 
     # 1. 처음 온 사람이 건너뛰면: 홈, 학과 넣기 띠, 마지막 갱신

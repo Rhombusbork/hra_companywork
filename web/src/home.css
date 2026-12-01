@@ -397,3 +397,11 @@
 .more-me[open] > summary { margin-bottom: 6px; }
 .more-pick { margin: 6px 0 14px; }
 .dept-hint { margin: 6px 2px 0; }
+
+/* ---------- 12/1: 추천 질문 ---------- */
+.ask { position: relative; margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--surface); border: 1px solid var(--line); }
+.ask .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 20px; color: var(--muted); cursor: pointer; padding: 4px 6px; }
+.ask-q { margin: 0 28px var(--s2) 0; font-weight: 700; font-size: 14.5px; }
+.ask-q small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.ask-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ask-btns.end { justify-content: flex-end; margin-top: var(--s3); }
