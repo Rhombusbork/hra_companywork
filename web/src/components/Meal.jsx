@@ -33,6 +33,7 @@ export function MealBoard({ day, compact, hPx }) {
   // 1호관: 점심·저녁은 그날 인스타에 올라온다. 아직 없으면 그날 메뉴 공지(메뉴판 그림)와 인스타로
   const lateSlots = r && r.link_insta && iso >= L.T && !meals.some((x) => mealInfo(x).slot > 0);
   const notice = r && r.notice && r.notice[iso];
+  const [board, setBoard] = useState(false);
 
   if (!list.length) return <p className="empty">설정에서 학식 식당을 골라 주세요.</p>;
   return (
@@ -70,13 +71,14 @@ export function MealBoard({ day, compact, hPx }) {
             )}
             {m.note && !/천원|인스타/.test(m.note) && <small className="mb-note">{m.note}</small>}
           </div>
-          {lateSlots && (
+          {(lateSlots || notice) && (
             <p className="mb-later">
-              점심·저녁은 그날 인스타에 올라와요.{" "}
-              {notice && <a href={notice} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>메뉴 공지 ↗</a>}{" "}
-              <a href={r.link_insta} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>인스타 ↗</a>
+              {lateSlots && <>점심·저녁은 그날 인스타에 올라와요.{" "}</>}
+              {notice && <button className="btn link mb-board" onClick={(e) => { e.stopPropagation(); setBoard(true); }}>메뉴판 보기</button>}{" "}
+              {lateSlots && <a href={r.link_insta} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>인스타 ↗</a>}
             </p>
           )}
+          {board && notice && <InstaSheet url={notice} title={`${r.label} ${mdw(iso)} 메뉴판`} onClose={() => setBoard(false)} />}
         </>
       ) : (
         <p className="empty mb-empty">
@@ -85,6 +87,30 @@ export function MealBoard({ day, compact, hPx }) {
             : `${mdw(iso)}은 식단이 없어요.`}
         </p>
       )}
+    </div>
+  );
+}
+
+// 인스타 게시물(메뉴판 그림)을 사이트 안에서 본다. 인스타 공식 퍼가기 주소(/embed)를 iframe 으로.
+// 누른 사람만 불러온다 (인스타 쪽 스크립트·쿠키가 모두에게 붙지 않게). 그림은 우리 저장소에 받지 않는다.
+export function InstaSheet({ url, title, onClose }) {
+  const src = url.replace(/\/?(\?.*)?$/, "/") + "embed/";
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="insta-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => { e.stopPropagation(); onClose(); }}>
+      <div className="is-box" onClick={(e) => e.stopPropagation()}>
+        <div className="is-head">
+          <b>{title}</b>
+          <a href={url} target="_blank" rel="noopener">인스타에서 ↗</a>
+          <button className="btn link" aria-label="닫기" onClick={onClose}>✕</button>
+        </div>
+        <iframe src={src} title={title} loading="lazy" allowTransparency="true" scrolling="yes" />
+        <small className="is-foot">업체(쉐프스키스) 인스타그램 게시물을 인스타 퍼가기로 보여 줘요.</small>
+      </div>
     </div>
   );
 }
