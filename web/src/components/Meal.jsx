@@ -2,7 +2,7 @@
 // 홈 칸(작게 접힘)과 학식 화면(날짜 넘기기까지)에서 같이 쓴다.
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx.js";
-import { mealInfo, cleanMenu, defaultMealIndex } from "../lib/meals.js";
+import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay } from "../lib/meals.js";
 import { mdw, WD } from "../lib/util.js";
 
 export function useFavRest() {
@@ -21,13 +21,18 @@ export function MealBoard({ day, compact, hPx }) {
   const meals = (r && r.days[iso]) || [];
   const [tab, setTab] = useState(null);
   // 식당·날짜가 바뀌면 시간에 맞는 끼니로 돌아간다
-  const def = useMemo(() => defaultMealIndex(meals), [fav, iso, meals.length]);
+  // 오늘이 아닌 날(내일 등)은 첫 끼니부터
+  const def = useMemo(() => defaultMealIndex(meals, iso === L.T ? null : 0), [fav, iso, meals.length]);
   useEffect(() => { setTab(null); }, [fav, iso]);
   const cur = tab == null || tab >= meals.length ? def : tab;
   const m = meals[cur];
   const info = m && mealInfo(m);
   const menu = m ? cleanMenu(m.menu) : [];
   const roomy = !compact || (hPx || 0) >= 250;
+  const link = mealLink(r, m);
+  // 1호관: 점심·저녁은 그날 인스타에 올라온다. 아직 없으면 그날 메뉴 공지(메뉴판 그림)와 인스타로
+  const lateSlots = r && r.link_insta && iso >= L.T && !meals.some((x) => mealInfo(x).slot > 0);
+  const notice = r && r.notice && r.notice[iso];
 
   if (!list.length) return <p className="empty">설정에서 학식 식당을 골라 주세요.</p>;
   return (
@@ -57,14 +62,21 @@ export function MealBoard({ day, compact, hPx }) {
           <div className="mb-box" role="tabpanel">
             <b className="mb-main">{menu[0] || "메뉴 없음"}</b>
             {roomy && menu.length > 1 && <p className="mb-rest-list">{menu.slice(1).join(" , ")}</p>}
-            {(info.tags.length > 0 || m.url) && (
+            {(info.tags.length > 0 || link) && (
               <p className="mb-tags">
                 {info.tags.filter((t) => t !== "인스타").map((t) => <em key={t} className="mt-tag">{t === "천원" ? "천원의 아침밥" : t}</em>)}
-                {m.url && <a className="meal-src" href={m.url} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>인스타 원문 ↗</a>}
+                {link && <a className="meal-src" href={link.href} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>{link.label}</a>}
               </p>
             )}
             {m.note && !/천원|인스타/.test(m.note) && <small className="mb-note">{m.note}</small>}
           </div>
+          {lateSlots && (
+            <p className="mb-later">
+              점심·저녁은 그날 인스타에 올라와요.{" "}
+              {notice && <a href={notice} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>메뉴 공지 ↗</a>}{" "}
+              <a href={r.link_insta} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>인스타 ↗</a>
+            </p>
+          )}
         </>
       ) : (
         <p className="empty mb-empty">
@@ -81,7 +93,7 @@ export function MealBoard({ day, compact, hPx }) {
 export function MealPage() {
   const { D, L } = useApp();
   const { fav } = useFavRest();
-  const [day, setDay] = useState(L.T);
+  const [day, setDay] = useState(() => mealStartDay(L.T));
   const r = fav && D.meals.restaurants[fav];
   const days = r ? Object.keys(r.days).sort() : [];
   const prev = days.filter((d) => d < day).pop(), next = days.find((d) => d > day);

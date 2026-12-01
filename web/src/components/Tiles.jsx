@@ -2,7 +2,9 @@
 // 작게 하면 숫자·제목만, 키우면 글이 더 많이 보인다.
 import { useApp } from "./ctx.js";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
+import { useState } from "react";
 import { MealBoard } from "./Meal.jsx";
+import { addDays, mealStartDay } from "../lib/meals.js";
 import { WD, diffDays, md, mdw, dLabel, cleanTitle, weekday } from "../lib/util.js";
 import { recommendedBy } from "../lib/logic.js";
 
@@ -127,11 +129,23 @@ export function CountTile() {
 }
 
 // 오늘 학식: 자주 가는 식당 하나를 골라 두고, 지금 시간 끼니를 탭으로 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁)
+// 마지막 끼니(19시) 뒤엔 내일로 넘어간다. 머리의 오늘/내일로 언제든 바꾼다.
 export function MealTile({ hPx }) {
+  const { L } = useApp();
+  const tmr = addDays(L.T, 1);
+  const [day, setDay] = useState(() => mealStartDay(L.T));
+  const isT = day === L.T;
   return (
     <div className="t-meal">
-      <div className="b-head"><span className="b-k"><span className="mono">MENU</span> 오늘 학식</span><a href="#c-meal">전체 ›</a></div>
-      <MealBoard compact hPx={hPx} />
+      <div className="b-head">
+        <span className="b-k"><span className="mono">MENU</span> {isT ? "오늘" : "내일"} 학식</span>
+        <span className="seg mb-day" role="tablist" aria-label="날짜" onClick={(e) => e.stopPropagation()}>
+          <button role="tab" aria-selected={isT} className={isT ? "on" : ""} onClick={() => setDay(L.T)}>오늘</button>
+          <button role="tab" aria-selected={!isT} className={!isT ? "on" : ""} onClick={() => setDay(tmr)}>내일</button>
+        </span>
+        <a href="#c-meal">전체 ›</a>
+      </div>
+      <MealBoard compact hPx={hPx} day={day} />
     </div>
   );
 }

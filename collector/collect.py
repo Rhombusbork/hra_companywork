@@ -575,6 +575,7 @@ def parse_meals(text, cfg, year):
 # 업체 사이트가 해외·데이터센터 IP 를 막으면(403) 링크만 남기고, 수집 실패로 치지 않는다.
 CHEF_HOME = "https://chefskiss.co.kr/"
 CHEF_MORNING = "https://chefskiss.co.kr/morning"
+CHEF_FOODCOURT = "https://chefskiss.co.kr/foodcourt"  # 점심·저녁: 영업시간(중식 11-14, 석식 17-19)과 같은 인스타 위젯
 
 
 def _year_for(mo):
@@ -599,8 +600,9 @@ def chef_morning_posts(text):
     return sorted(out, reverse=True)
 
 
-def parse_chef_morning(text, start):
-    """주간 글 본문 표 둘 → {날짜: [{meal, menu}]}. 첫 줄은 '일( 11/22)' '월( 23일)' … 처럼 요일이고, 열마다 하루씩."""
+def parse_chef_morning(text, start, url=None):
+    """주간 글 본문 표 둘 → {날짜: [{meal, menu, url}]}. 첫 줄은 '일( 11/22)' '월( 23일)' … 처럼 요일이고, 열마다 하루씩.
+    url 은 그 주간 글 주소 (화면의 '원문' 링크)."""
     soup = BeautifulSoup(text, "html.parser")
     days = {}
     for t in soup.select("table"):
@@ -624,7 +626,10 @@ def parse_chef_morning(text, start):
             if not menu or menu in (["휴무"], ["미운영"], ["-"]):
                 continue
             key = (start + timedelta(days=i)).isoformat()
-            days.setdefault(key, []).append({"meal": name, "menu": menu})
+            row = {"meal": name, "menu": menu}
+            if url:
+                row["url"] = url
+            days.setdefault(key, []).append(row)
     for v in days.values():  # 일반식이 먼저
         v.sort(key=lambda r: r["meal"].startswith("간편"))
     return days
@@ -640,14 +645,22 @@ def clean_caption(s):
     return s
 
 
-def parse_chef_insta(text):
-    """홈페이지 인스타 위젯 → {날짜: [{meal, menu:[캡션 한 줄], note, url}]} (조식·중식·석식 글만)"""
+def parse_chef_insta(text, notices=None):
+    """홈페이지 인스타 위젯 → {날짜: [{meal, menu:[캡션 한 줄], note, url}]} (조식·중식·석식 글만)
+    notices 에 dict 를 주면 '12월 1일 메뉴 공지' 글(하루 메뉴판 그림)의 주소를 {날짜: 주소} 로 채운다."""
     soup = BeautifulSoup(text, "html.parser")
     days = {}
     for a in soup.select("a[href*='instagram.com/p/']"):
         cap_el = a.select_one("p.title")
         cap = cap_el.get_text("\n", strip=True) if cap_el else ""
-        m = re.search(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(조식|중식|석식|아침|점심|저녁|이[번벤]트\s*메뉴|스페셜\s*메뉴)", cap)
+        n = re.search(r"(\d{1,2})\s*[월윌]\s*(\d{1,2})\s*일\s*메뉴\s*공지", cap)
+        if n and notices is not None:
+            try:
+                notices.setdefault(date(_year_for(int(n[1])), int(n[1]), int(n[2])).isoformat(), a.get("href"))
+            except ValueError:
+                pass
+            continue
+        m = re.search(r"(\d{1,2})\s*[월윌]\s*(\d{1,2})\s*일\s*(조식|중식|석식|아침|점심|저녁|이[번벤]트\s*메뉴|스페셜\s*메뉴)", cap)
         if not m:
             continue
         try:
@@ -685,21 +698,22 @@ def parse_chef_insta(text):
 def collect_chef(f, prev):
     """1호관 아침 + 인스타 캡션. 막히면 이전 데이터를 쓰고 link_only 로 둔다."""
     r = {"label": "1호관", "source": CHEF_HOME, "link_insta": "https://www.instagram.com/chefskiss_jnu/",
-         "link_note": "아침(천원의 아침밥)은 업체 사이트, 점심·저녁은 업체 인스타그램에 올라와요."}
-    days, got = {}, []
+         "link_morning": CHEF_MORNING, "link_lunch": CHEF_FOODCOURT,
+         "link_note": "아침(천원의 아침밥)은 업체 사이트, 점심·저녁은 그날 업체 인스타그램에 올라와요."}
+    days, got, notices = {}, [], {}
     try:
         posts = chef_morning_posts(f.get(CHEF_MORNING))
         monday = TODAY - timedelta(days=TODAY.weekday())
         # 이번 주(일요일 시작)와 다음 주 글까지
         for start, url in posts[:2]:
             if start >= monday - timedelta(days=8):
-                for k, v in parse_chef_morning(f.get(url), start).items():
+                for k, v in parse_chef_morning(f.get(url), start, url).items():
                     days.setdefault(k, []).extend(v)
         got.append("아침")
     except Exception as e:
         print(f"  1호관 아침: 못 받음 {type(e).__name__}: {e}"[:160], file=sys.stderr)
     try:
-        for k, v in parse_chef_insta(f.get(CHEF_HOME)).items():
+        for k, v in parse_chef_insta(f.get(CHEF_HOME), notices).items():
             days.setdefault(k, []).extend(v)
         got.append("인스타")
     except Exception as e:
@@ -711,6 +725,8 @@ def collect_chef(f, prev):
         r["days"] = dict(sorted(days.items()))
         r["updated"] = NOW_S
         r["got"] = got
+        if notices:
+            r["notice"] = dict(sorted(notices.items()))
         print(f"  one: {len(days)}일 ({'·'.join(got)})")
     else:
         old = prev.get("one", {})

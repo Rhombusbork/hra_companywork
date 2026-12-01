@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "bash \"$HOME/hra/companywork/.claude/hooks/pull_check.sh\" force" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "bash \"$HOME/hra/companywork/.claude/hooks/pull_check.sh\"" } ] }
+    ]
+  }
+}
