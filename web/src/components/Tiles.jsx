@@ -3,7 +3,7 @@
 import { useApp } from "./ctx.js";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
 import { MealBoard } from "./Meal.jsx";
-import { WD, diffDays, mdw, dLabel, cleanTitle, weekday } from "../lib/util.js";
+import { WD, diffDays, md, mdw, dLabel, cleanTitle, weekday } from "../lib/util.js";
 import { recommendedBy } from "../lib/logic.js";
 
 const ROW_PX = 92;   // 글 한 줄 높이(제목 2줄 + 출처, 대략)
@@ -204,23 +204,62 @@ export function DeptBlock({ limit, full }) {
 }
 
 // 분류 하나 (학사·장학 …). 학사처럼 칩이 있는 분류는 칩으로 나눠 본다
-// 분류 바로가기 카드 (config.json cat_links, 12/1): 온라인 교육·수료증 플랫폼, 취업·인턴의 채용 사이트·학교 취업관리. 수집이 아니라 손으로 적은 목록
-export function LinkCards({ catId, limit, full }) {
-  const { D } = useApp();
+// 열리는 때: 학사일정(acad 정규식)에서 지금 열린 것·다음 것, 모은 공지(items 정규식)에서 마감이 남았거나 최근 30일 글 (12/1)
+function whenLines(w, D, L, P) {
+  if (!w) return [];
+  const grad = P && P.level === "대학원";
+  const T = L.T, out = [];
+  if (w.acad) {
+    const re = new RegExp(w.acad);
+    const ev = D.academic.events.filter((e) => e.end >= T && re.test(e.title) && (grad || !e.title.startsWith("(대학원)"))).sort((x, y) => (x.start < y.start ? -1 : 1));
+    const open = ev.filter((e) => e.start <= T);
+    const next = ev.find((e) => e.start > T);
+    open.slice(0, 1).forEach((e) => out.push({ k: "open", t: e.title, d: e.end === e.start ? "오늘" : "~" + md(e.end) }));
+    if (next) out.push({ k: "next", t: next.title, d: md(next.start) + (next.end !== next.start ? "~" + md(next.end) : "") });
+  }
+  if (w.items) {
+    const re = new RegExp(w.items);
+    const its = D.items.filter((it) => it.source !== "library" && re.test(it.title));
+    const due = its.filter((it) => it.deadline && it.deadline >= T).sort((x, y) => (x.deadline < y.deadline ? -1 : 1))[0];
+    const recent = its.filter((it) => it.date && diffDays(T, it.date) <= 30).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
+    const it = due || recent;
+    if (it) out.push({ k: "notice", t: cleanTitle(it.title), d: due ? "~" + md(it.deadline) : md(it.date) + " 공지", id: it.id });
+  }
+  if (!out.length && w.always) out.push({ k: "always", t: w.always });
+  return out;
+}
+const WHEN_LABEL = { open: "지금 열림", next: "다음", notice: "공지", always: "" };
+
+// 분류 바로가기 카드 (config.json cat_links, 12/1): 온라인 교육 플랫폼, 채용 사이트, 학교 포털 메뉴(열리는 때 포함). 수집이 아니라 손으로 적은 목록
+export function LinkCards({ catId, limit, full, onlyOpen }) {
+  const { D, L, P, openItem } = useApp();
   const set = D.cfg.cat_links && D.cfg.cat_links[catId];
-  const ps = set ? set.items.slice(0, limit || 99) : [];
+  let ps = set ? set.items.map((p) => ({ ...p, _w: whenLines(p.when, D, L, P) })) : [];
+  if (onlyOpen) ps = ps.filter((p) => p._w.some((x) => x.k === "open" || (x.k === "notice" && x.d.startsWith("~"))));
+  ps = ps.slice(0, limit || 99);
   if (!ps.length) return null;
   return (
     <section className={"edu" + (full ? " full" : "")}>
       {full && <h3 className="edu-h">{set.title} {set.sub && <small>{set.sub}</small>}</h3>}
       <ul className="edu-list">
         {ps.map((p) => (
-          <li key={p.name}>
+          <li key={p.name} className="edu-card">
             <a href={p.url} target="_blank" rel="noopener">
               <span className="edu-t"><b>{p.name}</b><span className="edu-cert">{p.badge}</span></span>
               <span className="edu-org">{p.org}</span>
               {full && <span className="edu-note">{p.note}</span>}
             </a>
+            {p._w.length > 0 && (
+              <ul className="opens">
+                {p._w.map((x, i) => (
+                  <li key={i} className={"w-" + x.k}>
+                    {WHEN_LABEL[x.k] && <b>{WHEN_LABEL[x.k]}</b>}
+                    {x.id ? <button className="w-link" onClick={() => openItem(x.id)}>{x.t}</button> : <span>{x.t}</span>}
+                    {x.d && <span className="mono w-d">{x.d}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -247,6 +286,8 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
     // 바로가기 카드: 온라인 교육은 글이 적어 칸을 채우고, 취업·인턴은 글 아래에 학교 취업관리 하나만
     if (cat && cat.id === "edu" && !full) body = <>{body}<LinkCards catId="edu" limit={Math.max(2, (limit || 4) - shown.length)} /></>;
     if (cat && cat.id === "career" && !full) body = <>{body}<LinkCards catId="career" limit={1} /></>;
+    // 학사·장학 칸엔 포털 메뉴 중 지금 열린 것만 (예: 수강신청 기간, 국가장학금 신청 중)
+    if (cat && (cat.id === "haksa" || cat.id === "scholar") && !full) body = <><LinkCards catId={cat.id} limit={2} onlyOpen />{body}</>;
   }
   const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
   return (
