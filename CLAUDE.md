@@ -45,10 +45,12 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
 
 | 링크 | 폴더 | 소스 브랜치 | 내용 |
 |---|---|---|---|
-| 그냥 주소 | site/ | ed-orig (고치지 않음) | 원래 판 (D 시안 전) |
+| 그냥 주소 | site/ | ed-orig | 기본 판 (D 시안 전 + 12/2 머리 고정 안 함·PC 넓게) |
 | ?v=a · ?v=b | site/m1/ | ed-m1 | M1 디자인 + 마케팅. a = 처음 설정 그림 없음, b = 시작 전 한 장 |
 | ?v=c | site/c/ | ed-c | 원래 판 + 오늘 기능, 마케팅 없음 |
 | ?v=d | site/d/ | main | c + 마케팅 기법 |
+| ?v=e | site/e/ | ed-e | d + 12/2 밤 피드백 (21 문서) |
+| ?v=f | site/f/ | ed-f | a·b + 12/2 밤 피드백 |
 
 - main 에서 `npm run build` 는 site/d 만 만든다(맨 위 원래 판을 덮지 않음). 전부는 `web/build_editions.sh`.
-- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(다섯 링크).
+- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(일곱 링크), `tests/feedback_check.py`(e·f 피드백). 피드백 전 상태는 git 태그 `ckpt-1202-before-feedback-*`.
