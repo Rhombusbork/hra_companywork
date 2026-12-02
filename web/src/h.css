@@ -310,3 +310,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .onb > .setup { flex: 1; display: flex; flex-direction: column; padding-bottom: 0; }
 .onb > .setup > .onb-actions { margin-top: auto; }
 .onb > .setup > .hint { margin-top: var(--s4); }
+/* 홈 두 줄기: 짝지어 늘리면 짧은 칸 아래가 비어서(12/2 밤) 줄기는 그대로 두고, 두 줄기의 아래 끝만 맞춘다.
+   짧은 줄기의 마지막 칸이 늘어나고 '모두 보기'는 칸 맨 아래에 붙는다 (12/3, 책 P11·P12) */
+.hgrid.two { align-items: stretch; }
+.hgrid.two .hcell:last-child { flex: 1; display: flex; flex-direction: column; }
+/* 움직임은 창 열기·닫기만 (F4): 미리보기 화살표가 마우스를 올리면 움직이던 것 뺌 */
+.pc-prev:hover span { transform: none; }
+/* 보기와 거르기 사이 가는 세로줄 */
+.fb-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line-2); }
+/* 처음 설정 '나의 조건': 자주 걸리는 네 가지만 펼치고 나머지는 접음 */
+.elig-extra { margin-top: var(--s2); }
+.elig-extra > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--accent); padding: 8px 0; }
+.elig-extra > summary small { font-weight: 500; color: var(--muted); margin-left: 6px; }

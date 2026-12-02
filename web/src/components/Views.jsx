@@ -100,16 +100,18 @@ function FilterBar({ items, modes, kinds }) {
   const due = items.filter((it) => it.deadline && it.deadline >= L.T).length;
   const fresh = items.filter((it) => L.isNew(it)).length;
   const tog = (on, k, label, n, act) => <button className={"chip tog" + (on ? " on" : "")} aria-pressed={on} data-f={k} onClick={act}><span className="tk" aria-hidden="true">{on ? "✓" : "+"}</span>{label}<span className="n">{n}</span></button>;
+  const toggles = (due > 0 || fresh > 0) ? <span className="fb-tog" role="group" aria-label="거르기">
+    {due > 0 && tog(ui.secOpen, "open", "마감 남은 것만", due, () => setUi({ secOpen: !ui.secOpen }))}
+    {fresh > 0 && tog(ui.secNew, "new", "새 글만", fresh, () => setUi({ secNew: !ui.secNew }))}
+  </span> : null;
   return (
     <div className="filter-bar" role="search">
       <input type="search" id="sec-q" className="sec-q" placeholder="이 분류에서 찾기" aria-label="이 분류에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
         onChange={(e) => setUi({ secQ: e.target.value })} />
-      {modes && <div className="fb-row"><span className="fb-k">보기</span>{modes}</div>}
+      {/* 12/3: 장학은 위에 내 조건·찾기·보기·거르기 네 줄이었다 → '보기'와 '거르기'(둘 다 그때그때 누르는 필터)를 한 줄로 */}
+      {modes && <div className="fb-row"><span className="fb-k">보기</span>{modes}{toggles && <span className="fb-sep" aria-hidden="true" />}{toggles}</div>}
       {kinds && <div className="fb-row fb-kinds"><span className="fb-k">종류</span>{kinds}</div>}
-      {(due > 0 || fresh > 0) && <div className="fb-row"><span className="fb-k">거르기</span><span className="fb-tog" role="group" aria-label="거르기">
-        {due > 0 && tog(ui.secOpen, "open", "마감 남은 것만", due, () => setUi({ secOpen: !ui.secOpen }))}
-        {fresh > 0 && tog(ui.secNew, "new", "새 글만", fresh, () => setUi({ secNew: !ui.secNew }))}
-      </span></div>}
+      {!modes && toggles && <div className="fb-row"><span className="fb-k">거르기</span>{toggles}</div>}
     </div>
   );
 }

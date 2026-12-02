@@ -27,7 +27,7 @@ export function Onboarding() {
         <p className="onb-n mono">{step + 1} / 3</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 <small>선택 · 넣으면 장학 중 내게 해당하는 것을 골라 줘요</small></summary><EligFields /></details></>}
+        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 <small>선택 · 넣으면 장학 중 내게 해당하는 것을 골라 줘요</small></summary><EligFields compact /></details></>}
         {step === 1 && <PickStep />}
         {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         {/* 12/3: 안내 줄이 단추 아래에서 생겼다 사라지며 '다음' 자리가 움직였다 → 단추 위로, 단추 줄은 늘 화면 맨 아래(h.css) */}

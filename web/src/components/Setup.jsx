@@ -185,28 +185,35 @@ function copyText(text, el, setMsg) {
 
 // 나의 조건 (선택): 공지의 대상 조건(학년·학적·성별·유학생·소득분위·평점)과 맞춰 '내 해당'만 보여 준다.
 // 안 넣은 칸은 '모름'으로 두고, 그 조건이 걸린 글은 숨기지 않고 '조건 확인'으로 표시한다.
-export function EligFields() {
+export function EligFields({ compact }) {
   const { draft, setDraft, L } = useApp();
   const me = draft.me || {};
   const set = (k, v) => setDraft((dr) => ({ ...dr, me: { ...(dr.me || {}), [k]: v } }));
   const opt = (k, options, toVal) => <Seg options={["모름", ...options]} value={me[k] == null ? "모름" : options.find((o) => toVal(o) === me[k])} onPick={(o) => set(k, o === "모름" ? null : toVal(o))} />;
   // 12/3: 라벨은 모두 낱말(학년·학적처럼), 설명은 해요체 한 문장. 나이·평점은 직접 쓰지 않고 고르기로 (책 P47)
+  // 처음 설정(compact)에서는 장학 조건에 자주 걸리는 네 가지만 펼치고, 나머지 넷은 접어 둔다 (펼치면 길다는 점검, 책 P48)
+  const core = <>
+    <div className="row"><div className="k">학년</div>{opt("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o))}</div>
+    <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
+    <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간이에요</small></div>
+      <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
+        <option value="">모름</option><option value="0">기초·차상위</option>
+        {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
+      </select></div>
+    <div className="row"><div className="k">직전 학기 평점<small>4.5 만점이에요</small></div>
+      <GpaSelect id="me-gpa" value={me.gpa} onPick={(v) => set("gpa", v)} /></div>
+  </>;
+  const extra = <>
+    <div className="row"><div className="k">성별<small>여학생·남학생만 뽑는 근로·생활관 공지가 있어요</small></div>{opt("gender", ["여", "남"], (o) => o)}</div>
+    <div className="row"><div className="k">외국인 유학생</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
+    <div className="row"><div className="k">만 나이<small>"만 39세 이하" 같은 조건이 있어요</small></div>
+      <AgeSelect id="me-age" value={me.age} onPick={(v) => set("age", v)} /></div>
+    <div className="row"><div className="k">제주 출신<small>제주 출신·도내 고교 졸업만 뽑는 장학이 있어요</small></div>{opt("jeju", ["예", "아니오"], (o) => o === "예")}</div>
+  </>;
   return (
     <div className="field elig-fields">
-      <div className="row"><div className="k">학년</div>{opt("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o))}</div>
-      <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
-      <div className="row"><div className="k">성별<small>여학생·남학생만 뽑는 근로·생활관 공지가 있어요</small></div>{opt("gender", ["여", "남"], (o) => o)}</div>
-      <div className="row"><div className="k">외국인 유학생</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
-      <div className="row"><div className="k">만 나이<small>"만 39세 이하" 같은 조건이 있어요</small></div>
-        <AgeSelect id="me-age" value={me.age} onPick={(v) => set("age", v)} /></div>
-      <div className="row"><div className="k">제주 출신<small>제주 출신·도내 고교 졸업만 뽑는 장학이 있어요</small></div>{opt("jeju", ["예", "아니오"], (o) => o === "예")}</div>
-      <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간</small></div>
-        <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
-          <option value="">모름</option><option value="0">기초·차상위</option>
-          {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
-        </select></div>
-      <div className="row"><div className="k">직전 학기 평점<small>4.5 만점이에요</small></div>
-        <GpaSelect id="me-gpa" value={me.gpa} onPick={(v) => set("gpa", v)} /></div>
+      {core}
+      {compact ? <details className="elig-extra"><summary>더 넣기 <small>성별·유학생·나이·제주 출신</small></summary>{extra}</details> : extra}
       <label className="opt"><input type="checkbox" id="elig-hide" checked={draft.eligHide !== false} onChange={(e) => setDraft((dr) => ({ ...dr, eligHide: e.target.checked }))} />
         <span className="k">내게 해당하지 않는 글 숨기기<small>조건이 하나라도 안 맞는 글(다른 학과 전용, 교직원 채용 등)을 홈·분류에서 빼요. 지금 {L ? L.eligHiddenCount() : 0}개. 검색에는 다 나와요</small></span></label>
       <p className="hint">소득·학점 조건은 대개 첨부 공고문에만 있어요. 공고문을 읽고 채운 글만 맞춰 볼 수 있고, 나머지는 ‘조건 확인 필요’로 보여요.</p>
