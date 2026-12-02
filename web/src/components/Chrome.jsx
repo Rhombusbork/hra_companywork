@@ -86,11 +86,15 @@ export function Footer() {
   const at = (iso) => (iso ? `${md(iso)} ${iso.slice(11, 16)}` : "아직 없음");
   return (
     <footer className="foot">
-      <span>제주대학교 공식 서비스가 아닙니다. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판 링크로 봅니다. 마감은 원문에서 꼭 확인하세요.</span>
+      {/* 12/3: 해요체로 통일. 정보원별 갱신·판·셈 안내는 쓰는 데 필요 없어서(책 P7) '이 사이트에 대해'에 접어 둔다 */}
+      <span>제주대학교 공식 서비스가 아니에요. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판에서 봐요. 마감은 원문에서 꼭 확인하세요.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
-      <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${srcLabel(s.name)} ${at(s.updated)}`).join(" · ")}</span>
       <span className="sub-links"><button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>공유하기</button>{shareMsg && <> · {shareMsg}</>}</span>
-      <span className="src">판 {APP_VERSION}{GC_CODE ? " · 더 낫게 고치려고 버튼을 누른 횟수만 세요. 쿠키·이름·학번·학과는 쓰지 않아요" : ""}</span>
+      <details className="foot-about">
+        <summary>이 사이트에 대해</summary>
+        <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${srcLabel(s.name)} ${at(s.updated)}`).join(" · ")}</span>
+        <span className="src">판 {APP_VERSION}{GC_CODE ? " · 더 낫게 고치려고 버튼을 누른 횟수만 세요. 쿠키·이름·학번·학과는 쓰지 않아요" : ""}</span>
+      </details>
       {FEEDBACK_URL && <a className="feedback" href={FEEDBACK_URL} target="_blank" rel="noopener">의견 보내기</a>}
     </footer>
   );

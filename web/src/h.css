@@ -290,3 +290,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .mp-rel { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
 .mg-h small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
 .mb-picked { margin-top: var(--s3); }
+
+/* ===== 12/3 점검 고침 =====
+   머리·탭 줄은 모든 화면에서 같은 너비·같은 자리 (책 P14 위치 고정). 목록 화면은 본문만 좁게, 왼쪽 줄은 머리와 같게 */
+#app.wide.narrow > :not(.top):not(.catbar-wrap):not(.onb) { max-width: 880px; }
+/* 바닥: 몰라도 되는 정보는 '이 사이트에 대해'에 접어 둔다 */
+.foot-about summary { cursor: pointer; width: fit-content; color: var(--fg-2); }
+.foot-about[open] summary { margin-bottom: 4px; }
+.foot-about .src { display: block; }
+/* 학사일정 칩은 공지 칩과 다른 묶음(일정)이라 사이를 띄우고 선으로 나눈다 ('전체 6' 옆 '학사일정 11'이 어긋나 보였다) */
+.chip.acad-sep { margin-left: 10px; position: relative; }
+.chip.acad-sep::before { content: ""; position: absolute; left: -9px; top: 8px; bottom: 8px; border-left: 1px solid var(--line-2); }
+/* 장학 '보기'에서 0건이라 못 누르는 칸은 흐리게 */
+.view-seg button:disabled { opacity: .45; cursor: default; }
+/* 처음 설정: '다음' 단추 줄은 늘 화면 맨 아래 같은 자리 */
+.onb { min-height: calc(100dvh - 48px); display: flex; flex-direction: column; }
+.onb > .setup { flex: 1; display: flex; flex-direction: column; }
+.onb > .setup > .onb-actions { margin-top: auto; }
+.onb > .setup > .hint { margin-top: var(--s4); }

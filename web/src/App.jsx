@@ -107,7 +107,9 @@ export default function App() {
 
   useEffect(() => { document.body.classList.toggle("locked", !!sheet); }, [sheet]);
   // 일정 탭만 넓게 (달력 + 옆 목록)
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" || r === "" || r === "setup" ? "wide" : ""; }, [r]); // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차)
+  // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차).
+  // 12/3: 머리·탭 줄은 모든 화면에서 같은 너비·같은 자리(책 P14). 목록 화면은 본문만 좁게(narrow, h.css), 왼쪽 줄은 머리와 같게
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide" + (r === "schedule" || r === "home" || r === "" || r === "setup" ? "" : " narrow"); }, [r]);
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 

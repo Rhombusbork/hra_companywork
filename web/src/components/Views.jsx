@@ -1,7 +1,7 @@
 // 홈 말고 다른 화면: 일정 · 분류 목록 · 학식 · 검색
 import { useApp } from "./ctx.js";
 import { Header, Catbar, Footer } from "./Chrome.jsx";
-import { ItemRow, AcadRow } from "./ItemRow.jsx";
+import { ItemRow, AcadRow, hasMyCond } from "./ItemRow.jsx";
 import { DeptBlock, CatBlock, CatChips, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
@@ -116,7 +116,7 @@ function FilterBar({ items, modes, kinds }) {
 
 // 장학 목록: 내 해당 → 조건 확인 필요 → (전체일 때) 해당 안 됨. 묶음 안 순서는 그대로 (책 7.5.2 분할 메뉴, F18)
 function ScholList({ items }) {
-  const { L, ui } = useApp();
+  const { L, P, ui } = useApp();
   const shown = L.secActive(ui) ? items.filter(L.secFilter(ui)) : items;
   const g = { yes: [], unk: [], no: [] };
   for (const it of shown) { const st = L.elig(it).state; (st === "yes" ? g.yes : st === "no" ? g.no : g.unk).push(it); }
@@ -127,7 +127,8 @@ function ScholList({ items }) {
     </div>
   );
   if (!shown.length) return L.secActive(ui) ? <NoMatch /> : <p className="empty">지금 보여 줄 장학 글이 없어요.</p>;
-  return <>{grp("yes", "내 해당", "조건이 다 맞아요", g.yes)}{grp("unk", "조건 확인 필요", "✓ 내 조건과 맞음 · ? 내 정보가 없어 아직 모름. 조건을 넣으면 ?가 줄어요", g.unk)}{grp("no", "해당 안 됨", "내 조건과 안 맞아요", g.no)}</>;
+  const unkSub = hasMyCond(P.me) ? "✓ 내 조건과 맞음 · ? 내 정보가 없어 아직 모름. 조건을 더 넣으면 ?가 줄어요" : "내 조건을 넣으면 글마다 맞는지 맞춰 봐요";
+  return <>{grp("yes", "내 해당", "조건이 다 맞아요", g.yes)}{grp("unk", "조건 확인 필요", unkSub, g.unk)}{grp("no", "해당 안 됨", "내 조건과 안 맞아요", g.no)}</>;
 }
 
 export function ListView({ id }) {
@@ -151,8 +152,9 @@ export function ListView({ id }) {
     const n = { yes: 0, fit: 0, all: all.length };
     for (const it of all) { const st = L.elig(it).state; if (st === "yes") n.yes++; if (st !== "no") n.fit++; }
     const mode = P.scholMode || "fit";
-    modes = <span className="seg view-seg" role="group" aria-label="보기">{[["yes", "내 해당만", n.yes], ["fit", "내 해당 + 조건 확인", n.fit], ["all", "전체", n.all]].map(([k, l, c]) => (
-      <button key={k} className={mode === k ? "on" : ""} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{l}<span className="n">{c}</span></button>))}</span>;
+    // 12/3: 처음 고른 것(내 해당 + 조건 확인)을 맨 앞에. 0건인 '내 해당만'은 지우지 않고 흐리게 (책 P34)
+    modes = <span className="seg view-seg" role="group" aria-label="보기">{[["fit", "내 해당 + 조건 확인", n.fit], ["yes", "내 해당만", n.yes], ["all", "전체", n.all]].map(([k, l, c]) => (
+      <button key={k} className={mode === k ? "on" : ""} aria-pressed={mode === k} data-schol-mode={k} disabled={!c && mode !== k} onClick={() => update((p) => { p.scholMode = k; })}>{l}<span className="n">{c}</span></button>))}</span>;
     items = all.filter(scholPick(L, P));
     top = <CondLine />;
     body = <><ScholList items={items} />{mode !== "all" && n.all > n.fit && <p className="hint list-hint">내 조건과 안 맞는 {n.all - n.fit}건은 ‘전체’에서 보여요.</p>}</>;

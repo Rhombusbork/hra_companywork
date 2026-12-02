@@ -2,6 +2,9 @@ import { useApp } from "./ctx.js";
 import { diffDays, md, cleanTitle, srcLabel } from "../lib/util.js";
 import { Star, Clip } from "./icons.jsx";
 
+// 장학 조건 맞추기에 쓰는 내 조건을 하나라도 넣었는지
+export const hasMyCond = (me) => !!me && ["income", "gpa", "year", "status", "age", "jeju", "gender", "intl"].some((k) => me[k] != null);
+
 // 대상 조건 배지: 조건이 있고 다 맞으면 '내 해당', 내 정보가 모자라면 '조건 확인', 안 맞으면(숨기기를 껐을 때만 보임) '해당 안 됨'
 export function EligBadge({ it }) {
   const { L } = useApp();
@@ -19,7 +22,8 @@ export function EligBadge({ it }) {
 export function ItemRow({ it, catId, why: whyIn, noElig, ctxTag }) {
   const { D, P, L, openItem, toggleBm } = useApp();
   // 장학 화면에선 글마다 소득·평점·학년·학적 조건을 ✓✗? 로
-  const why = whyIn || (catId === "scholar" ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level", "age_max", "jeju"].includes(r.k)) : null);
+  // 12/3: 내 조건을 하나도 안 넣었으면 줄마다 "? …"만 되풀이돼서(책 P7·P10) 줄을 빼고, 위 묶음 설명에서 한 번만 말한다
+  const why = whyIn || (catId === "scholar" && hasMyCond(P.me) ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level", "age_max", "jeju"].includes(r.k)) : null);
   const marksOff = P.marks.off.includes(catId);
   const dueOn = it.deadline && P.marks.dueOn && !marksOff;
   const d = it.deadline ? diffDays(it.deadline, L.TODAY) : null;

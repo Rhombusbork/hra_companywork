@@ -6,6 +6,7 @@ import { useApp } from "./ctx.js";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
 import { useState } from "react";
 import { MealBoard, MealGlance, useFavRest } from "./Meal.jsx";
+import { AgeSelect, GpaSelect } from "./Pickers.jsx";
 import { addDays, mealStartDay } from "../lib/meals.js";
 import { WD, diffDays, md, mdw, cleanTitle, weekday } from "../lib/util.js";
 
@@ -117,7 +118,6 @@ export function condSummary(me) {
 export function MyCondInputs() {
   const { P, update } = useApp();
   const me = P.me || {};
-  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
   const setMe = (k, v) => update((p) => { p.me = { ...(p.me || {}), [k]: v }; });
   const seg = (k, opts, toVal, label) => (
     <div className="cf-row"><span className="cf-k">{label}</span>
@@ -134,13 +134,11 @@ export function MyCondInputs() {
           {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
         </select></label>
       <label className="cf-row"><span className="cf-k">직전 학기 평점</span>
-        <span className="cf-v"><input aria-label="직전 학기 평점" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
-          onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); setMe("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} /> <small>/ 4.5</small></span></label>
+        <span className="cf-v"><GpaSelect value={me.gpa} onPick={(v) => setMe("gpa", v)} /> <small>/ 4.5</small></span></label>
       {seg("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o), "학년")}
       {seg("status", ["재학", "휴학", "졸업예정"], (o) => o, "학적")}
       <label className="cf-row"><span className="cf-k">만 나이</span>
-        <input aria-label="만 나이" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""}
-          onChange={(e) => { const v = parseInt(e.target.value, 10); setMe("age", isNaN(v) ? null : v); }} /></label>
+        <AgeSelect value={me.age} onPick={(v) => setMe("age", v)} /></label>
       {seg("jeju", ["예", "아니오"], (o) => o === "예", "제주 출신")}
     </div>
   );
@@ -155,7 +153,7 @@ export function CondLine() {
     <section className={"cond-line" + (open ? " open" : "")} aria-label="내 조건">
       <div className="cl-row">
         <span className="cl-k">내 조건</span>
-        <span className="cl-v">{s || "아직 안 넣었어요. 넣으면 내게 해당하는 장학을 골라 드려요"}</span>
+        <span className="cl-v">{s || "아직 안 넣었어요. 넣으면 내게 해당하는 장학을 골라 줘요"}</span>
         {!open && <button className="btn" data-act="cond-open" onClick={() => setUi({ condOpen: true })}>{s ? "바꾸기" : "넣기"}</button>}
       </div>
       {open && <>
@@ -264,7 +262,7 @@ export function CatChips({ cat, items }) {
     <div className="tagrow" role="group" aria-label={cat.label + " 종류"}>
       <button className={"chip" + (sel === "all" ? " on" : "")} aria-pressed={sel === "all"} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>
       {cat.chips.map((c) => [c, c.academic ? L.acadUpcoming().length : items.filter((it) => L.chipHit(c, it, cat)).length]).filter(([, k]) => k).map(([c, k]) => (
-        <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} aria-pressed={sel === c.id} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
+        <button key={c.id} className={"chip" + (c.academic ? " acad-sep" : "") + (sel === c.id ? " on" : "")} aria-pressed={sel === c.id} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
       ))}
     </div>
   );

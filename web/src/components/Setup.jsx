@@ -6,6 +6,7 @@ import { deptMatch, clone } from "../lib/util.js";
 import { defaultsFor, recommendedBy, applyDefaults } from "../lib/logic.js";
 import { blankPrefs, upgrade } from "../lib/prefs.js";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
+import { AgeSelect, GpaSelect } from "./Pickers.jsx";
 
 function DeptPicker({ which }) {
   const { D, draft, setDraft, ui, setUi } = useApp();
@@ -116,8 +117,8 @@ export function Step1() {
         <summary>학부·캠퍼스·기숙사·교직 <small>{draft.level} · {draft.campus}캠퍼스{draft.dorm ? " · 기숙사" : ""}{draft.teach ? " · 교직" : ""}</small></summary>
         <div className="row"><div className="k">학부 / 대학원<small>{main ? "학과에 맞춰 골라 뒀어요. 다르면 바꿔 주세요." : ""}</small></div><Seg options={["학부", "대학원"]} value={draft.level} onPick={(v) => set((n) => { n.level = v; })} /></div>
         <div className="row"><div className="k">캠퍼스<small>학식 식당을 고르는 데 써요</small></div><Seg options={["아라", "사라"]} value={draft.campus} onPick={(v) => set((n) => { n.campus = v; if (!n.touched) n.rest = D.cfg.restaurants.filter((r) => r.campus === v).map((r) => r.id); })} /></div>
-        <div className="row"><div className="k">학생생활관(기숙사)에 사나요?<small>예라고 하면 생활관 공지를 위쪽에 보여 드려요</small></div><Seg options={["예", "아니오"]} value={draft.dorm ? "예" : "아니오"} onPick={(v) => set((n) => { n.dorm = v === "예"; const s = new Set(n.cats); n.dorm ? s.add("dorm") : s.delete("dorm"); n.cats = [...s]; })} /></div>
-        <div className="row"><div className="k">교직을 이수하나요?<small>{teachAuto ? "사범·교육 계열이라 켜 뒀어요" : "교직 글을 학과 공지에 함께 모아 드려요"}</small></div><Seg options={["예", "아니오"]} value={draft.teach ? "예" : "아니오"} onPick={(v) => set((n) => { n.teach = v === "예"; })} /></div>
+        <div className="row"><div className="k">학생생활관(기숙사)<small>예라고 하면 생활관 공지를 위쪽에 보여 줘요</small></div><Seg options={["예", "아니오"]} value={draft.dorm ? "예" : "아니오"} onPick={(v) => set((n) => { n.dorm = v === "예"; const s = new Set(n.cats); n.dorm ? s.add("dorm") : s.delete("dorm"); n.cats = [...s]; })} /></div>
+        <div className="row"><div className="k">교직 이수<small>{teachAuto ? "사범·교육 계열이라 켜 뒀어요" : "교직 글을 학과 공지에 함께 모아요"}</small></div><Seg options={["예", "아니오"]} value={draft.teach ? "예" : "아니오"} onPick={(v) => set((n) => { n.teach = v === "예"; })} /></div>
       </details>
     </>
   );
@@ -130,8 +131,8 @@ function Step2() {
   return (
     <>
       <div className="field"><div className="lbl">내 학과 공지 <span className="req">항상 보여요</span></div>
-        <div className="opt locked"><input type="checkbox" checked disabled readOnly /><span className="k">학과 게시판 글<small>졸업·학사, 졸업요건·자격, 근로·학과장학, 교직, 취업·채용, 실습·특강, 행사로 나눠 보여 드려요</small></span></div>
-        <label className="opt"><input type="checkbox" id="gradin" checked={draft.gradInDept !== false} onChange={(e) => set((n) => { n.gradInDept = e.target.checked; })} /><span className="k">졸업요건·자격 글도 함께 보기<small>본부·진로취업에 올라온 토익·자격증·모의고사 글을 학과 칸의 '졸업요건·자격' 칩으로 모아요</small></span></label>
+        <div className="opt locked"><input type="checkbox" checked disabled readOnly /><span className="k">학과 게시판 글<small>졸업·학사, 졸업요건·자격, 근로·학과장학, 교직, 취업·채용, 실습·특강, 행사로 나눠 보여 줘요</small></span></div>
+        <label className="opt"><input type="checkbox" id="gradin" checked={draft.gradInDept !== false} onChange={(e) => set((n) => { n.gradInDept = e.target.checked; })} /><span className="k">졸업요건·자격 글<small>본부·진로취업에 올라온 토익·자격증·모의고사 글을 학과 칸의 '졸업요건·자격' 칩으로 모아요</small></span></label>
       </div>
       <CategoryCards layer={1} title="모두에게 필요한 것" />
       <CategoryCards layer={2} title="내 학과와 가까운 것" />
@@ -156,7 +157,7 @@ export function Step3() {
           <label key={c.id} className="opt"><input type="checkbox" id={"mark-" + c.id} checked={!draft.marks.off.includes(c.id)} onChange={(e) => set((n) => { const s = new Set(n.marks.off); e.target.checked ? s.delete(c.id) : s.add(c.id); n.marks.off = [...s]; })} /><span className="k">{c.label}</span></label>
         ))}
       </div>
-      <p className="hint">휴대폰 알림은 보내지 않아요. 사이트에 들어오면 화면에 표시해 드려요.</p>
+      <p className="hint">휴대폰 알림은 보내지 않아요. 사이트에 들어오면 화면에 표시해요.</p>
     </>
   );
 }
@@ -189,26 +190,25 @@ export function EligFields() {
   const me = draft.me || {};
   const set = (k, v) => setDraft((dr) => ({ ...dr, me: { ...(dr.me || {}), [k]: v } }));
   const opt = (k, options, toVal) => <Seg options={["모름", ...options]} value={me[k] == null ? "모름" : options.find((o) => toVal(o) === me[k])} onPick={(o) => set(k, o === "모름" ? null : toVal(o))} />;
-  const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
+  // 12/3: 라벨은 모두 낱말(학년·학적처럼), 설명은 해요체 한 문장. 나이·평점은 직접 쓰지 않고 고르기로 (책 P47)
   return (
     <div className="field elig-fields">
       <div className="row"><div className="k">학년</div>{opt("year", ["1", "2", "3", "4", "5+"], (o) => (o === "5+" ? 5 : +o))}</div>
       <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
       <div className="row"><div className="k">성별<small>여학생·남학생만 뽑는 근로·생활관 공지가 있어요</small></div>{opt("gender", ["여", "남"], (o) => o)}</div>
-      <div className="row"><div className="k">외국인 유학생인가요?</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
-      <div className="row"><div className="k">만 나이<small>"만 39세 이하" 같은 조건</small></div>
-        <input id="me-age" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""} onChange={(e) => { const v = parseInt(e.target.value, 10); set("age", isNaN(v) ? null : v); }} /></div>
-      <div className="row"><div className="k">제주 출신인가요?<small>제주 출신·도내 고교 졸업만 뽑는 장학이 있어요</small></div>{opt("jeju", ["예", "아니오"], (o) => o === "예")}</div>
+      <div className="row"><div className="k">외국인 유학생</div>{opt("intl", ["예", "아니오"], (o) => o === "예")}</div>
+      <div className="row"><div className="k">만 나이<small>"만 39세 이하" 같은 조건이 있어요</small></div>
+        <AgeSelect id="me-age" value={me.age} onPick={(v) => set("age", v)} /></div>
+      <div className="row"><div className="k">제주 출신<small>제주 출신·도내 고교 졸업만 뽑는 장학이 있어요</small></div>{opt("jeju", ["예", "아니오"], (o) => o === "예")}</div>
       <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간</small></div>
         <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
           <option value="">모름</option><option value="0">기초·차상위</option>
           {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
         </select></div>
-      <div className="row"><div className="k">직전 학기 평점<small>4.5 만점</small></div>
-        <input id="me-gpa" type="number" inputMode="decimal" min="0" max="4.5" step="0.01" placeholder="모름" value={gpaTxt}
-          onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); set("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} /></div>
+      <div className="row"><div className="k">직전 학기 평점<small>4.5 만점이에요</small></div>
+        <GpaSelect id="me-gpa" value={me.gpa} onPick={(v) => set("gpa", v)} /></div>
       <label className="opt"><input type="checkbox" id="elig-hide" checked={draft.eligHide !== false} onChange={(e) => setDraft((dr) => ({ ...dr, eligHide: e.target.checked }))} />
-        <span className="k">내게 해당하지 않는 글 숨기기<small>조건이 하나라도 안 맞는 글(다른 학과 전용, 교직원 채용 등)을 홈·분류에서 뺍니다. 지금 {L ? L.eligHiddenCount() : 0}개. 검색에는 다 나와요</small></span></label>
+        <span className="k">내게 해당하지 않는 글 숨기기<small>조건이 하나라도 안 맞는 글(다른 학과 전용, 교직원 채용 등)을 홈·분류에서 빼요. 지금 {L ? L.eligHiddenCount() : 0}개. 검색에는 다 나와요</small></span></label>
       <p className="hint">소득·학점 조건은 대개 첨부 공고문에만 있어요. 공고문을 읽고 채운 글만 맞춰 볼 수 있고, 나머지는 ‘조건 확인 필요’로 보여요.</p>
     </div>
   );

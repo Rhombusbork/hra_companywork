@@ -30,12 +30,13 @@ export function Onboarding() {
         {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 <small>선택 · 넣으면 장학 중 내게 해당하는 것을 골라 줘요</small></summary><EligFields /></details></>}
         {step === 1 && <PickStep />}
         {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
+        {/* 12/3: 안내 줄이 단추 아래에서 생겼다 사라지며 '다음' 자리가 움직였다 → 단추 위로, 단추 줄은 늘 화면 맨 아래(h.css) */}
+        {step === 0 && !draft.depts.length && <p className="hint">학과는 비워 둬도 돼요. 나중에 홈의 ‘학과 넣기’로 넣을 수 있어요.</p>}
         <div className="actions onb-actions">
           {step > 0 ? <button className="btn" onClick={() => go(step - 1)}>이전</button> : <span />}
           {step < 2 ? <button className="btn primary" data-act="next" onClick={() => go(step + 1)}>다음</button>
             : <button className="btn primary" data-act="finish" onClick={finishOnboarding}>시작하기</button>}
         </div>
-        {step === 0 && !draft.depts.length && <p className="hint">학과는 비워 둬도 돼요. 나중에 홈의 ‘학과 넣기’로 넣을 수 있어요.</p>}
       </div>
     </div>
   );
