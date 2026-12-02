@@ -63,7 +63,7 @@ export function CalCard() {
 export function DueCard({ items, total }) {
   const { L, openItem } = useApp();
   return (
-    <HCard id="due" title="가까운 마감" desc="고른 분류에서 7일 안에 마감되는 글" foot={<More href="#schedule">마감 {total}건 달력에서 보기</More>}>
+    <HCard id="due" title="가까운 마감" desc="고른 분류에서 7일 안에 마감되는 글을 모았어요" foot={<More href="#schedule">마감 {total}건 달력에서 보기</More>}>
       {items.length ? (
         <ol className="due-list">{items.map((it) => {
           const d = diffDays(it.deadline, L.TODAY);

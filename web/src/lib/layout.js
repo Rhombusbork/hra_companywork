@@ -10,12 +10,12 @@ export const DEFAULT_ORDER = ["meal", "cal", "schol", "dept", "due", "kw"];
 // 이 사람에게 지금 보여 줄 수 있는 칸 (숨긴 칸 포함). desc 는 설정의 '홈에 둘 칸' 고르기 카드에 보인다
 export function catalog(D, P, L) {
   const w = [];
-  if (P.rest.length) w.push({ id: "meal", title: "오늘 학식", desc: "자주 가는 식당의 지금 끼니. 오늘·내일로 넘겨 봐요" });
-  w.push({ id: "schol", title: "내게 맞는 장학금", desc: "내 조건(소득분위·평점·학년)과 공고문 조건이 맞는 장학. 내 해당 먼저" });
-  if (P.depts.length) w.push({ id: "dept", title: "내 학과", desc: "학과 게시판 글을 졸업·장학·취업 같은 종류로 나눠" });
-  w.push({ id: "due", title: "가까운 마감", desc: "고른 분류에서 7일 안에 마감되는 글" });
-  w.push({ id: "cal", title: "오늘 · 이번 주", desc: "오늘 일정과 이번 주 7일. 날짜를 누르면 달력으로" });
-  if (P.kwIn.length) w.push({ id: "kw", title: "내 키워드", desc: "고른 키워드가 제목에 든 글" });
+  if (P.rest.length) w.push({ id: "meal", title: "오늘 학식", desc: "자주 가는 식당의 지금 끼니를 보여 줘요. 오늘·내일로 넘겨 볼 수 있어요" });
+  w.push({ id: "schol", title: "내게 맞는 장학금", desc: "내 조건(소득분위·평점·학년)에 맞는 장학을 먼저 보여 줘요" });
+  if (P.depts.length) w.push({ id: "dept", title: "내 학과", desc: "학과 게시판 글을 졸업·장학·취업 같은 종류로 나눠 보여 줘요" });
+  w.push({ id: "due", title: "가까운 마감", desc: "고른 분류에서 7일 안에 마감되는 글을 모았어요" });
+  w.push({ id: "cal", title: "오늘 · 이번 주", desc: "오늘 일정과 이번 주 7일을 보여 줘요. 날짜를 누르면 달력이 열려요" });
+  if (P.kwIn.length) w.push({ id: "kw", title: "내 키워드", desc: "고른 키워드가 제목에 든 글을 모았어요" });
   for (const c of L.shownCats()) {
     if (c.id === "scholar") continue;          // '내게 맞는 장학금' 칸과 겹친다 (F22). 장학 탭에서 전부 본다
     if (!c.chips && !L.catItems(c).length) continue;

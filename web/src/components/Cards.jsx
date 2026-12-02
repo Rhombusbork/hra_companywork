@@ -8,13 +8,7 @@ import { inCatAny } from "../lib/logic.js";
 import { diffDays, cleanTitle, md } from "../lib/util.js";
 import { catalog } from "../lib/layout.js";
 
-function freq(n) {
-  // 최근 2주 글 수로 대략의 주기
-  if (n === 0) return "요즘 글 없음";
-  if (n >= 14) return `하루 ${Math.round(n / 14)}건 꼴`;
-  if (n >= 4) return `주 ${Math.round(n / 2)}건 꼴`;
-  return `2주에 ${n}건`;
-}
+// 12/2 밤 (사용자): "(주 3건 꼴)" 같은 올라오는 횟수 표시는 뜻이 잘 안 와닿아 뺐다
 
 export function PickCard({ on, onToggle, title, sub, desc, badge, preview, id, extra }) {
   const [open, setOpen] = useState(false);
@@ -61,10 +55,9 @@ export function CategoryCards({ layer, title, only, except }) {
       <div className="pick-grid">
         {cs.map((c) => {
           const items = D.items.filter((it) => inCatAny(c, it)).sort((a, b) => (a.date < b.date ? 1 : -1));
-          const recent = items.filter((it) => diffDays(T, it.date) <= 14).length;
           return (
             <PickCard key={c.id} id={"cat-" + c.id} on={draft.cats.includes(c.id)} onToggle={() => toggle(c.id)}
-              title={c.label} sub={freq(recent)} desc={c.desc} badge={rec[c.id] ? rec[c.id].join("·") + " 추천" : null}
+              title={c.label} desc={c.desc} badge={rec[c.id] ? rec[c.id].join("·") + " 추천" : null}
               preview={items.slice(0, 3).map((it) => ({ d: md(it.date), t: cleanTitle(it.title) }))} />
           );
         })}
@@ -87,7 +80,7 @@ export function RestaurantCards() {
         {D.cfg.restaurants.map((r) => {
           const m = D.meals.restaurants[r.id];
           const today = m && m.days && m.days[T];
-          const desc = today && today.length ? `오늘 ${today.map((x) => { const mm = cleanMenu(x.menu); return mm[mainIndex(mm)]; }).slice(0, 2).join(" · ")}` : r.id === "one" ? "천원의 아침밥 + 점심·저녁(업체 인스타 글)" : "오늘 식단 없음";
+          const desc = today && today.length ? `오늘은 ${today.map((x) => { const mm = cleanMenu(x.menu); return mm[mainIndex(mm)]; }).slice(0, 2).join(", ")} 등이 나와요` : r.id === "one" ? "천원의 아침밥과 점심·저녁 메뉴(업체 인스타 글)를 보여 줘요" : "오늘은 식단이 없어요";
           const isOn = draft.rest.includes(r.id);
           const extra = isOn ? (
             <button className={"fav-btn" + (fav === r.id ? " on" : "")} id={"fav-" + r.id} aria-pressed={fav === r.id} onClick={() => setDraft((dr) => ({ ...dr, mealFav: r.id }))}>
