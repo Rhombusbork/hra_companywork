@@ -64,7 +64,7 @@ export function CalTile({ hPx }) {
       </div>
       {showWeek && (
         <div className="cal-week">
-          <div className="b-head"><span className="b-k"><span className="mono">THIS WEEK</span> 이번 주</span><a href="#schedule">일정 ›</a></div>
+          <div className="b-head"><span className="b-k">이번 주</span></div>
           <div className="wk">
             {week.map((day) => {
               const es = L.eventsOn(day);
@@ -96,10 +96,10 @@ export function UrgentTile() {
     // 7일 안 마감이 없으면 큰 "0" 대신 새 글을 보여 준다 (12/1: 첫 화면이 비어 보이지 않게)
     const fresh = L.sortItems(L.myItems().filter((it) => L.isNew(it)));
     const first = fresh[0] || L.sortItems(L.myItems())[0];
-    if (!first) return <div className="t-urgent calm"><span className="b-k"><span className="mono">DUE</span> 마감</span><span className="b-title">7일 안에 마감되는 글이 없어요</span></div>;
+    if (!first) return <div className="t-urgent calm"><span className="b-k">마감</span><span className="b-title">7일 안에 마감되는 글이 없어요</span></div>;
     return (
       <a className="t-urgent calm" href={first.url} data-open={first.id} onClick={(e) => { e.preventDefault(); openItem(first.id); }}>
-        <span className="b-k"><span className="mono">NEW</span> {fresh.length ? "새 글" : "가장 최근 글"}</span>
+        <span className="b-k">{fresh.length ? "새 글" : "가장 최근 글"}</span>
         {fresh.length > 0 && <span className="b-big mono">{fresh.length}<small>건</small></span>}
         <span className="b-title">{cleanTitle(first.title)}</span>
         <span className="b-foot"><span>7일 안 마감은 없어요</span><span className="mono">{mdw(first.date)}</span></span>
@@ -109,7 +109,7 @@ export function UrgentTile() {
   const d = diffDays(top.deadline, L.TODAY);
   return (
     <a className="t-urgent" href={top.url} data-open={top.id} onClick={(e) => { e.preventDefault(); openItem(top.id); }}>
-      <span className="b-k"><span className="mono">DUE</span> 가장 먼저 마감</span>
+      <span className="b-k">가장 가까운 마감</span>
       <span className="b-big mono">{dLabel(d)}</span>
       <span className="b-title">{cleanTitle(top.title)}</span>
       <span className="b-foot"><span>{L.srcOf(top)}</span><span className="mono">{mdw(top.deadline)}</span></span>
@@ -121,7 +121,7 @@ export function CountTile() {
   const { L } = useApp();
   return (
     <a className="t-count" href="#schedule">
-      <span className="b-k"><span className="mono">WEEK</span> 이번 주 마감</span>
+      <span className="b-k">이번 주 마감</span>
       <span className="b-big mono">{L.soonList().length}</span>
       <span className="b-foot"><span>건</span><span>일정 ›</span></span>
     </a>
@@ -140,7 +140,7 @@ export function MealTile({ hPx }) {
   return (
     <div className="t-meal">
       <div className="b-head">
-        <span className="b-k"><span className="mono">MENU</span> {isT ? "오늘" : "내일"} 학식</span>
+        <span className="b-k">{isT ? "오늘" : "내일"} 학식</span>
         <span className="seg mb-day" role="tablist" aria-label="날짜" onClick={(e) => e.stopPropagation()}>
           <button role="tab" aria-selected={isT} className={isT ? "on" : ""} onClick={() => setDay(L.T)}>오늘</button>
           <button role="tab" aria-selected={!isT} className={!isT ? "on" : ""} onClick={() => setDay(tmr)}>내일</button>
@@ -154,7 +154,7 @@ export function MealTile({ hPx }) {
 }
 
 // 내 조건 입력 (소득분위·평점, full 이면 학년·학적도). 바꾸는 즉시 이 브라우저에 저장되고 설정의 '나의 조건'과 같은 값이다
-export function MyCondInputs({ full }) {
+export function MyCondInputs({ full, onDone }) {
   const { P, update } = useApp();
   const me = P.me || {};
   const [gpaTxt, setGpaTxt] = useState(me.gpa == null ? "" : String(me.gpa));
@@ -183,12 +183,35 @@ export function MyCondInputs({ full }) {
         <input aria-label="만 나이" type="number" inputMode="numeric" min="15" max="60" placeholder="모름" value={me.age ?? ""}
           onChange={(e) => { const v = parseInt(e.target.value, 10); setMe("age", isNaN(v) ? null : v); }} /></label>}
       {full && seg("jeju", ["예", "아니오"], (o) => o === "예", "제주 출신")}
-      {full ? <small className="schol-saved">{saved ? "✓ 내 조건 저장됨 (이 브라우저)" : "넣으면 바로 저장돼요 (이 브라우저에만)"}</small> : <a href="#c-scholar">학년·학적 · 장학 전체</a>}
+      {full && saved && <button className="btn primary cond-done" data-act="cond-done" onClick={() => onDone && onDone()}>다 넣었어요</button>}
     </div>
   );
 }
 
-// 장학 화면 위: 내 조건 입력 + 보기(신청 가능만 / 조건 확인까지 / 전체). 보기도 저장
+// 내 조건 한 줄 요약 (g 판, 피드백 F5·F6): 한 번 정하면 그만인 설정은 한 줄로 접어 두고 "바꾸기"를 눌러야 펼친다.
+// 책: 관련 칸끼리 묶고(Box 7.2), 도움이 되는 정보만(2.2.2), 단기 기억 부담 줄이기(황금률 8)
+export function condParts(me) {
+  return [me.income != null ? (me.income === 0 ? "기초·차상위" : "소득 " + me.income + "구간") : null, me.gpa != null ? "평점 " + me.gpa : null,
+    me.year ? me.year + "학년" : null, me.status || null, me.age ? "만 " + me.age + "세" : null, me.jeju ? "제주 출신" : null].filter(Boolean);
+}
+function CondSummary() {
+  const { P } = useApp();
+  const parts = condParts(P.me || {});
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="cond-sum">
+      <div className="cond-row">
+        <b>내 조건</b>
+        <span className="cond-v">{parts.length ? parts.join(" · ") : "아직 안 넣었어요"}</span>
+        <button className="btn" data-act="cond-edit" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "닫기" : parts.length ? "바꾸기" : "넣기"}</button>
+      </div>
+      {open && <MyCondInputs full onDone={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+// 장학 화면 위 (g 판): ① 내 조건 한 줄 ② 보기 필터 한 줄. 둘을 다른 줄·다른 모양으로 나눈다.
+// 필터 칩마다 몇 건인지 미리 보여 준다 (책 14.4 query preview). 누르면 바로 목록이 바뀐다 (동적 질의)
 export function ScholFilter({ items }) {
   const { P, L, update } = useApp();
   const mode = P.scholMode || "fit";
@@ -197,12 +220,11 @@ export function ScholFilter({ items }) {
   const modes = [["yes", "신청 가능만", n.yes], ["fit", "신청 가능 + 조건 확인", n.yes + n.unknown + n.none], ["all", "전체", items.length]];
   return (
     <div className="schol-filter">
-      <MyCondInputs full />
-      <div className="tagrow" role="group" aria-label="보기">
+      <CondSummary />
+      <div className="filter-row" role="group" aria-label="보기">
+        <span className="filter-k">보기</span>
         {modes.map(([k, label, c]) => <button key={k} className={"chip" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{label}<span className="n">{c}</span></button>)}
       </div>
-      {mode !== "all" && n.no > 0 && <small className="schol-hide">내 조건과 안 맞는 {n.no}개를 뺐어요.</small>}
-      {(() => { const soon = items.filter((it) => L.elig(it).state !== "no" && it.deadline && diffDays(it.deadline, L.TODAY) >= 0 && diffDays(it.deadline, L.TODAY) <= 3); return soon.length ? <SoonStrip items={soon} /> : null; })()}
     </div>
   );
 }
@@ -229,37 +251,35 @@ const WHY_KEYS = ["income_max", "gpa_min", "age_max", "jeju", "year", "status", 
 export function ScholTile({ hPx, full }) {
   const { P, L } = useApp();
   const me = P.me || {};
-  const [showNo, setShowNo] = useState(false);
   const all = L.scholItems(true);
   const groups = { yes: [], unknown: [], no: [], none: [] };
   for (const it of all) groups[L.elig(it).state].push(it);
   const unk = [...groups.unknown, ...groups.none];
   const why = (it) => L.elig(it).rows.filter((r) => WHY_KEYS.includes(r.k));
-  const limit = full ? 99 : Math.max(2, listLimit(hPx, 190));
+  const limit = 99;   // g 판: 칸에 들어가는 만큼 다 놓고, 넘치는 줄은 홈의 clipRows 가 통째로 숨긴다
   let left = limit;
   const take = (arr) => { const out = arr.slice(0, Math.max(0, left)); left -= out.length; return out; };
-  const soon = [...groups.yes, ...unk].filter((it) => it.deadline && diffDays(it.deadline, L.TODAY) >= 0 && diffDays(it.deadline, L.TODAY) <= 3);
   const yesShown = take(groups.yes), unkShown = take(unk);
+  const parts = condParts(me);
+  // g 판 (피드백 F17·F18·F20·F23): 칸에는 결과만. 신청 가능(내 조건이 다 맞음)을 먼저, 그다음 조건 확인.
+  // 입력 칸·곧 마감 줄(가장 가까운 마감 칸과 겹침)·안 맞는 장학 접기·주의 문구는 장학 화면으로. "모두 보기"는 목록 끝(오른쪽 아래)
   return (
     <div className="t-list t-schol">
-      <div className="card-head"><div><h2>내게 맞는 장학금</h2><div className="sub">신청 가능 {groups.yes.length} · 조건 확인 {unk.length} · 안 맞음 {groups.no.length}</div></div><a href="#c-scholar">장학 전체 ›</a></div>
-      <MyCondInputs />
-      {me.income == null && me.gpa == null && <p className="schol-need">소득분위·평점을 넣으면 공고문 조건과 맞춰 신청 가능한 것만 골라 드려요. 브라우저에만 저장돼요.</p>}
-      {soon.length > 0 && <SoonStrip items={soon} />}
-      {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 <small>조건이 다 맞아요</small></h3>}
+      <div className="card-head"><div><h2>내게 맞는 장학금</h2>
+        <div className="sub">{parts.length ? <>내 조건 {parts.join(" · ")}</> : <>내 조건을 넣으면 신청할 수 있는 장학만 골라 줘요 <a href="#c-scholar">조건 넣기 ›</a></>}</div></div></div>
+      {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 {groups.yes.length}건</h3>}
       {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 <small>내 정보가 모자라거나, 공고문에서 조건을 못 읽었어요</small></h3>}
+      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 {unk.length}건 <small>공고문에서 직접 확인할 것</small></h3>}
       {unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
-      {groups.no.length > 0 && (
-        <>
-          <button className="btn link schol-no" aria-expanded={showNo} onClick={(e) => { e.stopPropagation(); setShowNo((v) => !v); }}>안 맞는 장학금 {groups.no.length}개 {showNo ? "접기" : "보기"}</button>
-          {showNo && <ul className="items">{groups.no.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-        </>
-      )}
-      <small className="schol-foot">공고문을 규칙·AI 로 읽은 조건이라 틀릴 수 있어요. 신청 전에 원문에서 꼭 확인하세요.</small>
+      <MoreLink href="#c-scholar" text={`장학 ${all.length}건 모두 보기`} />
     </div>
   );
+}
+
+// 칸 맨 아래 "○○ n건 모두 보기 ›" (g 판, 피드백 F23): 목록을 다 본 자리(왼쪽 위 → 오른쪽 아래 순서, 책 Box 7.3)
+export function MoreLink({ href, text }) {
+  return <a className="more-link" href={href}>{text} ›</a>;
 }
 
 export function NextTile({ hPx }) {
@@ -268,7 +288,7 @@ export function NextTile({ hPx }) {
   const next = L.soonList().slice(1, 1 + n);
   return (
     <div className="t-next">
-      <div className="b-head"><span className="b-k"><span className="mono">NEXT</span> 그다음 마감</span><a href="#schedule">달력 ›</a></div>
+      <div className="b-head"><span className="b-k">그다음 마감</span></div>
       {next.length ? (
         <ol className="b-list">{next.map((it) => (
           <li key={it.id}><a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}><b className="mono">{dLabel(diffDays(it.deadline, L.TODAY))}</b><span>{cleanTitle(it.title)}</span></a></li>
@@ -313,7 +333,6 @@ export function DeptBlock({ limit, full }) {
     <>
       <div className="card-head">
         <div><h2>내 학과</h2><div className="sub">{name}</div></div>
-        {!full && items.length > limit && <a href="#c-dept">전체 {items.length} ›</a>}
       </div>
       {notYet.length > 0 && (
         <p className="hint not-yet">{notYet.map((b) => b.label).join("·")} 게시판은 아직 모으지 않아요. 본부·센터 글 중 학과와 관련된 것만 보여요. {notYet.map((b, i) => <span key={b.id}>{i > 0 && " · "}<a href={b.board} target="_blank" rel="noopener">{b.label} 게시판 열기</a></span>)}</p>
@@ -325,70 +344,52 @@ export function DeptBlock({ limit, full }) {
         </div>
       )}
       {empty || <ul className="items">{shown.slice(0, limit).map((it) => <ItemRow key={it.id} it={it} catId="dept" />)}</ul>}
+      {!full && items.length > limit && <MoreLink href="#c-dept" text={`내 학과 글 ${items.length}건 모두 보기`} />}
     </>
   );
 }
 
-// 분류 하나 (학사·장학 …). 학사처럼 칩이 있는 분류는 칩으로 나눠 본다
-// 열리는 때: 학사일정(acad 정규식)에서 지금 열린 것·다음 것, 모은 공지(items 정규식)에서 마감이 남았거나 최근 30일 글 (12/1)
-function whenLines(w, D, L, P) {
-  if (!w) return [];
+// 바로가기 카드 (g 판, 피드백 F2·F9·F11, config.json cat_links2). 묶음 제목은 한 가지 뜻만("학교 포털 바로가기"),
+// 카드 이름은 할 일, 기간은 대상(학사일정)을 밝혀 "학사일정 진행 중 · 일정 이름 · 날짜". "열리다"·"늘 열려 있어요"·공지 줄은 쓰지 않는다
+function periodLines(acad, D, L, P) {
+  if (!acad) return [];
   const grad = P && P.level === "대학원";
-  const T = L.T, out = [];
-  if (w.acad) {
-    const re = new RegExp(w.acad);
-    const ev = D.academic.events.filter((e) => e.end >= T && re.test(e.title) && (grad || !e.title.startsWith("(대학원)"))).sort((x, y) => (x.start < y.start ? -1 : 1));
-    const open = ev.filter((e) => e.start <= T);
-    const next = ev.find((e) => e.start > T);
-    open.slice(0, 1).forEach((e) => out.push({ k: "open", t: e.title, d: e.end === e.start ? "오늘" : "~" + md(e.end) }));
-    if (next) out.push({ k: "next", t: next.title, d: md(next.start) + (next.end !== next.start ? "~" + md(next.end) : "") });
-  }
-  if (w.items) {
-    const re = new RegExp(w.items);
-    const its = D.items.filter((it) => it.source !== "library" && re.test(it.title));
-    const due = its.filter((it) => it.deadline && it.deadline >= T).sort((x, y) => (x.deadline < y.deadline ? -1 : 1))[0];
-    const recent = its.filter((it) => it.date && diffDays(T, it.date) <= 30).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
-    const it = due || recent;
-    if (it) out.push({ k: "notice", t: cleanTitle(it.title), d: due ? "~" + md(it.deadline) : md(it.date) + " 공지", id: it.id });
-  }
-  if (!out.length && w.always) out.push({ k: "always", t: w.always });
+  const T = L.T, re = new RegExp(acad);
+  const ev = D.academic.events.filter((e) => e.end >= T && re.test(e.title) && (grad || !e.title.startsWith("(대학원)"))).sort((x, y) => (x.start < y.start ? -1 : 1));
+  const span = (e) => (e.end === e.start ? md(e.start) : md(e.start) + "~" + md(e.end));
+  const now = ev.find((e) => e.start <= T), next = ev.find((e) => e.start > T);
+  const out = [];
+  if (now) out.push({ k: "now", t: now.title, d: span(now) });
+  if (next) out.push({ k: "next", t: next.title, d: span(next) });
   return out;
 }
-const WHEN_LABEL = { open: "지금 열림", next: "다음", notice: "공지", always: "" };
+const PERIOD_LABEL = { now: "학사일정 진행 중", next: "학사일정 예정" };
 
-// 분류 바로가기 카드 (config.json cat_links, 12/1): 온라인 교육 플랫폼, 채용 사이트, 학교 포털 메뉴(열리는 때 포함). 수집이 아니라 손으로 적은 목록
 export function LinkCards({ catId, limit, full, onlyOpen }) {
-  const { D, L, P, openItem } = useApp();
-  const set = D.cfg.cat_links && D.cfg.cat_links[catId];
-  let ps = set ? set.items.map((p) => ({ ...p, _w: whenLines(p.when, D, L, P) })) : [];
-  if (onlyOpen) ps = ps.filter((p) => p._w.some((x) => x.k === "open" || (x.k === "notice" && x.d.startsWith("~"))));
+  const { D, L, P } = useApp();
+  const src = D.cfg.cat_links2 || D.cfg.cat_links;
+  const set = src && src[catId];
+  let ps = set ? set.items.map((p) => ({ ...p, _w: periodLines(p.acad, D, L, P) })) : [];
+  if (onlyOpen) ps = ps.filter((p) => p._w.some((x) => x.k === "now"));
   ps = ps.slice(0, limit || 99);
   if (!ps.length) return null;
+  const login = ps.some((p) => p.login);
   return (
     <section className={"edu" + (full ? " full" : "")}>
-      {full && <h3 className="edu-h">{set.title} {set.sub && <small>{set.sub}</small>}</h3>}
+      {full && <h3 className="edu-h">{set.title}{set.sub && <small>{set.sub}</small>}</h3>}
       <ul className="edu-list">
         {ps.map((p) => (
           <li key={p.name} className="edu-card">
             <a href={p.url} target="_blank" rel="noopener">
-              <span className="edu-t"><b>{p.name}</b><span className="edu-cert">{p.badge}</span></span>
-              <span className="edu-org">{p.org}</span>
-              {full && <span className="edu-note">{p.note}</span>}
+              <span className="edu-t"><b>{p.name}</b>{p.badge && <span className="edu-cert">{p.badge}</span>}</span>
+              {full && p.note && <span className="edu-note">{p.note}</span>}
+              {p._w.map((x, i) => <span key={i} className={"period p-" + x.k}><b>{PERIOD_LABEL[x.k]}</b> {x.t} <span className="mono">{x.d}</span></span>)}
+              <span className="edu-go">{p.go || "사이트로 이동"} ↗</span>
             </a>
-            {p._w.length > 0 && (
-              <ul className="opens">
-                {p._w.map((x, i) => (
-                  <li key={i} className={"w-" + x.k}>
-                    {WHEN_LABEL[x.k] && <b>{WHEN_LABEL[x.k]}</b>}
-                    {x.id ? <button className="w-link" onClick={() => openItem(x.id)}>{x.t}</button> : <span>{x.t}</span>}
-                    {x.d && <span className="mono w-d">{x.d}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         ))}
       </ul>
+      {!full && login && <small className="edu-login">포털 로그인이 필요해요</small>}
     </section>
   );
 }
@@ -418,16 +419,17 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
   const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
   return (
     <>
-      {title && <div className="card-head">{sub ? <div><h2>{title}</h2><div className="sub">{sub}</div></div> : <h2>{title}</h2>}{!full && n > limit && <a href={"#" + href}>전체 {n} ›</a>}</div>}
+      {title && <div className="card-head">{sub ? <div><h2>{title}</h2><div className="sub">{sub}</div></div> : <h2>{title}</h2>}</div>}
       {cat && cat.chips && (
         <div className="tagrow">
           <button className={"chip" + (sel === "all" ? " on" : "")} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>
           {cat.chips.map((c) => [c, c.academic ? L.acadUpcoming().length : items.filter((it) => L.chipHit(c, it, cat)).length]).filter(([, k]) => k).map(([c, k]) => (
-            <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
+            <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label2 || c.label}<span className="n">{k}</span></button>
           ))}
         </div>
       )}
       {body}
+      {!full && title && n > limit && <MoreLink href={"#" + href} text={`${title} ${n}건 모두 보기`} />}
     </>
   );
 }
@@ -439,8 +441,6 @@ export function tileLimit(w, hPx, L) {
   if (w.cat) return listLimit(hPx, w.cat.chips ? 130 : 80);
   return 0;
 }
-
-const LAYER = { 1: "모두에게 필요한 것", 2: "내 학과와 가까운 것", 3: "그 밖" };
 
 export function TileBody({ w, hPx, used }) {
   const { D, L, P } = useApp();
@@ -457,7 +457,8 @@ export function TileBody({ w, hPx, used }) {
       if (w.cat) {
         // 칸 위에 어느 층(모두에게 필요한 것 …)인지, 학과 계열 추천이면 어느 단과대 추천인지 (옛 판의 층 제목·추천 줄)
         const rec = recommendedBy(D, P)[w.cat.id];
-        const sub = [LAYER[w.cat.layer], rec && rec.join("·") + " 추천"].filter(Boolean).join(" · ");
+        // g 판 (피드백 F13·F19): 층 라벨("모두에게 필요한 것")은 빼고, 제목 바로 아래에 이 칸이 무엇인지 한 줄 (desc2)
+        const sub = [w.cat.desc2 || w.cat.desc, rec && rec.join("·") + " 추천"].filter(Boolean).join(" · ");
         return <div className="t-list"><CatBlock cat={w.cat} items={L.catItems(w.cat, used)} limit={tileLimit(w, hPx, L)} catId={w.cat.id} title={w.cat.label} sub={sub} href={"c-" + w.cat.id} /></div>;
       }
       return null;

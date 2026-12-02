@@ -37,7 +37,7 @@ export function catalog(D, P, L) {
     { id: "cal", title: "오늘 · 달력", size: "추천 크게 2×7", desc: "왼쪽은 오늘 날짜·일정, 오른쪽은 이달 달력. 키우면 아래로 이번 주가 펼쳐져요",
       hint: "넓게: 오늘 | 달력 · 크게: + 이번 주 7일 · 길게: + 이번 주 일정 목록. 작게(1칸) 하면 달력이 숨고 오늘만 남아요.", min: { w: 1, h: 3 }, def: { sm: [2, 7], lg: [4, 7] } },
     { id: "urgent", title: "가장 먼저 마감", size: "추천 넓게 2×5", desc: "마감이 가장 가까운 글 하나를 크게 (7일 안 마감이 없으면 새 글)",
-      hint: "작게 하면 D-숫자와 제목만 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, 5], lg: [2, 7] } },
+      hint: "작게 하면 D-숫자와 제목만 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, 4], lg: [2, 4] } },
     { id: "count", title: "이번 주 마감 수", size: "추천 작게 1×3", desc: "7일 안에 마감되는 글이 몇 건인지 숫자로",
       hint: "작게 둘 때 가장 보기 좋아요.", min: { w: 1, h: 2 }, def: { sm: [1, 3], lg: [1, 3] } },
   ];
@@ -53,6 +53,8 @@ export function catalog(D, P, L) {
   for (const c of L.shownCats()) {
     // 글도 칩도 없는 분류는 칸을 만들지 않는다 (옛 판과 같음)
     if (!c.chips && !L.catItems(c).length) continue;
+    // g 판 (피드백 F22): '내게 맞는 장학금' 칸과 같은 글이라 홈에는 장학 분류 칸을 두지 않는다 (장학 탭에는 있음)
+    if (c.id === "scholar") continue;
     const h = c.chips ? 8 : 7;
     w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
   }
@@ -78,18 +80,18 @@ export function defaultLayout(widgets, bp) {
   const by = Object.fromEntries(widgets.map((x) => [x.id, x]));
   const sz = (id) => by[id].def[bp];
   // 휴대폰 첫 화면 (12/1 다시 봄): 바로 쓸 것(가장 먼저 마감 · 학식 · 내게 맞는 장학금)을 위로, 달력·그다음 마감은 그 아래
-  const order = ["urgent", "meal", "schol", "cal", "next", "count", "dept", "kw"];
+  // g 판 (피드백 F15): 가장 가까운 마감은 학식·장학·내 학과 아래로
+  const order = ["meal", "schol", "dept", "urgent", "next", "cal", "count", "kw"];
   if (bp === "lg") {
     // 날짜 / [마감 큰 칸 | 그다음 마감, 수·학식] / 이번 주 / 학과
-    if (by.cal) place("cal", ...sz("cal"), 0);
-    if (by.urgent) place("urgent", ...sz("urgent"), 0);
-    if (by.next) place("next", ...sz("next"), 2);
-    if (by.meal) place("meal", ...sz("meal"), 2);
-    if (by.count) place("count", ...sz("count"), 2);
+    // g 판: 왼쪽 학식·내 학과, 오른쪽 장학·마감 (가장 가까운 마감은 아래쪽)
+    if (by.meal) place("meal", ...sz("meal"), 0);
     if (by.schol) place("schol", ...sz("schol"), 2);
-    // 오른쪽이 비면 왼쪽 높이에 맞춘다
+    if (by.dept) place("dept", 2, sz("dept")[1], 0);
+    if (by.urgent) place("urgent", 2, 4, 2);
+    if (by.next) place("next", ...sz("next"), 2);
     const top = Math.max(...colY); for (let i = 0; i < cols; i++) colY[i] = top;
-    for (const id of ["dept"]) if (by[id]) place(id, ...sz(id), 0);
+    if (by.cal) place("cal", ...sz("cal"), 0);
     for (const x of widgets) if (!out.some((o) => o.i === x.id)) place(x.id, ...sz(x.id));
   } else {
     for (const id of order) {

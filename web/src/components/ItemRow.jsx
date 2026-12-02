@@ -8,7 +8,7 @@ export function EligBadge({ it }) {
   const e = L.elig(it);
   if (e.state === "none") return null;
   const tip = e.rows.map((r) => `${r.label}: ${r.need}${r.ok === false ? " (안 맞음)" : r.ok === null ? " (내 정보 없음)" : ""}`).join(" / ");
-  if (e.state === "yes") return <span className="badge el-yes" title={tip}>내 해당</span>;
+  if (e.state === "yes") return <span className="badge el-yes" title={tip}>신청 가능</span>;
   if (e.state === "no") return <span className="badge el-no" title={tip}>해당 안 됨</span>;
   return <span className="badge el-unk" title={tip}>조건 확인</span>;
 }
@@ -37,7 +37,7 @@ export function ItemRow({ it, catId, why: whyIn }) {
       <div className="item-body">
         <div className="t-row">
           <a className={"t" + (fresh ? " fresh" : "")} href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
-            {fresh && <i className="new-dot" aria-label="새 글" />}{cleanTitle(it.title)}
+            {cleanTitle(it.title)}
           </a>
           <button className={"star" + (bm ? " on" : "")} data-bm={it.id} aria-pressed={bm} aria-label={bm ? "북마크 빼기" : "북마크"} title={bm ? "북마크 빼기" : "북마크해서 달력에 넣기"} onClick={() => toggleBm(it.id)}>
             <Star on={bm} />
@@ -48,7 +48,8 @@ export function ItemRow({ it, catId, why: whyIn }) {
           {it.apply_start && it.deadline && dueOn && <span className="period">신청 {md(it.apply_start)}~{md(it.deadline)}</span>}
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}
           {it.deadline && it.deadline_src === "body" && dueOn && <span className="badge ai" title="제목엔 없고 공고문(본문·첨부)에서 자동으로 읽은 마감일이에요. 원문에서 확인하세요">공고문에서</span>}
-          <EligBadge it={it} />
+          {fresh && <span className="badge new" title="지난번 들어온 뒤 올라온 글">새 글</span>}
+          {catId !== "schol" && <EligBadge it={it} />}
           {multi && <span className="badge tag">{it._who}</span>}
           {tag && <span className="badge tag">{tag.label}</span>}
           <span className="src">{src}</span>

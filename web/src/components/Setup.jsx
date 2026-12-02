@@ -182,7 +182,7 @@ function copyText(text, el, setMsg) {
   catch (err) { el && el.select(); setMsg("선택해 뒀어요. 길게 눌러 복사하세요"); }
 }
 
-// 나의 조건 (선택): 공지의 대상 조건(학년·학적·성별·유학생·소득분위·평점)과 맞춰 '내 해당'만 보여 준다.
+// 나의 조건 (선택): 공지의 대상 조건(학년·학적·성별·유학생·소득분위·평점)과 맞춰 '신청 가능'만 보여 준다.
 // 안 넣은 칸은 '모름'으로 두고, 그 조건이 걸린 글은 숨기지 않고 '조건 확인'으로 표시한다.
 export function EligFields() {
   const { draft, setDraft, L } = useApp();
@@ -209,16 +209,19 @@ export function EligFields() {
           onChange={(e) => { setGpaTxt(e.target.value); const v = parseFloat(e.target.value); set("gpa", e.target.value === "" || isNaN(v) ? null : Math.min(4.5, Math.max(0, v))); }} /></div>
       <label className="opt"><input type="checkbox" id="elig-hide" checked={draft.eligHide !== false} onChange={(e) => setDraft((dr) => ({ ...dr, eligHide: e.target.checked }))} />
         <span className="k">내게 해당하지 않는 글 숨기기<small>조건이 하나라도 안 맞는 글(다른 학과 전용, 교직원 채용 등)을 홈·분류에서 뺍니다. 지금 {L ? L.eligHiddenCount() : 0}개. 검색에는 다 나와요</small></span></label>
-      <p className="hint">소득·학점 조건은 대개 첨부 공고문에만 있어요. 공고문을 읽고 채운 글만 맞춰 볼 수 있고, 나머지는 '조건 확인'으로 보여요. 넣은 값은 이 브라우저에만 저장돼요.</p>
+      <p className="hint">소득·학점 조건은 대개 첨부 공고문에만 있어요. 공고문을 읽고 채운 글만 맞춰 볼 수 있고, 나머지는 '조건 확인'으로 보여요.</p>
     </div>
   );
 }
+
+const SECTIONS = [["dept", "학과"], ["me", "나의 조건"], ["pick", "볼 것"], ["home", "홈 화면"], ["kw", "키워드"], ["move", "다른 기기로 옮기기"]];
 
 export function SetupView() {
   const { D, draft, setDraft, saveSetup, resetAll } = useApp();
   const [msgs, setMsgs] = useState({});
   const [codeIn, setCodeIn] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [sec, setSec] = useState(() => (location.hash.includes("me") ? "me" : "dept"));
   const say = (k) => (m) => setMsgs((x) => ({ ...x, [k]: m }));
   const code = (() => { try { return btoa(unescape(encodeURIComponent(JSON.stringify({ ...draft, touched: true, _imported: undefined })))); } catch (e) { return ""; } })();
   const link = draft.depts[0] ? location.origin + location.pathname + "?dept=" + encodeURIComponent(draft.depts[0]) : null;
@@ -232,44 +235,51 @@ export function SetupView() {
   };
   return (
     <>
-      <Header title="설정" />
-      <Back />
-      <div className="setup" style={{ paddingTop: 0 }}>
-        <h2>나에 대해</h2><p className="lead">학과를 바꾸면 추천도 다시 맞춰져요. 학과는 비워 둬도 돼요.</p>
+      <Header />
+      <Back desc="학과·나의 조건·볼 것을 바꿔요. 바꾼 뒤 ‘저장하고 홈으로’를 누르세요"><h2>설정</h2></Back>
+      {/* g 판 (피드백 F16): 한 줄로 길게 스크롤하던 설정을 부분으로 나눈다. PC 는 왼쪽 목차 + 오른쪽 내용, 휴대폰은 위 탭.
+          책: 단계·묶음마다 시작과 끝(황금률 4), 관련 칸끼리 묶기(Box 7.2), 탭은 너무 잘게 쪼개지 않기(7.7.3) */}
+      <div className="setup setup-split" style={{ paddingTop: 0 }}>
+        <nav className="setup-nav" aria-label="설정 목차">
+          {SECTIONS.map(([k, t]) => <button key={k} className={"sn-item" + (sec === k ? " on" : "")} aria-current={sec === k ? "page" : undefined} data-sec={k} onClick={() => { setSec(k); window.scrollTo(0, 0); }}>{t}</button>)}
+        </nav>
+        <div className="setup-body">
+        {sec === "dept" && <><h2>학과</h2><p className="lead">학과를 바꾸면 추천도 다시 맞춰져요. 학과는 비워 둬도 돼요.</p>
         <Step1 />
         {link && (
           <div className="field"><div className="lbl">내 학과 링크 <small>이 링크로 들어오면 학과를 고르지 않아도 바로 내 학과로 보여요</small></div>
             <input type="text" id="link-out" readOnly value={link} />
             <div className="actions" style={{ marginTop: 8 }}><button className="btn" onClick={(e) => copyText(link, document.getElementById("link-out"), say("link"))}>내 학과 링크 복사</button><span className="hint">{msgs.link}</span></div>
           </div>
-        )}
-        <h2>나의 조건</h2><p className="lead">넣으면 장학금·모집 공지 중 내게 해당하는 것만 보여요. 모두 선택이에요.</p>
-        <EligFields />
-        <h2>볼 것</h2><p className="lead">오른쪽 위 ✓ 로 넣고 빼요. 미리보기로 요즘 올라오는 글을 볼 수 있어요.</p>
-        <Step2 />
-        <h2>홈 화면</h2><p className="lead">끈 칸은 숨겨 두고, 홈의 ‘칸 추가’로 다시 꺼낼 수 있어요.</p>
+        )}</>}
+        {sec === "me" && <><h2>나의 조건</h2><p className="lead">넣으면 장학금·모집 공지 중 신청할 수 있는 것만 골라 보여요. 모두 선택이에요.</p>
+        <EligFields /></>}
+        {sec === "pick" && <><h2>볼 것</h2><p className="lead">오른쪽 위 ✓ 로 넣고 빼요. 미리보기로 요즘 올라오는 글을 볼 수 있어요.</p>
+        <Step2 /></>}
+        {sec === "home" && <><h2>홈 화면</h2><p className="lead">끈 칸은 숨겨 두고, 홈의 ‘칸 추가’로 다시 꺼낼 수 있어요.</p>
         <TileCards />
         <h3 className="pick-h">표시</h3>
-        <Step3 />
-        <h2>키워드</h2><p className="lead">제목에 이 말이 있으면 따로 모으거나, 숨겨요.</p>
+        <Step3 /></>}
+        {sec === "kw" && <><h2>키워드</h2><p className="lead">제목에 이 말이 있으면 따로 모으거나, 숨겨요.</p>
         <KwField field="kwIn" label="모아 볼 키워드" ph="예: 근로, 튜터링" />
         <KwField field="kwOut" label="숨길 키워드" ph="예: 대학원" />
         <div className="field"><div className="lbl">숨긴 정보원</div>
           {draft.hidden.length ? <div className="picked">{draft.hidden.map((s) => <span key={s} className="chip">{D.meta.sources[s]?.name || s}<button aria-label="다시 보기" onClick={() => setDraft((dr) => ({ ...dr, hidden: dr.hidden.filter((x) => x !== s) }))}>×</button></span>)}</div>
             : <p className="hint" style={{ margin: 0 }}>글 상세 창의 '이 정보원 글 숨기기'를 누르면 여기에 모여요.</p>}
-        </div>
-        <h2>다른 기기로 옮기기</h2><p className="lead">로그인이 없어서, 이 코드를 복사해 다른 기기에 붙여 넣어요. 홈 칸 배치도 같이 옮겨져요.</p>
+        </div></>}
+        {sec === "move" && <><h2>다른 기기로 옮기기</h2><p className="lead">로그인이 없어서, 이 코드를 복사해 다른 기기에 붙여 넣어요. 홈 칸 배치도 같이 옮겨져요.</p>
         <div className="field">
           <textarea id="code-out" readOnly value={code} />
           <div className="actions" style={{ marginTop: 8 }}><button className="btn" data-act="copy" onClick={() => copyText(code, document.getElementById("code-out"), say("copy"))}>코드 복사</button><span className="hint">{msgs.copy}</span></div>
           <textarea id="code-in" placeholder="다른 기기에서 복사한 코드를 붙여 넣으세요" style={{ marginTop: 10 }} value={codeIn} onChange={(e) => setCodeIn(e.target.value)} />
           <div className="actions" style={{ marginTop: 8 }}><button className="btn" data-act="import" onClick={doImport}>코드로 설정 불러오기</button><span className="hint">{msgs.imp}</span></div>
-        </div>
+        </div></>}
         <div className="actions">
           {confirm ? (
             <><span className="hint">설정을 모두 지우고 처음 상태로 돌릴까요?</span><span><button className="btn" onClick={() => setConfirm(false)}>취소</button> <button className="btn danger" onClick={resetAll}>지우기</button></span></>
           ) : <button className="btn link" data-act="reset" onClick={() => setConfirm(true)}>설정 초기화</button>}
           <button className="btn primary" data-act="save" onClick={saveSetup}>저장하고 홈으로</button>
+        </div>
         </div>
       </div>
     </>

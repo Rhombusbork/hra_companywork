@@ -41,6 +41,7 @@ export function Schedule() {
     <>
       <Header />
       <Catbar current="schedule" />
+      <Back desc="학사일정과 모은 글의 마감, 북마크한 글을 달력에 모아 보여 줘요"><h2>일정</h2></Back>
       <div className="sched">
         <section className="card cal">
           <div className="cal-head">
@@ -94,7 +95,7 @@ function SecBar({ items }) {
   const hasDue = items.some((it) => it.deadline);
   return (
     <div className="sec-bar">
-      <input type="search" id="sec-q" className="sec-q" placeholder="이 분류에서 찾기" aria-label="이 분류에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
+      <input type="search" id="sec-q" className="sec-q" placeholder="이 화면에서 찾기" aria-label="이 화면에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
         onChange={(e) => setUi({ secQ: e.target.value })} />
       <span className="sec-toggles">
         {hasDue && <button className={"chip" + (ui.secOpen ? " on" : "")} aria-pressed={ui.secOpen} onClick={() => setUi({ secOpen: !ui.secOpen })}>마감 남은 것만</button>}
@@ -107,26 +108,30 @@ function SecBar({ items }) {
 export function ListView({ id }) {
   const { D, L, P } = useApp();
   if (id === "dept") {
-    return (<><Header /><Catbar current="c-dept" /><Back><h2>내 학과</h2><SecBar items={L.deptItems()} /></Back><div className="stack"><section className="card main"><DeptBlock limit={999} full /></section></div><Footer /></>);
+    return (<><Header /><Catbar current="c-dept" /><Back desc="설정에서 고른 학과 게시판의 글을 모아 보여 줘요"><h2>내 학과</h2></Back><SecBar items={L.deptItems()} /><div className="stack"><section className="card main"><DeptBlock limit={999} full /></section></div><Footer /></>);
   }
+  const links = D.cfg.cat_links2 || D.cfg.cat_links;
   let title, items, extra = null, cat = null;
-  if (id === "kw") { title = "내 키워드 · " + P.kwIn.join(", "); items = L.kwItems(); }
+  let desc;
+  if (id === "kw") { title = "내 키워드 · " + P.kwIn.join(", "); items = L.kwItems(); desc = "고른 키워드가 제목에 든 글을 모아 보여 줘요"; }
   else {
     cat = L.catById(id); if (!cat) { location.hash = "home"; return null; }
-    title = cat.label; items = L.catItems(cat); extra = <p className="why">{cat.desc}</p>;
+    title = cat.label; items = L.catItems(cat); desc = cat.desc2 || cat.desc;
     // 장학: 내 조건(소득분위·평점·학년·학적)으로 바로 거르고, 조건이 안 맞아 숨긴 글도 '전체'에서 본다 (12/1)
     if (id === "scholar") {
       const all = L.catItemsAll(cat);
-      extra = <>{extra}<ScholFilter items={all} /></>;
+      extra = <ScholFilter items={all} />;
       items = all.filter(scholPick(L, P));
     }
   }
   return (
     <>
       <Header /><Catbar current={"c-" + id} />
-      <Back><h2>{title}</h2><SecBar items={items} /></Back>{extra}
+      <Back desc={desc}><h2>{title}</h2></Back>
+      {extra}
+      <SecBar items={items} />
       <LinkCards catId={id} full />
-      <div className="list-card">{D.cfg.cat_links && D.cfg.cat_links[id] && <h3 className="edu-h">{D.cfg.cat_links[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
+      <div className="list-card">{links && links[id] && <h3 className="edu-h">{links[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
       <Footer />
     </>
   );
@@ -137,9 +142,9 @@ export function MealView() {
   return (
     <>
       <Header /><Catbar current="c-meal" />
-      <Back><h2>학식 · {mdw(L.T)}</h2></Back>
+      <Back desc="교내 식당의 오늘 식단을 끼니별로 보여 줘요"><h2>학식 · {mdw(L.T)}</h2></Back>
       <MealPage />
-      <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 시간에 맞춰 열려요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
+      <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 시간에 맞춰 바뀌어요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
       <Footer />
     </>
   );
@@ -167,7 +172,7 @@ export function SearchView() {
   return (
     <>
       <Header /><Catbar current="search" />
-      <Back><h2>검색</h2></Back>
+      <Back desc="모은 글의 제목·게시판 이름·작성 부서와 학사일정에서 찾아요"><h2>검색</h2></Back>
       <div className="list-card">
         <input type="search" id="search-q" className="search-q" placeholder="찾을 낱말 (예: 근로장학)" value={q} autoComplete="off" enterKeyHint="search" autoFocus
           onChange={(e) => setUi({ searchQ: e.target.value })} />

@@ -449,3 +449,91 @@
 .edit-bar.on { top: env(safe-area-inset-top, 0px); }
 @media (min-width: 900px) { .sched .cal { top: calc(env(safe-area-inset-top, 0px) + 12px); } }
 #app.wide { max-width: min(1200px, 100%); }
+
+/* ================= g 판 (22 문서): 기본 판 + 12/2 피드백 + 『Designing the User Interface』 ================= */
+/* F12 입력 칸 대비: 책 Box 7.2 "입력 칸의 경계가 보이게", 12.6 "대비가 너무 낮으면 문제".
+   숫자 기준 WCAG 2.1 1.4.11: 테두리와 주변 3:1 이상. #748091 = 흰 바탕 4.01, 회색 바탕(#f2f5f9) 3.67. 다크 #6b7d99 = 4.0 */
+:root { --input-line: #748091; }
+:root[data-theme="dark"] { --input-line: #6b7d99; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --input-line: #6b7d99; } }
+input[type="search"], input[type="text"], input[type="number"], textarea, select,
+.sec-q, .sec-bar .sec-q, .search-q, .elig-fields select, .elig-fields input[type="number"], .schol-in select, .schol-in input, .mb-select select {
+  border: 1.5px solid var(--input-line) !important; background-color: var(--surface) !important;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 1px; border-color: var(--accent) !important; }
+
+/* F21 홈 카드 구분: 책 12.4 "묶음은 빈 공간이나 상자로 감싼다", 상자·정렬이 찾는 시간을 줄임 (Parush 1998) */
+.b-tile { border: 1px solid #c9d3df; }
+:root[data-theme="dark"] .b-tile { border-color: var(--line-2); }
+
+/* F4 모션: 처음 뜰 때·화면이 스스로 맞출 때 칸이 미끄러지지 않게. 움직임은 편집할 때(끌기)만 (책 2.2.3, 황금률 7) */
+.home-grid.still .react-grid-layout, .home-grid.still .react-grid-item { transition: none !important; }
+
+/* F4 반쯤 잘린 줄: 칸에 다 안 들어가는 글은 통째로 숨긴다 (Home.jsx 의 clipRows). 흐림 띠는 없앰 */
+.t-list::after { display: none; }
+.t-list .items > li.clipped { visibility: hidden; }
+
+/* F23 "○○ n건 모두 보기 ›" 는 목록 끝(오른쪽 아래) */
+.t-list .items { flex: 0 1 auto; }
+.more-link { flex: none; margin-top: auto; align-self: flex-end; padding: 8px 2px 12px; font-size: 13.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.more-link:hover { text-decoration: underline; }
+
+/* F15 가장 가까운 마감: 큰 파랑 칸 → 흰 칸, 숫자 한 단계 작게 (책: 크기는 4가지까지, 강한 강조는 드물게) */
+.t-urgent .b-big { font-size: clamp(26px, 13cqw, 40px); color: var(--fg); }
+.t-urgent .b-title { font-size: 15px; }
+
+/* F17 초록 점 → 글자 표시 '새 글' (책 12.6: 색만으로 알리지 않기, 색의 뜻을 화면에 적기) */
+.badge.new { background: var(--accent-soft, #e3effa); color: var(--accent); }
+
+/* F20 장학 칸: 결과만 */
+.t-schol .schol-h { font-size: 13px; font-weight: 800; margin: 10px 0 2px; }
+.t-schol .schol-h small { font-weight: 500; color: var(--muted); margin-left: 6px; }
+.t-schol .card-head .sub a { font-weight: 700; color: var(--accent); }
+
+/* F3·F19 화면 제목 아래 한 줄 설명 */
+.page-desc { margin: calc(var(--s3) * -1) 4px var(--s4); font-size: 14px; color: var(--muted); line-height: 1.5; }
+.view-head + .page-desc { max-width: 60em; }
+
+/* F5·F6 장학 화면: 내 조건(설정) 한 줄 / 보기(필터) 한 줄을 다른 모양으로 */
+.schol-filter { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s3); }
+.cond-sum { background: var(--surface); border: 1px solid #c9d3df; border-radius: var(--r-s, 12px); padding: 10px 12px; }
+.cond-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cond-row b { font-size: 14px; }
+.cond-v { flex: 1 1 160px; font-size: 14px; color: var(--fg-2); min-width: 0; }
+.cond-sum .schol-in { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.cond-done { margin-top: 6px; }
+.filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-k { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+.sec-bar { margin: 0 0 var(--s3); justify-content: flex-start; }
+
+/* F2·F11 바로가기 카드: 기간 줄과 "○○로 이동 ↗" */
+.edu-card .period { display: block; font-size: 12.5px; color: var(--fg-2); margin-top: 2px; }
+.edu-card .period b { font-size: 11.5px; color: var(--accent); margin-right: 4px; }
+.edu-card .period.p-next b { color: var(--muted); }
+.edu-go { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.edu-login { display: block; margin: 4px 2px 0; font-size: 12px; color: var(--muted); }
+.edu-h small { display: block; margin-top: 2px; font-weight: 500; }
+
+/* F16 설정: PC 는 왼쪽 목차 + 오른쪽 내용, 휴대폰은 위 탭 */
+.setup-split { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
+.setup-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.sn-item { flex: none; border: 1px solid #c9d3df; background: var(--surface); color: var(--fg-2); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sn-item.on { background: var(--fg); color: var(--surface); border-color: var(--fg); }
+@media (min-width: 900px) {
+  .setup-split { grid-template-columns: 200px 1fr; align-items: start; gap: var(--s6, 24px); max-width: 1100px; }
+  .setup-nav { flex-direction: column; position: sticky; top: 16px; overflow: visible; }
+  .sn-item { text-align: left; border-radius: 10px; }
+}
+.setup-body { min-width: 0; }
+.setup-body > h2:first-child { margin-top: 0; }
+
+/* F16 처음 설정 단계 표시 (이름 붙은 단계) */
+.steps-named { display: flex; gap: 4px; list-style: none; margin: 0 0 var(--s4); padding: 0; }
+.steps-named li { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 4px solid var(--line-2); padding-top: 6px; min-width: 0; }
+.steps-named li .mono { font-size: 11px; }
+.steps-named li.done { border-top-color: var(--accent); }
+.steps-named li.on { border-top-color: var(--accent); color: var(--fg); font-weight: 800; }
+.t-list h3.clipped { display: none; }
+.t-schol h3 + ul.items ~ ul.items, .t-schol ul.items ~ ul.items { flex-shrink: 1000; }
+.t-schol ul.items ~ h3 { flex-shrink: 0; }

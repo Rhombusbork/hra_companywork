@@ -85,7 +85,7 @@ export function Footer() {
   const at = (iso) => (iso ? `${md(iso)} ${iso.slice(11, 16)}` : "아직 없음");
   return (
     <footer className="foot">
-      <span>제주대학교 공식 서비스가 아닙니다. 글 제목과 날짜만 모으고, 내용은 모두 원문 게시판 링크로 봅니다.</span>
+      <span>제주대학교 공식 서비스가 아닙니다. 글 제목과 날짜만 모으고, 내용은 모두 원문 게시판 링크로 봅니다. 마감·조건은 신청 전에 원문에서 확인하세요.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
       <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${s.name} ${at(s.updated)}`).join(" · ")}</span>
       <span className="sub-links">친구에게: <button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>이 사이트 보내기</button>{shareMsg && <> · {shareMsg}</>}</span>
@@ -95,5 +95,5 @@ export function Footer() {
   );
 }
 
-export const SampleNote = () => <p className="sample-note"><span className="pill">비공식</span>학교 게시판 제목·날짜만 모았어요. 마감은 원문에서 꼭 확인하세요.</p>;
-export const Back = ({ children }) => <div className="view-head"><a className="back" href="#home">← 홈</a>{children}</div>;
+// g 판 (피드백 F3): 화면마다 제목 바로 아래에 이 화면이 무엇을 보여 주는지 한 줄 (책 Box 12.3 "화면마다 내용·목적을 밝히는 제목")
+export const Back = ({ children, desc }) => <><div className="view-head"><a className="back" href="#home">← 홈</a>{children}</div>{desc && <p className="page-desc">{desc}</p>}</>;

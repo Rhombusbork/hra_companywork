@@ -2,34 +2,47 @@
 // - "홈 편집" 을 누르거나 칸을 길게 누르면 편집 모드. 칸을 끌어 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꾼다.
 // - 휴대폰에서 모서리 끌기가 번거로우면 칸의 "⋯" 에서 작게·넓게·크게·길게를 고른다.
 // - 배치는 이 브라우저에만 저장된다 (설정과 같은 곳). "기본으로" 로 처음 배치로 돌린다.
-import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { useMemo, useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { Responsive, WidthProvider } from "react-grid-layout";
 import { useApp } from "./ctx.js";
 import { catalog, mergedLayouts, BREAKPOINTS, COLS, ROW, GAP, px, SIZES, TONES, SHAPES } from "../lib/layout.js";
 import { TileBody, tileLimit } from "./Tiles.jsx";
-import { Header, Catbar, StaleNote, Footer, SampleNote } from "./Chrome.jsx";
+import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
 import { Grid as GridIcon, Dots, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
 import { track, variant, me, setMe } from "../lib/metrics.js";
 
 const RGL = WidthProvider(Responsive);
+
+// g 판 (피드백 F4): 칸 높이에 다 안 들어가는 글 줄은 반쯤 잘려 보이지 않게 통째로 숨긴다
+function clipRows(root) {
+  if (!root) return;
+  root.querySelectorAll(".t-list .items").forEach((ul) => {
+    const box = ul.getBoundingClientRect();
+    let shown = 0;
+    ul.querySelectorAll(":scope > li").forEach((li) => { const cut = li.getBoundingClientRect().bottom > box.bottom + 1; li.classList.toggle("clipped", cut); if (!cut) shown++; });
+    // 글이 하나도 안 보이는 묶음은 그 소제목(신청 가능·조건 확인)도 숨긴다
+    const h = ul.previousElementSibling; if (h && h.tagName === "H3") h.classList.toggle("clipped", !shown);
+  });
+}
 const strip = (ls) => Object.fromEntries(Object.entries(ls).map(([bp, l]) => [bp, l.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }))]));
 
 // 칸마다 기본 색: 마감은 파랑, 이번 주 수는 연하늘, 나머지는 흰색
-const AUTO_TONE = { urgent: "blue", count: "sky" };
+// g 판 (피드백 F15): 가장 가까운 마감 칸도 흰색. 강조는 아껴 쓴다 (책 2.2.3: 밝기 두 단계, 강한 강조는 드물게)
+const AUTO_TONE = {};
 
 // 다시 왔을 때: 지난번 들어온 뒤 새로 올라온 글이 몇 건인지 한 줄로 (내가 고른 것 안에서만)
 function NewSince() {
   const { L, openItem } = useApp();
   if (!L.visitedBefore) return null;
   const fresh = L.sortItems(L.myItems().filter((it) => L.isNew(it)));
-  if (!fresh.length) return <p className="new-since quiet">지난번 들어온 뒤 새 글은 없어요.</p>;
+  if (!fresh.length) return null;  // g 판: 없다는 안내는 빼고 있을 때만 (책 2.2.2 도움이 되는 정보만)
   return (
     <p className="new-since" role="status">
       <b>지난번 들어온 뒤 새 글 {fresh.length}건</b>
       {fresh.slice(0, 2).map((it) => <button key={it.id} className="ns-item" onClick={() => openItem(it.id)}>{it.title}</button>)}
-      {fresh.length > 2 && <span className="ns-more">외 {fresh.length - 2}건은 아래 칸의 초록 점</span>}
+      {fresh.length > 2 && <span className="ns-more">외 {fresh.length - 2}건은 아래 칸에 ‘새 글’ 표시</span>}
     </p>
   );
 }
@@ -186,6 +199,16 @@ export function Home() {
     return () => document.removeEventListener("keydown", k);
   }, [editing, menu]);
 
+  const gridRef = useRef(null);
+  useLayoutEffect(() => {
+    const el = gridRef.current; if (!el) return;
+    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => clipRows(el)); };
+    run();
+    const ro = new ResizeObserver(run); ro.observe(el);
+    el.querySelectorAll(".b-tile").forEach((t) => ro.observe(t));
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  });
+
   const lookOf = (id) => ({ tone: "auto", shape: "round", ...(home.look[id] || {}) });
 
   return (
@@ -225,7 +248,7 @@ export function Home() {
         </div>
       )}
 
-      <div className={"home-grid" + (editing ? " editing" : "")} onClickCapture={onClickCapture}>
+      <div ref={gridRef} className={"home-grid" + (editing ? " editing" : " still")} onClickCapture={onClickCapture}>
         <RGL
           className="layout"
           layouts={layouts}
@@ -285,7 +308,6 @@ export function Home() {
         </RGL>
         {!shown.length && <p className="empty">모든 칸을 숨겼어요. 위의 ‘칸 추가’에서 다시 꺼낼 수 있어요.</p>}
       </div>
-      <SampleNote />
       <Footer />
     </>
   );

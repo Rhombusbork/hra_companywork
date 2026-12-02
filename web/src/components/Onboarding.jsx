@@ -6,11 +6,14 @@ import { track } from "../lib/metrics.js";
 import { Step1, Step3, EligFields } from "./Setup.jsx";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 
+// g 판 (피드백 F16): 4단계로 나눔. 학과 → 나의 조건(선택, 건너뛸 수 있음) → 볼 것 → 홈 화면. 위에 단계 표시
 const STEPS = [
-  { t: "나에 대해", lead: "학과를 고르면 학과 공지가 홈 맨 위에 떠요. 이름·학번은 묻지 않아요." },
+  { t: "학과", lead: "학과를 고르면 학과 공지가 홈 맨 위에 떠요. 이름·학번은 묻지 않아요." },
+  { t: "나의 조건 (선택)", lead: "넣으면 장학금 중 신청할 수 있는 것만 골라 보여요. 건너뛰어도 되고, 나중에 설정에서 넣을 수 있어요.", optional: true },
   { t: "볼 것", lead: "학과에 맞춰 골라 뒀어요. 그대로 넘어가도 되고, 빼거나 더 고를 수 있어요." },
   { t: "홈 화면", lead: "홈에 둘 칸과 표시를 골라요. 자리·크기는 홈에서 칸을 길게 눌러 바꿔요." },
 ];
+const LAST = STEPS.length - 1;
 
 export function Onboarding() {
   const { D, draft, ui, setUi, finishOnboarding, skipOnboarding } = useApp();
@@ -22,17 +25,18 @@ export function Onboarding() {
         <span className="onb-brand">제주대 모아보기</span>
         <button className="btn link" data-act="skip" onClick={skipOnboarding}>건너뛰고 둘러보기</button>
       </header>
-      <div className="steps" aria-label={`3단계 중 ${step + 1}단계`}>{STEPS.map((_, i) => <span key={i} className={i <= step ? "on" : ""} />)}</div>
+      <ol className="steps-named" aria-label={`${STEPS.length}단계 중 ${step + 1}단계`}>{STEPS.map((s, i) => <li key={i} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}><span className="mono">{i + 1}</span>{s.t.replace(" (선택)", "")}</li>)}</ol>
       <div className="setup">
-        <p className="onb-n mono">{step + 1} / 3</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 더 넣기 (선택) — 장학금 중 내게 해당하는 것만</summary><EligFields /></details></>}
-        {step === 1 && <PickStep />}
-        {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
+        {step === 0 && <Step1 />}
+        {step === 1 && <EligFields />}
+        {step === 2 && <PickStep />}
+        {step === 3 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         <div className="actions onb-actions">
           {step > 0 ? <button className="btn" onClick={() => go(step - 1)}>이전</button> : <span />}
-          {step < 2 ? <button className="btn primary" data-act="next" onClick={() => go(step + 1)}>다음</button>
+          {STEPS[step].optional && <button className="btn link" data-act="skip-step" onClick={() => go(step + 1)}>넣지 않고 다음</button>}
+          {step < LAST ? <button className="btn primary" data-act="next" onClick={() => go(step + 1)}>다음</button>
             : <button className="btn primary" data-act="finish" onClick={finishOnboarding}>시작하기</button>}
         </div>
         {step === 0 && !draft.depts.length && <p className="hint">학과는 비워 둬도 돼요. 나중에 홈의 ‘학과 넣기’로 넣을 수 있어요.</p>}
