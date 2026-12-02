@@ -89,7 +89,7 @@ export function Footer() {
       <span>제주대학교 공식 서비스가 아닙니다. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판 링크로 봅니다. 마감은 원문에서 꼭 확인하세요.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
       <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${srcLabel(s.name)} ${at(s.updated)}`).join(" · ")}</span>
-      <span className="sub-links">친구에게: <button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>이 사이트 보내기</button>{shareMsg && <> · {shareMsg}</>}</span>
+      <span className="sub-links"><button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>공유하기</button>{shareMsg && <> · {shareMsg}</>}</span>
       <span className="src">판 {APP_VERSION}{GC_CODE ? " · 더 낫게 고치려고 버튼을 누른 횟수만 세요. 쿠키·이름·학번·학과는 쓰지 않아요" : ""}</span>
       {FEEDBACK_URL && <a className="feedback" href={FEEDBACK_URL} target="_blank" rel="noopener">의견 보내기</a>}
     </footer>

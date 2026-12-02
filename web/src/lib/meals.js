@@ -67,13 +67,22 @@ export function addDays(iso, n) {
 // 처음 보여 줄 날: 19시 전이면 오늘, 뒤면 내일
 export const mealStartDay = (today) => (afterLastMeal() ? addDays(today, 1) : today);
 
-// 끼니마다 원문 링크: 그 끼니에 붙은 글 주소(인스타 글·천원의 아침밥 주간 글) → 없으면 식당별 기본
+// 식단 링크 이름: '원문' 대신 어디로 가는지 (12/2 피드백: "원문보다는 chefskiss 에서 보기")
+export function siteLabel(url) {
+  if (/chefskiss/.test(url || "")) return "chefskiss에서 보기";
+  if (/instagram/.test(url || "")) return "인스타에서 보기";
+  if (/jejunu\.ac\.kr/.test(url || "")) return "학교 홈페이지에서 보기";
+  return "원문 보기";
+}
+
+// 끼니마다 식단 링크: 그 끼니에 붙은 글 주소(인스타 글·천원의 아침밥 주간 글) → 없으면 식당별 기본
 export function mealLink(r, m) {
-  if (m && m.url) return { href: m.url, label: /instagram/.test(m.url) ? "인스타 원문 ↗" : "원문 ↗" };
+  const to = (href) => ({ href, label: siteLabel(href) + " ↗" });
+  if (m && m.url) return to(m.url);
   if (r && m) {
     const s = mealInfo(m).slot;
-    if (s === 0 && r.link_morning) return { href: r.link_morning, label: "원문 ↗" };
-    if (s > 0 && r.link_lunch) return { href: r.link_lunch, label: "원문 ↗" };
+    if (s === 0 && r.link_morning) return to(r.link_morning);
+    if (s > 0 && r.link_lunch) return to(r.link_lunch);
   }
   return null;
 }

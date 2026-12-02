@@ -2,7 +2,7 @@
 // 홈 칸(작게 접힘)과 학식 화면(날짜 넘기기까지)에서 같이 쓴다.
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx.js";
-import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay, mainIndex, openState, HOURS, slotNow } from "../lib/meals.js";
+import { mealInfo, cleanMenu, defaultMealIndex, mealLink, siteLabel, mealStartDay, mainIndex, openState, HOURS, slotNow } from "../lib/meals.js";
 import { mdw, WD, diffDays } from "../lib/util.js";
 
 export function useFavRest() {
@@ -164,7 +164,7 @@ export function MealPage() {
         <b className="mp-d">{+day.slice(8)}<small>({WD[new Date(day + "T12:00:00Z").getUTCDay()]})</small>{day !== L.T && <em className="mp-rel">{diffDays(day, L.T) === 1 ? "내일" : diffDays(day, L.T) === -1 ? "어제" : ""}</em>}</b>
         <button className="mp-nav" aria-label="다음 날" disabled={!next} onClick={() => next && setDay(next)}>›</button>
         {day !== L.T && <button className="btn link" onClick={() => setDay(L.T)}>오늘</button>}
-        {r && <a className="mp-src" href={r.source} target="_blank" rel="noopener">원문</a>}
+        {r && <a className="mp-src" href={r.source} target="_blank" rel="noopener">{siteLabel(r.source)}</a>}
       </div>
       {/* 식당 고르기는 '식당 한눈에' 한 곳에서만 (12/2 밤: 한눈에 목록과 식당 단추 줄이 같은 일을 두 번) */}
       {list.length > 1 && <><h3 className="mg-h">식당 한눈에 <small>누르면 아래에 그 식당 식단</small></h3><MealGlance day={day} /></>}

@@ -130,6 +130,7 @@ def main():
             res.append((f"F7 {h}: '이 브라우저에서만/에만' 저장 안내 없음", "브라우저에서만" not in t and "브라우저에만" not in t))
         pg.goto(H + "#c-haksa"); pg.wait_for_timeout(600)
         res.append(("F2 학사: 포털 카드 이름이 할 일 ('수강신청·성적 조회')", "수강신청·성적 조회" in body() and "학교 포털 바로가기" in body()))
+        res.append(("12/2 피드백: 학사 포털 바로가기는 한 칸, 일정 줄 없음", pg.locator(".links[aria-label='학교 포털 바로가기'] .link-card").count() == 1 and pg.locator(".links .lc-when").count() == 0))
         pg.goto(H + "#c-program"); pg.wait_for_timeout(600)
         t = body()
         desc = pg.inner_text(".page-desc")
