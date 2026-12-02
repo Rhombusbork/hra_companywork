@@ -187,3 +187,5 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .set-body .field > .lbl .req { margin-left: auto; }
 .set-body .field .btn { background: var(--surface-2); }
 .set-body .more-me { padding: var(--s4) 0; }
+/* 분류 화면의 목록 상자·일정 칸도 홈 칸과 같은 테두리 (책 P12: 상자 모양 일관) */
+.list-card, .sched .card { border: 1px solid var(--hline); border-radius: 16px; }
