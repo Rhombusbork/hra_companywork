@@ -12,6 +12,7 @@ import { DeptPick, SetupView } from "./components/Setup.jsx";
 import { Onboarding } from "./components/Onboarding.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
 import { track, view as trackView } from "./lib/metrics.js";
+import { applyHText } from "./lib/htext.js";
 
 const route = () => (location.hash || "").replace(/^#/, "");
 const NAMES = ["config", "departments", "items", "meals", "academic"];
@@ -35,6 +36,7 @@ export default function App() {
     const conds = fetch(ROOT + "data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
     Promise.all(NAMES.map((n) => fetch(`${ROOT}data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
       .then(([cfg, deps, items, meals, academic, condFile]) => {
+        applyHText(cfg);   // h 판 문구 (23 문서 3절)
         items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
         let p = loadPrefs();
@@ -78,7 +80,7 @@ export default function App() {
 
   useEffect(() => { document.body.classList.toggle("locked", !!sheet); }, [sheet]);
   // 일정 탭만 넓게 (달력 + 옆 목록)
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" || r === "" ? "wide" : ""; }, [r]); // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게")
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = r === "schedule" || r === "home" || r === "" || r === "setup" ? "wide" : ""; }, [r]); // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차)
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 

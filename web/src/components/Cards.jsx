@@ -114,9 +114,9 @@ export function TileCards() {
     <section className="pick-sec">
       <h3 className="pick-h">홈에 둘 칸</h3>
       <div className="pick-grid">
-        {ws.map((w) => <PickCard key={w.id} id={"tile-" + w.id} on={!hidden.includes(w.id)} onToggle={() => toggle(w.id)} title={w.title} sub={w.size} desc={w.desc} />)}
+        {ws.map((w) => <PickCard key={w.id} id={"tile-" + w.id} on={!hidden.includes(w.id)} onToggle={() => toggle(w.id)} title={w.title} desc={w.desc} />)}
       </div>
-      <p className="hint">분류 칸(학사·장학 …)은 위에서 고른 대로 들어가요. 자리·크기·색은 홈의 ‘홈 편집’에서 바꿔요.</p>
+      <p className="hint">분류 칸(학사·프로그램 …)은 ‘볼 것’에서 고른 대로 들어가요. 순서는 홈의 ‘홈 편집’에서 바꿔요.</p>
     </section>
   );
 }

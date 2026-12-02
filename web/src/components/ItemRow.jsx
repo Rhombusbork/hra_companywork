@@ -14,7 +14,9 @@ export function EligBadge({ it }) {
 }
 
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
-export function ItemRow({ it, catId, why: whyIn }) {
+// h (12/2): 새 글은 초록 점 대신 "새 글" 글자(F17, 색만으로 알리지 않기). 같은 뜻 배지는 한 번만(F10):
+//   noElig — 묶음 제목이 이미 "내 해당"·"조건 확인"이면 배지를 빼고, ctxTag — 고른 칩과 같은 꼬리표는 빼고.
+export function ItemRow({ it, catId, why: whyIn, noElig, ctxTag }) {
   const { D, P, L, openItem, toggleBm } = useApp();
   // 장학 화면에선 글마다 소득·평점·학년·학적 조건을 ✓✗? 로
   const why = whyIn || (catId === "scholar" ? L.elig(it).rows.filter((r) => ["income_max", "gpa_min", "year", "status", "level", "age_max", "jeju"].includes(r.k)) : null);
@@ -28,7 +30,8 @@ export function ItemRow({ it, catId, why: whyIn }) {
   else { const [, m, dd] = it.date.slice(0, 10).split("-"); when = <span className="when"><b>{+dd}</b><small>{+m}월</small></span>; }
   const fresh = P.marks.newOn && !marksOff && L.isNew(it);
   const multi = it._tags && P.depts.length > 1 && !["교직", "졸업요건"].includes(it._who);
-  const tag = it._tags && D.cfg.dept_tags.find((t) => t.id === it._tags[0]);
+  const tag0 = it._tags && D.cfg.dept_tags.find((t) => t.id === it._tags[0]);
+  const tag = tag0 && tag0.id !== ctxTag ? tag0 : null;
   const src = it.source === "dept" ? it._who || "학과 게시판" : it.dept || it.source_name;
   const bm = !!P.bm[it.id];
   return (
@@ -37,7 +40,7 @@ export function ItemRow({ it, catId, why: whyIn }) {
       <div className="item-body">
         <div className="t-row">
           <a className={"t" + (fresh ? " fresh" : "")} href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
-            {fresh && <i className="new-dot" aria-label="새 글" />}{cleanTitle(it.title)}
+            {cleanTitle(it.title)}
           </a>
           <button className={"star" + (bm ? " on" : "")} data-bm={it.id} aria-pressed={bm} aria-label={bm ? "북마크 빼기" : "북마크"} title={bm ? "북마크 빼기" : "북마크해서 달력에 넣기"} onClick={() => toggleBm(it.id)}>
             <Star on={bm} />
@@ -45,15 +48,15 @@ export function ItemRow({ it, catId, why: whyIn }) {
         </div>
         {it._ai && it._ai.summary && it._ai.summary[0] && <p className="ai-line" title="AI 가 공고문을 읽고 쓴 요약 첫 줄. 원문에서 확인하세요">{it._ai.summary[0]}</p>}
         <div className="meta">
+          {fresh && <span className="badge new">새 글</span>}
           {it.apply_start && it.deadline && dueOn && <span className="period">신청 {md(it.apply_start)}~{md(it.deadline)}</span>}
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}
-          {it.deadline && it.deadline_src === "body" && dueOn && <span className="badge ai" title="제목엔 없고 공고문(본문·첨부)에서 자동으로 읽은 마감일이에요. 원문에서 확인하세요">공고문에서</span>}
-          <EligBadge it={it} />
+          {!noElig && <EligBadge it={it} />}
           {multi && <span className="badge tag">{it._who}</span>}
           {tag && <span className="badge tag">{tag.label}</span>}
           <span className="src">{src}</span>
           {it._note && <span className="src note">{it._note}</span>}
-          {!it.deadline && it.attachments && it.attachments.length > 0 && P.marks.dueOn && !marksOff && it.source !== "library" && <span className="due-att" title="제목·게시판 칸에 마감일이 없어요. 대개 첨부 공고문에 있어요">마감일은 첨부에서</span>}
+          {!it.deadline && it.attachments && it.attachments.length > 0 && P.marks.dueOn && !marksOff && it.source !== "library" && <span className="src due-att" title="제목·게시판 칸에 마감일이 없어요. 대개 첨부 공고문에 있어요">마감일은 첨부 공고문에</span>}
           {it.attachments && it.attachments.length > 0 && <span className="att-n" title={it.attachments.map((a) => a.name).join(", ")}><Clip />{it.attachments.length}</span>}
         </div>
         {why && why.length > 0 && <div className="why">{why.map((r) => <span key={r.k} className={r.ok === true ? "ok" : r.ok === false ? "bad" : "unk"}>{r.ok === true ? "✓" : r.ok === false ? "✗" : "?"} {r.label} {r.need}</span>)}</div>}

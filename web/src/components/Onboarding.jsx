@@ -9,7 +9,7 @@ import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
 const STEPS = [
   { t: "나에 대해", lead: "학과를 고르면 학과 공지가 홈 맨 위에 떠요. 이름·학번은 묻지 않아요." },
   { t: "볼 것", lead: "학과에 맞춰 골라 뒀어요. 그대로 넘어가도 되고, 빼거나 더 고를 수 있어요." },
-  { t: "홈 화면", lead: "홈에 둘 칸과 표시를 골라요. 자리·크기는 홈에서 칸을 길게 눌러 바꿔요." },
+  { t: "홈 화면", lead: "홈에 둘 칸과 표시를 골라요. 칸 순서는 홈의 ‘홈 편집’에서 바꿔요." },
 ];
 
 export function Onboarding() {
@@ -27,7 +27,7 @@ export function Onboarding() {
         <p className="onb-n mono">{step + 1} / 3</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 더 넣기 (선택) — 장학금 중 내게 해당하는 것만</summary><EligFields /></details></>}
+        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 (선택) · 장학 중 내게 해당하는 것을 골라 줘요</summary><EligFields /></details></>}
         {step === 1 && <PickStep />}
         {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         <div className="actions onb-actions">

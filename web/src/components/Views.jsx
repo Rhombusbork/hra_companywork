@@ -1,8 +1,8 @@
 // 홈 말고 다른 화면: 일정 · 분류 목록 · 학식 · 검색
 import { useApp } from "./ctx.js";
-import { Header, Catbar, Footer, Back } from "./Chrome.jsx";
+import { Header, Catbar, Footer } from "./Chrome.jsx";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
-import { DeptBlock, CatBlock, LinkCards, ScholFilter, scholPick } from "./Tiles.jsx";
+import { DeptBlock, CatBlock, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
@@ -41,6 +41,7 @@ export function Schedule() {
     <>
       <Header />
       <Catbar current="schedule" />
+      <PageHead title="일정" desc="고른 분류의 마감, 학사일정, 북마크한 글을 달력으로 모았어요" />
       <div className="sched">
         <section className="card cal">
           <div className="cal-head">
@@ -61,13 +62,12 @@ export function Schedule() {
               );
             })}
           </div>
-          <p className="legend"><span><i className="dot due" />마감</span><span><i className="dot acad" />학사일정</span><span><i className="dot bm">★</i>북마크</span></p>
+          <Legend />
         </section>
         <div className="side">
           <section className="card">
             <div className="card-head"><h2>{sel === today ? "오늘" : "고른 날"} · {mdw(sel)}</h2>{sel !== today && <a href="#schedule" onClick={(e) => { e.preventDefault(); pickDay(today); }}>오늘로</a>}</div>
             <ul className="evs">
-              <li className="ev muted-row"><span className="badge k-tt">시간표</span><span>학생정보 연동 시 여기에 그날 수업이 나와요 (개선 제안)</span></li>
               {selEvs.map((e, i) => <EvRow key={i} e={e} />)}
               {meals.length > 0 && <li className="ev"><span className="badge k-meal">학식</span><a href="#c-meal">{meals.length}곳 식단 보기</a></li>}
             </ul>
@@ -88,45 +88,80 @@ export function Schedule() {
   );
 }
 
-// 분류 화면 우상단: 이 분류에서 찾기 + 마감 남은 것만 + 새 글만 (11/28). 화면을 옮기면 비워진다.
-function SecBar({ items }) {
-  const { ui, setUi } = useApp();
-  const hasDue = items.some((it) => it.deadline);
+// 분류 화면 머리 (h, F3·F19): 제목(= 탭 이름) → 무엇을 모은 곳인지 한 줄. 모든 화면이 같은 자리에 (책 Box 12.3, 7.5.3)
+export function PageHead({ title, desc }) {
+  return <div className="page-head"><h2>{title}</h2>{desc && <p className="page-desc">{desc}</p>}</div>;
+}
+
+// 거르기 줄 (F6): 그때그때 누르는 필터만 여기에. 한 번 정해 두는 '내 조건'은 위 회색 상자(CondLine)에 따로.
+// 칩마다 건수(책 14.4 질의 미리보기). 화면을 옮기면 비워진다.
+function FilterBar({ items, modes }) {
+  const { L, ui, setUi } = useApp();
+  const due = items.filter((it) => it.deadline && it.deadline >= L.T).length;
+  const fresh = items.filter((it) => L.isNew(it)).length;
   return (
-    <div className="sec-bar">
+    <div className="filter-bar" role="search">
       <input type="search" id="sec-q" className="sec-q" placeholder="이 분류에서 찾기" aria-label="이 분류에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
         onChange={(e) => setUi({ secQ: e.target.value })} />
-      <span className="sec-toggles">
-        {hasDue && <button className={"chip" + (ui.secOpen ? " on" : "")} aria-pressed={ui.secOpen} onClick={() => setUi({ secOpen: !ui.secOpen })}>마감 남은 것만</button>}
-        <button className={"chip" + (ui.secNew ? " on" : "")} aria-pressed={ui.secNew} onClick={() => setUi({ secNew: !ui.secNew })}>새 글만</button>
-      </span>
+      <div className="tagrow" role="group" aria-label="거르기">
+        {modes}
+        {due > 0 && <button className={"chip" + (ui.secOpen ? " on" : "")} aria-pressed={ui.secOpen} data-f="open" onClick={() => setUi({ secOpen: !ui.secOpen })}>마감 남은 것만<span className="n">{due}</span></button>}
+        {fresh > 0 && <button className={"chip" + (ui.secNew ? " on" : "")} aria-pressed={ui.secNew} data-f="new" onClick={() => setUi({ secNew: !ui.secNew })}>새 글만<span className="n">{fresh}</span></button>}
+      </div>
     </div>
   );
 }
 
+// 장학 목록: 내 해당 → 조건 확인 필요 → (전체일 때) 해당 안 됨. 묶음 안 순서는 그대로 (책 7.5.2 분할 메뉴, F18)
+function ScholList({ items }) {
+  const { L, ui } = useApp();
+  const shown = L.secActive(ui) ? items.filter(L.secFilter(ui)) : items;
+  const g = { yes: [], unk: [], no: [] };
+  for (const it of shown) { const st = L.elig(it).state; (st === "yes" ? g.yes : st === "no" ? g.no : g.unk).push(it); }
+  const grp = (k, title, sub, arr) => arr.length > 0 && (
+    <div key={k} className="grp">
+      <h3 className="grp-h">{title} <span className="n">{arr.length}</span>{sub && <small>{sub}</small>}</h3>
+      <ul className="items">{L.pinBm(arr).map((it) => <ItemRow key={it.id} it={it} catId="scholar" noElig />)}</ul>
+    </div>
+  );
+  if (!shown.length) return L.secActive(ui) ? <NoMatch /> : <p className="empty">지금 보여 줄 장학 글이 없어요.</p>;
+  return <>{grp("yes", "내 해당", "조건이 다 맞아요", g.yes)}{grp("unk", "조건 확인 필요", "내 정보가 모자라거나 공고문에서 조건을 다 읽지 못했어요", g.unk)}{grp("no", "해당 안 됨", "내 조건과 안 맞아요", g.no)}</>;
+}
+
 export function ListView({ id }) {
-  const { D, L, P } = useApp();
+  const { L, P, update } = useApp();
   if (id === "dept") {
-    return (<><Header /><Catbar current="c-dept" /><Back><h2>내 학과</h2><SecBar items={L.deptItems()} /></Back><div className="stack"><section className="card main"><DeptBlock limit={999} full /></section></div><Footer /></>);
+    const items = L.deptItems();
+    return (<><Header /><Catbar current="c-dept" />
+      <PageHead title="내 학과" desc={(deptBoardsName(L) || "고른 학과") + " 글을 졸업·장학·취업 같은 종류로 나눠 모았어요"} />
+      <FilterBar items={items} />
+      <div className="list-card"><DeptBlock limit={999} full /></div><Footer /></>);
   }
-  let title, items, extra = null, cat = null;
-  if (id === "kw") { title = "내 키워드 · " + P.kwIn.join(", "); items = L.kwItems(); }
+  let title, desc, items, body, cat = null, top = null, modes = null;
+  if (id === "kw") { title = "내 키워드"; desc = P.kwIn.join(", ") + " 이(가) 제목에 든 글"; items = L.kwItems(); }
   else {
     cat = L.catById(id); if (!cat) { location.hash = "home"; return null; }
-    title = cat.label; items = L.catItems(cat); extra = <p className="why">{cat.desc}</p>;
-    // 장학: 내 조건(소득분위·평점·학년·학적)으로 바로 거르고, 조건이 안 맞아 숨긴 글도 '전체'에서 본다 (12/1)
-    if (id === "scholar") {
-      const all = L.catItemsAll(cat);
-      extra = <>{extra}<ScholFilter items={all} /></>;
-      items = all.filter(scholPick(L, P));
-    }
+    title = cat.label; desc = cat.desc; items = L.catItems(cat);
   }
+  if (id === "scholar") {
+    const all = L.catItemsAll(cat);
+    const n = { yes: 0, fit: 0, all: all.length };
+    for (const it of all) { const st = L.elig(it).state; if (st === "yes") n.yes++; if (st !== "no") n.fit++; }
+    const mode = P.scholMode || "fit";
+    modes = [["yes", "내 해당만", n.yes], ["fit", "내 해당 + 조건 확인", n.fit], ["all", "전체", n.all]].map(([k, l, c]) => (
+      <button key={k} className={"chip mode" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{l}<span className="n">{c}</span></button>));
+    items = all.filter(scholPick(L, P));
+    top = <CondLine />;
+    body = <><ScholList items={items} />{mode !== "all" && n.all > n.fit && <p className="hint list-hint">내 조건과 안 맞는 {n.all - n.fit}건은 ‘전체’에서 보여요.</p>}</>;
+  } else body = <CatBlock cat={cat} items={items} limit={999} catId={id} full />;
   return (
     <>
       <Header /><Catbar current={"c-" + id} />
-      <Back><h2>{title}</h2><SecBar items={items} /></Back>{extra}
-      <LinkCards catId={id} full />
-      <div className="list-card">{D.cfg.cat_links && D.cfg.cat_links[id] && <h3 className="edu-h">{D.cfg.cat_links[id].list_title}</h3>}<CatBlock cat={cat} items={items} limit={999} catId={id} full /></div>
+      <PageHead title={title} desc={desc} />
+      {top}
+      <FilterBar items={items} modes={modes} />
+      <div className="list-card">{body}</div>
+      <PortalLinks catId={id} />
       <Footer />
     </>
   );
@@ -137,7 +172,7 @@ export function MealView() {
   return (
     <>
       <Header /><Catbar current="c-meal" />
-      <Back><h2>학식 · {mdw(L.T)}</h2></Back>
+      <PageHead title="학식" desc={`아라·사라캠퍼스 식당 식단 · ${mdw(L.T)}`} />
       <MealPage />
       <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 시간에 맞춰 열려요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
       <Footer />
@@ -167,7 +202,7 @@ export function SearchView() {
   return (
     <>
       <Header /><Catbar current="search" />
-      <Back><h2>검색</h2></Back>
+      <PageHead title="검색" desc="모은 글 전부와 학사일정에서 찾아요 (숨긴 글 포함)" />
       <div className="list-card">
         <input type="search" id="search-q" className="search-q" placeholder="찾을 낱말 (예: 근로장학)" value={q} autoComplete="off" enterKeyHint="search" autoFocus
           onChange={(e) => setUi({ searchQ: e.target.value })} />

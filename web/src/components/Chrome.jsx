@@ -75,7 +75,7 @@ export function StaleNote() {
   const h = (Date.now() - new Date(last).getTime()) / 3600000;
   if (!(h > 12)) return null;
   const ago = h >= 48 ? Math.floor(h / 24) + "일" : Math.floor(h) + "시간";
-  return <p className="stale-note big" role="alert"><b>학교 공지가 {ago}째 갱신되지 않았어요</b> (마지막 {md(last)} {last.slice(11, 16)}). 그 뒤에 올라온 학교·학과 공지는 아직 여기 없어요. 급한 건 <a href="https://www.jejunu.ac.kr/" target="_blank" rel="noopener">학교 홈페이지</a>에서 확인해 주세요.</p>;
+  return <p className="stale-note" role="alert"><b>학교 공지를 {ago}째 못 가져왔어요</b> ({md(last)} {last.slice(11, 16)} 뒤 글은 아직 없어요) · <a href="https://www.jejunu.ac.kr/" target="_blank" rel="noopener">학교 홈페이지</a></p>;
 }
 
 export function Footer() {
@@ -85,7 +85,7 @@ export function Footer() {
   const at = (iso) => (iso ? `${md(iso)} ${iso.slice(11, 16)}` : "아직 없음");
   return (
     <footer className="foot">
-      <span>제주대학교 공식 서비스가 아닙니다. 글 제목과 날짜만 모으고, 내용은 모두 원문 게시판 링크로 봅니다.</span>
+      <span>제주대학교 공식 서비스가 아닙니다. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판 링크로 봅니다. 마감은 원문에서 꼭 확인하세요.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
       <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${s.name} ${at(s.updated)}`).join(" · ")}</span>
       <span className="sub-links">친구에게: <button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>이 사이트 보내기</button>{shareMsg && <> · {shareMsg}</>}</span>
@@ -95,5 +95,4 @@ export function Footer() {
   );
 }
 
-export const SampleNote = () => <p className="sample-note"><span className="pill">비공식</span>학교 게시판 제목·날짜만 모았어요. 마감은 원문에서 꼭 확인하세요.</p>;
 export const Back = ({ children }) => <div className="view-head"><a className="back" href="#home">← 홈</a>{children}</div>;

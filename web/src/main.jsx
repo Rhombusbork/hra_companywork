@@ -1,9 +1,8 @@
 import { ROOT } from "./lib/root.js";
 import { createRoot } from "react-dom/client";
-import "react-grid-layout/css/styles.css";
-import "react-resizable/css/styles.css";
 import "./app.css";
 import "./home.css";
+import "./h.css";
 import App from "./App.jsx";
 import { initMetrics } from "./lib/metrics.js";
 
