@@ -6,7 +6,7 @@
   "description": "제주대 모아보기 화면 (React). npm run build 하면 ../site 에 index.html 과 assets/ 가 나온다",
   "scripts": {
     "dev": "vite",
-    "build": "node -e \"require('fs').rmSync('../site/assets',{recursive:true,force:true})\" && vite build"
+    "build": "vite build"
   },
   "dependencies": {
     "react": "19.2.9",
