@@ -72,6 +72,22 @@ def main():
         res.append((f"F12 검색창 테두리 대비 {r:.2f}:1 ≥ 3 (WCAG 1.4.11)", r >= 3))
         pg.goto(G + "#setup"); pg.wait_for_timeout(600)
         res.append(("F16 설정이 부분으로 나뉨 (목차 6개, 한 부분만 보임)", pg.locator(".sn-item").count() == 6 and pg.locator(".setup-body > h2").count() == 1))
+        # 12/3 사용자 캡처: 1호관(메뉴판 보기 줄이 붙는 식당)에서 학식 메뉴 상자가 잘리지 않음 (다크 모드)
+        pg.emulate_media(color_scheme="dark")
+        pg.evaluate('() => { const k="jnu-moa-prefs-v1"; const p=JSON.parse(localStorage.getItem(k)); p.rest=["one"]; p.home=null; localStorage.setItem(k, JSON.stringify(p)); }')
+        pg.goto(G + "#home"); pg.reload(); pg.wait_for_timeout(1500)
+        ok = pg.evaluate("""() => { const t = document.querySelector('.tile-meal').getBoundingClientRect(); const bx = document.querySelector('.t-meal .mb-box');
+          return !!bx && bx.scrollHeight <= bx.clientHeight + 1 && bx.getBoundingClientRect().bottom <= t.bottom; }""")
+        res.append(("1호관 학식 칸: 메뉴 상자가 잘리지 않음 (다크)", ok))
+        pg.emulate_media(color_scheme="light")
+        # 12/3 사용자 PC 캡처: 다른 판에서 저장된 배치가 남은 브라우저에서도 g 배치로, 글 목록 칸에 큰 빈 곳 없음
+        pg.evaluate('() => { const k="jnu-moa-prefs-v1"; const p=JSON.parse(localStorage.getItem(k)); p.home={hidden:[],look:{},layouts:{lg:[{i:"count",x:0,y:0,w:1,h:3},{i:"c-haksa",x:1,y:0,w:2,h:8}],sm:[{i:"count",x:0,y:0,w:1,h:3},{i:"c-haksa",x:0,y:3,w:2,h:12}]}}; localStorage.setItem(k, JSON.stringify(p)); }')
+        pg.reload(); pg.wait_for_timeout(2000)
+        res.append(("다른 판 배치가 남아 있어도 '이번 주 마감 수' 칸 없음", pg.locator(".g-item[data-id=count]").count() == 0))
+        slack = pg.evaluate("""() => [...document.querySelectorAll('.g-item[data-id]')].filter((g) => g.querySelector('.is-list, .t-schol')).map((g) => {
+          const t = g.querySelector('.b-tile'); const end = [...t.querySelectorAll('.items > li:not(.clipped), .more-link, .card-head, .tagrow, .edu')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+          return [g.dataset.id, Math.round(t.getBoundingClientRect().bottom - end)]; }).filter((x) => x[1] > 70)""")
+        res.append((f"글 목록 칸 아래 빈 곳 70px 이하 (한 줄 52 + 아래 여백 17) {slack or ''}", not slack))
         res.append(("JS 오류 없음 (390)", not errs))
         ctx.close()
         for w in [360, 768, 1280]:
