@@ -65,18 +65,20 @@ export function MealBoard({ day, compact, hPx }) {
             {(() => { const o = openState(fav, info.slot, iso === L.T); return o ? <span className={"mb-open" + (o.open ? " on" : "")}>{o.label}</span> : null; })()}
             <b className="mb-main">{menu[mi] || "메뉴 없음"}</b>
             {roomy && menu.length > 1 && <p className="mb-rest-list">{menu.filter((_, i) => i !== mi).join(" , ")}</p>}
-            {(info.tags.length > 0 || link) && (
+            {(info.tags.length > 0 || link || (compact && notice)) && (
               <p className="mb-tags">
                 {info.tags.filter((t) => t !== "인스타").map((t) => <em key={t} className="mt-tag">{t === "천원" ? "천원의 아침밥" : t}</em>)}
                 {link && <a className="meal-src" href={link.href} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>{link.label}</a>}
+                {/* 12/3: 홈 칸에서는 '메뉴판 보기'를 메뉴 상자 안에 (칸 아래 줄로 두면 칸 밖으로 밀려 잘림) */}
+                {compact && notice && <button className="btn link mb-board" onClick={(e) => { e.stopPropagation(); setBoard(true); }}>메뉴판 보기</button>}
               </p>
             )}
             {m.note && !/천원|인스타/.test(m.note) && <small className="mb-note">{m.note}</small>}
           </div>
-          {(lateSlots || notice) && (
+          {(lateSlots || (notice && !compact)) && (
             <p className="mb-later">
               {lateSlots && <>점심·저녁은 그날 인스타에 올라와요.{" "}</>}
-              {notice && <button className="btn link mb-board" onClick={(e) => { e.stopPropagation(); setBoard(true); }}>메뉴판 보기</button>}{" "}
+              {notice && !compact && <button className="btn link mb-board" onClick={(e) => { e.stopPropagation(); setBoard(true); }}>메뉴판 보기</button>}{" "}
               {lateSlots && <a href={r.link_insta} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>인스타 ↗</a>}
             </p>
           )}

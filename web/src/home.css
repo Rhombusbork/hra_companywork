@@ -537,3 +537,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .t-list h3.clipped { display: none; }
 .t-schol h3 + ul.items ~ ul.items, .t-schol ul.items ~ ul.items { flex-shrink: 1000; }
 .t-schol ul.items ~ h3 { flex-shrink: 0; }
+/* 12/3 사용자 캡처: 1호관처럼 '메뉴판 보기' 줄이 붙는 식당에서 메뉴 상자가 눌려 반쯤 잘림 → 메뉴 상자는 줄지 않고, 모자라면 아래 줄이 먼저 */
+.t-meal .mb-box { flex-shrink: 0; }
+.t-meal .mb-later { flex-shrink: 1; min-height: 0; overflow: hidden; margin-top: 0; }
+.mb-tags .mb-board { padding: 0; height: auto; font-size: 12px; font-weight: 700; color: var(--accent); }
