@@ -542,3 +542,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .t-meal .mb-later { flex-shrink: 1; min-height: 0; overflow: hidden; margin-top: 0; }
 .mb-tags .mb-board { padding: 0; height: auto; font-size: 12px; font-weight: 700; color: var(--accent); }
 .t-meal .mb-tags { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+/* 12/3 다시: 칸 높이를 줄 단위로 올림한 자투리는 칸 맨 아래로 ("모두 보기"는 글 바로 아래) */
+.t-list .more-link { margin-top: 0; }
+/* 오늘·달력 칸: 일정 글이 칸 밖으로 겹치지 않게 */
+.ct-ev { min-width: 0; overflow: hidden; }
+.ct-ev li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }

@@ -41,7 +41,7 @@ export function CalTile({ hPx }) {
           <button className="ct-day mono" onClick={() => goDay(t)} aria-label={`${m}월 ${d}일 일정 보기`}>{d}</button>
           <span className="ct-sub">오늘 마감 <b>{todayDue}</b> · 이번 주 <b>{soon.length}</b></span>
           <ul className="ct-ev">
-            {todayEv.length ? todayEv.slice(0, 2).map((e, i) => (
+            {todayEv.length ? todayEv.slice(0, 1).map((e, i) => (
               <li key={i} className={"k-" + e.kind}><b>{KIND_LBL[e.kind]}</b><span>{e.title.replace(/^\[예시\]\s*/, "")}</span></li>
             )) : <li className="none"><span>오늘 일정 없음</span></li>}
           </ul>
@@ -256,7 +256,7 @@ export function ScholTile({ hPx, full }) {
   for (const it of all) groups[L.elig(it).state].push(it);
   const unk = [...groups.unknown, ...groups.none];
   const why = (it) => L.elig(it).rows.filter((r) => WHY_KEYS.includes(r.k));
-  const limit = 99;   // g 판: 칸에 들어가는 만큼 다 놓고, 넘치는 줄은 홈의 clipRows 가 통째로 숨긴다
+  const limit = full ? 99 : 4;   // g 판: 홈 칸엔 4건까지 (신청 가능 먼저), 칸 높이는 내용에 맞춤
   let left = limit;
   const take = (arr) => { const out = arr.slice(0, Math.max(0, left)); left -= out.length; return out; };
   const yesShown = take(groups.yes), unkShown = take(unk);
@@ -284,8 +284,7 @@ export function MoreLink({ href, text }) {
 
 export function NextTile({ hPx }) {
   const { L, openItem } = useApp();
-  const n = Math.max(1, Math.floor((hPx - 60) / 41));
-  const next = L.soonList().slice(1, 1 + n);
+  const next = L.soonList().slice(1, 4);   // g 판: 3건 고정 (칸 높이는 내용에 맞춤)
   return (
     <div className="t-next">
       <div className="b-head"><span className="b-k">그다음 마감</span></div>
@@ -435,10 +434,10 @@ export function CatBlock({ cat, items: allItems, limit, catId, title, sub, href,
 }
 
 // 칸 높이에 들어가는 글 수. 홈이 앞 칸에 나온 글을 뒤 칸에서 빼는 데도 쓴다
+// g 판 (12/3 다시): 칸 높이로 글 수를 정하지 않고 칸마다 정해 둔 수만큼. 칸 높이는 홈이 내용에 맞춘다 (빈 공간 없게)
 export function tileLimit(w, hPx, L) {
-  if (w.id === "dept") return listLimit(hPx, L.myBoards().length ? 150 : 90);
-  if (w.id === "kw") return listLimit(hPx, 80);
-  if (w.cat) return listLimit(hPx, w.cat.chips ? 130 : 80);
+  if (w.id === "dept") return 5;
+  if (w.id === "kw" || w.cat) return 3;
   return 0;
 }
 

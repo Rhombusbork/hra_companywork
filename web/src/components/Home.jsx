@@ -16,6 +16,23 @@ import { track, variant, me, setMe } from "../lib/metrics.js";
 const RGL = WidthProvider(Responsive);
 
 // g 판 (피드백 F4): 칸 높이에 다 안 들어가는 글 줄은 반쯤 잘려 보이지 않게 통째로 숨긴다
+// 칸 내용의 원래 높이 (칸 높이와 상관없이): 세로로 쌓인 자식 높이 + 사이 간격 + 안쪽 여백
+function stackH(el) {
+  const cs = getComputedStyle(el);
+  const kids = [...el.children].filter((k) => { const c = getComputedStyle(k); return c.display !== "none" && c.position !== "absolute" && c.position !== "fixed"; });
+  if (!kids.length) return el.scrollHeight;
+  const gap = parseFloat(cs.rowGap) || 0;
+  let s = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + gap * (kids.length - 1);
+  for (const k of kids) {
+    const kc = getComputedStyle(k);
+    const h = k.matches("ul.items") ? [...k.children].reduce((a, li) => a + li.offsetHeight, 0) : k.matches(".t-list, .t-meal") ? stackH(k) : k.offsetHeight;
+    s += h + (parseFloat(kc.marginBottom) || 0) + (k.matches(".more-link") ? 0 : parseFloat(kc.marginTop) || 0);
+  }
+  return s;
+}
+const naturalH = (tile) => { if (!tile) return 0; const cs = getComputedStyle(tile); return parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2 + stackH(tile.firstElementChild || tile); };
+const rowsFor = (h) => Math.max(2, Math.ceil((h + GAP + 2) / (ROW + GAP)));
+
 function clipRows(root) {
   if (!root) return;
   root.querySelectorAll(".t-list .items").forEach((ul) => {
@@ -142,7 +159,15 @@ export function Home() {
   const home = P.home || { layouts: null, hidden: [], look: {} };
 
   const widgets = useMemo(() => catalog(D, P, L), [D, P, L]);
-  const layouts = useMemo(() => mergedLayouts(widgets, home.layouts, home.hidden), [widgets, home.layouts, home.hidden]);
+  // g 판 (12/3 다시): 배치는 g 판 것만 (layoutsG). 같은 브라우저에서 다른 판을 쓰며 저장된 배치를 읽지 않는다.
+  // 칸 높이는 내용에 맞춘다(fit). 사용자가 편집에서 크기를 바꾼 칸(manualG)만 그 크기를 지킨다
+  const [fit, setFit] = useState({});
+  const manual = home.manualG || [];
+  const base = useMemo(() => mergedLayouts(widgets, home.layoutsG, home.hidden), [widgets, home.layoutsG, home.hidden]);
+  const layouts = useMemo(() => Object.fromEntries(Object.entries(base).map(([b, ls]) => [b, ls.map((l) => {
+    const f = fit[b] && fit[b][l.i];
+    return f && !manual.includes(l.i) ? { ...l, h: f, minH: Math.min(l.minH || 1, f) } : l;
+  })])), [base, fit, manual]);
   const shown = widgets.filter((w) => !home.hidden.includes(w.id));
   const hiddenW = widgets.filter((w) => home.hidden.includes(w.id));
   const cur = layouts[bp] || [];
@@ -163,19 +188,20 @@ export function Home() {
     return out;
   }, [L, shown, cur, bp]);
 
-  const saveLayouts = (all) => update((p) => { p.home = { ...p.home, layouts: strip(all) }; });
+  const saveLayouts = (all, resized) => update((p) => { p.home = { ...p.home, layoutsG: strip(all), manualG: resized ? [...new Set([...(p.home.manualG || []), resized])] : p.home.manualG || [] }; });
   // 사용자가 끌기·크기 바꾸기를 마쳤을 때만 저장한다 (화면이 스스로 다시 맞출 때는 저장하지 않음 → '기본으로'가 유지됨)
   const onStop = (layout) => saveLayouts({ ...layouts, [bp]: layout });
+  const onResize = (layout, old, now) => saveLayouts({ ...layouts, [bp]: layout }, now.i);
 
   const setSize = (id, s) => {
     const all = { ...layouts };
     all[bp] = all[bp].map((l) => (l.i === id ? { ...l, w: Math.min(s.w, COLS[bp]), h: s.h } : l));
-    saveLayouts(all); setMenu(null);
+    saveLayouts(all, id); setMenu(null);
   };
   const hide = (id) => { update((p) => { p.home = { ...p.home, hidden: [...new Set([...(p.home.hidden || []), id])] }; }); setMenu(null); };
   const unhide = (id) => update((p) => { p.home = { ...p.home, hidden: (p.home.hidden || []).filter((x) => x !== id) }; });
   const setLook = (id, k, v) => update((p) => { const look = { ...(p.home.look || {}) }; look[id] = { ...(look[id] || {}), [k]: v }; p.home = { ...p.home, look }; });
-  const reset = () => { update((p) => { p.home = { layouts: null, hidden: ["count"], look: {} }; }); setMenu(null); };
+  const reset = () => { update((p) => { p.home = { ...p.home, layoutsG: null, manualG: [], hidden: ["count"], look: {} }; }); setMenu(null); };
 
   // 칸을 길게 누르면 편집 모드 (아이폰처럼)
   const press = useRef(null);
@@ -202,7 +228,13 @@ export function Home() {
   const gridRef = useRef(null);
   useLayoutEffect(() => {
     const el = gridRef.current; if (!el) return;
-    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => clipRows(el)); };
+    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      clipRows(el);
+      if (editing) return;
+      const want = {};
+      el.querySelectorAll(".g-item[data-id]").forEach((g) => { if (g.querySelector(".b-tile.is-list, .t-schol") || g.dataset.id === "next") want[g.dataset.id] = rowsFor(naturalH(g.querySelector(".b-tile"))); });
+      setFit((f) => { const cur = f[bp] || {}; return Object.keys(want).some((k) => cur[k] !== want[k]) ? { ...f, [bp]: { ...cur, ...want } } : f; });
+    }); };
     run();
     const ro = new ResizeObserver(run); ro.observe(el);
     el.querySelectorAll(".b-tile").forEach((t) => ro.observe(t));
@@ -263,7 +295,7 @@ export function Home() {
           resizeHandles={["se"]}
           draggableCancel=".tile-ctl, .tile-menu"
           onDragStop={onStop}
-          onResizeStop={onStop}
+          onResizeStop={onResize}
           onBreakpointChange={(b) => setBp(b)}
           useCSSTransforms
         >
@@ -273,7 +305,7 @@ export function Home() {
             const tone = lk.tone === "auto" ? AUTO_TONE[w.id] || "white" : lk.tone;
             const list = w.id === "dept" || w.id === "kw" || !!w.cat;
             return (
-              <div key={w.id} className="g-item" onPointerDown={onDown} onPointerMove={cancelPress} onPointerUp={cancelPress} onPointerCancel={cancelPress}>
+              <div key={w.id} data-id={w.id} className="g-item" onPointerDown={onDown} onPointerMove={cancelPress} onPointerUp={cancelPress} onPointerCancel={cancelPress}>
                 <section className={`b-tile tile-${w.cat ? "cat" : w.id} tone-${tone} shape-${lk.shape}${list ? " is-list" : ""}${w.id === "dept" ? " is-main" : ""} w${l.w}`} aria-label={w.title}>
                   <TileBody w={w} hPx={px(l.h)} used={usedFor[w.id]} />
                 </section>
