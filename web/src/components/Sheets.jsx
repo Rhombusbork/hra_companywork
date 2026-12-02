@@ -63,11 +63,10 @@ export function DetailSheet({ id }) {
           <EligFact it={it} />
           <div><dt>첨부</dt><dd>{it.attachments && it.attachments.length ? <><ul className="att">{it.attachments.map((a, i) => <li key={i}>{a.name}</li>)}</ul><small>파일은 원문 게시판에서 받아요</small></> : "없음"}</dd></div>
         </dl>
-        <div className="ai-box"><b>AI 요약</b> · 다음 단계 기능이에요. 첨부(PDF·이미지)를 읽어 신청 기간, 대상, 제출 방법을 세 줄로 보여 줄 자리예요. 결과·명단·합격 글은 읽지 않아요.</div>
         {bm && !it.deadline && (
           <label className="bm-date">달력에 넣을 날짜 <input type="date" id={"shd-" + it.id} value={bm.date || ""} onChange={(e) => update((p) => { if (p.bm[it.id]) p.bm[it.id].date = e.target.value || null; })} /></label>
         )}
-        <div className="actions">
+        <div className="actions sheet-acts">
           <button className={"btn" + (bm ? " on" : "")} data-bm={it.id} aria-pressed={!!bm} onClick={() => toggleBm(it.id)}>{bm ? "★ 북마크함" : "☆ 북마크"}</button>
           <button className="btn" data-act="share" onClick={() => { track("share-item"); shareLink(it, setShareMsg); }}>공유</button>
           <a className="btn primary" href={it.url} target="_blank" rel="noopener" onClick={() => track("item-original")}>원문 열기 ↗</a>

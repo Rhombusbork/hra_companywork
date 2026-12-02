@@ -195,7 +195,7 @@ export function Home() {
       <div className={"edit-bar" + (editing ? " on" : "")}>
         {editing ? (
           <>
-            <span className="edit-msg">칸 위의 ↑ ↓ 로 순서를 바꾸고, − 로 숨겨요</span>
+            <span className="edit-msg">칸 위의 ↑ ↓ 로 순서를 바꾸고, ‘숨기기’로 감춰요</span>
             <span className="edit-acts">
               <span className="seg theme-seg" role="group" aria-label="화면 모드">
                 {[["light", "일반"], ["dark", "다크"]].map(([v, lbl]) => (
@@ -223,12 +223,11 @@ export function Home() {
           return (
             <div key={id} className={"hcell" + (w.wide ? " wide" : "")}>
               {editing && (
-                <div className="cell-ctl">
-                  <b>{w.title}</b>
+                <div className="cell-ctl" role="group" aria-label={w.title + " 칸 옮기기·숨기기"}>
                   <span>
                     <button className="icon-btn sq" aria-label={`${w.title} 위로`} disabled={i === 0} onClick={() => move(id, -1)}>↑</button>
                     <button className="icon-btn sq" aria-label={`${w.title} 아래로`} disabled={i === shownOrder.length - 1} onClick={() => move(id, 1)}>↓</button>
-                    <button className="icon-btn sq" aria-label={`${w.title} 숨기기`} onClick={() => hide(id)}><Minus /></button>
+                    <button className="btn cc-hide" aria-label={`${w.title} 숨기기`} onClick={() => hide(id)}><Minus /> 숨기기</button>
                   </span>
                 </div>
               )}

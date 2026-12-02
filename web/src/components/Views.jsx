@@ -99,15 +99,16 @@ function FilterBar({ items, modes }) {
   const { L, ui, setUi } = useApp();
   const due = items.filter((it) => it.deadline && it.deadline >= L.T).length;
   const fresh = items.filter((it) => L.isNew(it)).length;
+  const tog = (on, k, label, n, act) => <button className={"chip tog" + (on ? " on" : "")} aria-pressed={on} data-f={k} onClick={act}><span className="tk" aria-hidden="true">{on ? "✓" : "+"}</span>{label}<span className="n">{n}</span></button>;
   return (
     <div className="filter-bar" role="search">
       <input type="search" id="sec-q" className="sec-q" placeholder="이 분류에서 찾기" aria-label="이 분류에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
         onChange={(e) => setUi({ secQ: e.target.value })} />
-      <div className="tagrow" role="group" aria-label="거르기">
-        {modes}
-        {due > 0 && <button className={"chip" + (ui.secOpen ? " on" : "")} aria-pressed={ui.secOpen} data-f="open" onClick={() => setUi({ secOpen: !ui.secOpen })}>마감 남은 것만<span className="n">{due}</span></button>}
-        {fresh > 0 && <button className={"chip" + (ui.secNew ? " on" : "")} aria-pressed={ui.secNew} data-f="new" onClick={() => setUi({ secNew: !ui.secNew })}>새 글만<span className="n">{fresh}</span></button>}
-      </div>
+      {modes && <div className="fb-row"><span className="fb-k">보기</span>{modes}</div>}
+      {(due > 0 || fresh > 0) && <div className="fb-row"><span className="fb-k">거르기</span><span className="fb-tog" role="group" aria-label="거르기">
+        {due > 0 && tog(ui.secOpen, "open", "마감 남은 것만", due, () => setUi({ secOpen: !ui.secOpen }))}
+        {fresh > 0 && tog(ui.secNew, "new", "새 글만", fresh, () => setUi({ secNew: !ui.secNew }))}
+      </span></div>}
     </div>
   );
 }
@@ -144,12 +145,13 @@ export function ListView({ id }) {
     title = cat.label; desc = cat.desc; items = L.catItems(cat);
   }
   if (id === "scholar") {
-    const all = L.catItemsAll(cat);
+    // 홈 '내게 맞는 장학금' 칸과 같은 묶음 (장학 분류 글 + 소득·평점 조건이 있는 글, 마감 지난 글 뺌) → 두 곳의 숫자가 같다
+    const all = L.scholItems(true);
     const n = { yes: 0, fit: 0, all: all.length };
     for (const it of all) { const st = L.elig(it).state; if (st === "yes") n.yes++; if (st !== "no") n.fit++; }
     const mode = P.scholMode || "fit";
-    modes = [["yes", "내 해당만", n.yes], ["fit", "내 해당 + 조건 확인", n.fit], ["all", "전체", n.all]].map(([k, l, c]) => (
-      <button key={k} className={"chip mode" + (mode === k ? " on" : "")} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{l}<span className="n">{c}</span></button>));
+    modes = <span className="seg view-seg" role="group" aria-label="보기">{[["yes", "내 해당만", n.yes], ["fit", "내 해당 + 조건 확인", n.fit], ["all", "전체", n.all]].map(([k, l, c]) => (
+      <button key={k} className={mode === k ? "on" : ""} aria-pressed={mode === k} data-schol-mode={k} onClick={() => update((p) => { p.scholMode = k; })}>{l}<span className="n">{c}</span></button>))}</span>;
     items = all.filter(scholPick(L, P));
     top = <CondLine />;
     body = <><ScholList items={items} />{mode !== "all" && n.all > n.fit && <p className="hint list-hint">내 조건과 안 맞는 {n.all - n.fit}건은 ‘전체’에서 보여요.</p>}</>;
@@ -174,7 +176,7 @@ export function MealView() {
       <Header /><Catbar current="c-meal" />
       <PageHead title="학식" desc={`아라·사라캠퍼스 식당 식단 · ${mdw(L.T)}`} />
       <MealPage />
-      <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 시간에 맞춰 열려요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
+      <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 지금 시간에 맞는 것을 먼저 보여 줘요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
       <Footer />
     </>
   );

@@ -189,3 +189,67 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .set-body .more-me { padding: var(--s4) 0; }
 /* 분류 화면의 목록 상자·일정 칸도 홈 칸과 같은 테두리 (책 P12: 상자 모양 일관) */
 .list-card, .sched .card { border: 1px solid var(--hline); border-radius: 16px; }
+
+/* ===== 12/2 화면 점검 뒤 고침 ===== */
+
+/* 탭 줄: 옆으로 넘기지 않고 줄을 바꿔 다 보이게. 오른쪽 끝 탭 글자가 › 단추에 가려지던 것 없앰 */
+.catbar-wrap .catbar, .catbar { flex-wrap: wrap; overflow: visible; cursor: default; -webkit-mask-image: none; mask-image: none; row-gap: 6px; }
+.cat-arrow, .catbar-wrap::before, .catbar-wrap::after { display: none !important; }
+
+/* 칩 줄: 칸 테두리에서 칩 글자가 잘리지 않게 줄 바꿈 */
+.tagrow, .hcard .tagrow, .list-card .tagrow, .t-list .tagrow { flex-wrap: wrap; overflow: visible; margin: 0 0 var(--s3); padding: 0; }
+
+/* 분할 단추(하나만 고름): 고른 것이 흰 바탕에 묻히지 않게 진한 바탕 (설정·학식 날짜·장학 보기 모두) */
+.seg button.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+.seg button { color: var(--fg-2); }
+.seg { flex-wrap: wrap; }
+
+/* 거르기 줄: 보기(분할 단추) / 거르기(✓ 칩)를 줄과 이름으로 나눔 */
+.fb-row { display: flex; align-items: center; gap: 6px var(--s3); flex-wrap: wrap; }
+.fb-k { font-size: 13px; font-weight: 700; color: var(--muted); min-width: 3.2em; }
+.fb-tog { display: flex; gap: 6px; flex-wrap: wrap; }
+.view-seg button { height: 36px; padding: 0 12px; font-size: 13.5px; }
+.view-seg .n, .chip.tog .n { font: 600 12px var(--mono); opacity: .7; margin-left: 5px; }
+.chip.tog { display: inline-flex; align-items: center; padding: 6px 12px; font-size: 13.5px; }
+.chip.tog .tk { font-size: 12px; margin-right: 5px; width: .9em; text-align: center; }
+
+/* 내 조건 입력: 칸 크기·높이를 하나로 */
+.cond-form select, .cond-form input { height: 40px; width: 9.5em; max-width: 100%; padding: 0 10px; font-size: 15px; border-radius: 10px; }
+.cond-form .chip.sm { height: 34px; padding: 0 12px; font-size: 13.5px; }
+.cf-v small { color: var(--muted); }
+
+/* 설정·처음 설정의 입력 칸 테두리도 3:1 이상 (기본 판은 #e6ebf1) */
+.elig-fields select, .elig-fields input[type="number"], .kw-add input, #link-out, textarea { border: 1.5px solid var(--field); border-radius: 10px; }
+.elig-fields select, .elig-fields input[type="number"] { height: 40px; padding: 0 10px; min-width: 9.5em; }
+
+/* 검색 화면 입력 칸: 기본 판은 테두리 없는 회색(!important) → 다른 입력 칸과 같게 */
+.search-q { background: var(--surface) !important; border: 1.5px solid var(--field) !important; height: 48px; font-size: 16px !important; }
+
+/* 설정·처음 설정의 한 줄(라벨 + 고르기): 넓은 화면은 라벨 열을 정해 단추가 라벨 바로 옆에, 좁은 화면은 라벨 아래에. 줄마다 들쭉날쭉하지 않게 */
+.set-body .row, .onb .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: center; justify-items: start; }
+@media (min-width: 620px) { .set-body .row, .onb .row { grid-template-columns: 15em minmax(0, 1fr); } }
+
+/* 설정 아래 단추 줄: 휴대폰에선 "이전·다음"만 (두 줄로 늘어나 내용을 가리지 않게) */
+.sb-short { display: none; }
+@media (max-width: 560px) { .sb-long { display: none; } .sb-short { display: inline; } .set-bar { flex-wrap: nowrap; } .set-bar .btn { padding: 0 14px; } }
+
+/* 처음 설정: 너무 넓지 않게, 아래 단추 줄은 바탕을 채우고 선으로 구분 (내용 위에 떠 보이지 않게) */
+.onb { max-width: 760px; margin: 0 auto; }
+.onb-actions { background: var(--bg); border-top: 1px solid var(--line-2); padding-top: 12px; }
+.elig-more > summary small { display: block; margin: 2px 0 0 1.2em; font-weight: 500; color: var(--muted); font-size: 13px; }
+
+/* 글 상세 창: '원문 열기' 단추 줄을 창 아래에 붙여 늘 보이게 */
+.sheet-acts { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); margin: var(--s4) -20px calc(-20px - env(safe-area-inset-bottom, 0px)); padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); z-index: 2; }
+@media (min-width: 720px) { .sheet-acts { bottom: calc(-1 * var(--s6)); margin: var(--s4) -28px calc(-1 * var(--s6)); padding: 14px 28px; } }
+
+/* 홈 편집 줄: 짙은 띠 대신 가벼운 점선 줄 + 단추만 */
+.cell-ctl { background: var(--surface-2); color: var(--fg); border: 1px dashed var(--field); justify-content: flex-end; padding: 4px; }
+.cell-ctl .icon-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--hline); }
+.cell-ctl .cc-hide { min-height: 36px; padding: 0 12px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--hline); }
+.cell-ctl .cc-hide svg { width: 14px; height: 14px; }
+/* 고른 상태는 어디서나 한 색 (남색 바탕 + 흰 글자): 탭·칩·분할 단추·학식 끼니 (책 P56 색 규칙 일관) */
+.mb-tabs button.on, .tagrow .chip.on, .hcard .chip.on, .list-card .chip.on, .chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* 주 단추는 어디서나 남색 하나 (처음 설정 '시작하기'·홈 편집 '완료'가 파랑이던 것) */
+.btn.primary, .onb-actions .btn.primary, .edit-acts .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* 설정 목차(휴대폰): 옆으로 넘기지 않고 줄 바꿈 (화면 끝에서 "5 키워드"가 잘리던 것) */
+@media (max-width: 859px) { .set-nav { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } .sn-item { padding: 7px 12px; font-size: 13.5px; } }

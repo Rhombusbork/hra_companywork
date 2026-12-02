@@ -294,8 +294,8 @@ export function SetupView() {
           </section>
           <div className="set-bar">
             <span className="grp-btns">
-              {i > 0 && <button className="btn" data-act="sec-prev" onClick={() => goSec(i - 1)}>← {SECS[i - 1].t}</button>}
-              {i < SECS.length - 1 && <button className="btn" data-act="sec-next" onClick={() => goSec(i + 1)}>{SECS[i + 1].t} →</button>}
+              {i > 0 && <button className="btn" data-act="sec-prev" aria-label={"이전: " + SECS[i - 1].t} onClick={() => goSec(i - 1)}>← <span className="sb-long">{SECS[i - 1].t}</span><span className="sb-short">이전</span></button>}
+              {i < SECS.length - 1 && <button className="btn" data-act="sec-next" aria-label={"다음: " + SECS[i + 1].t} onClick={() => goSec(i + 1)}><span className="sb-long">{SECS[i + 1].t}</span><span className="sb-short">다음</span> →</button>}
             </span>
             <button className="btn primary" data-act="save" onClick={saveSetup}>저장하고 홈으로</button>
           </div>

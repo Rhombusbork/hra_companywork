@@ -27,7 +27,7 @@ export function Onboarding() {
         <p className="onb-n mono">{step + 1} / 3</p>
         <h2>{STEPS[step].t}</h2>
         <p className="lead">{STEPS[step].lead}</p>
-        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 (선택) · 장학 중 내게 해당하는 것을 골라 줘요</summary><EligFields /></details></>}
+        {step === 0 && <><Step1 /><details className="elig-more"><summary>나의 조건 넣기 <small>선택 · 넣으면 장학 중 내게 해당하는 것을 골라 줘요</small></summary><EligFields /></details></>}
         {step === 1 && <PickStep />}
         {step === 2 && <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>}
         <div className="actions onb-actions">
