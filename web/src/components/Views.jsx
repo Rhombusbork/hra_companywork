@@ -2,7 +2,7 @@
 import { useApp } from "./ctx.js";
 import { Header, Catbar, Footer } from "./Chrome.jsx";
 import { ItemRow, AcadRow } from "./ItemRow.jsx";
-import { DeptBlock, CatBlock, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
+import { DeptBlock, CatBlock, CatChips, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
@@ -95,7 +95,7 @@ export function PageHead({ title, desc }) {
 
 // 거르기 줄 (F6): 그때그때 누르는 필터만 여기에. 한 번 정해 두는 '내 조건'은 위 회색 상자(CondLine)에 따로.
 // 칩마다 건수(책 14.4 질의 미리보기). 화면을 옮기면 비워진다.
-function FilterBar({ items, modes }) {
+function FilterBar({ items, modes, kinds }) {
   const { L, ui, setUi } = useApp();
   const due = items.filter((it) => it.deadline && it.deadline >= L.T).length;
   const fresh = items.filter((it) => L.isNew(it)).length;
@@ -105,6 +105,7 @@ function FilterBar({ items, modes }) {
       <input type="search" id="sec-q" className="sec-q" placeholder="이 분류에서 찾기" aria-label="이 분류에서 찾기" value={ui.secQ} autoComplete="off" enterKeyHint="search"
         onChange={(e) => setUi({ secQ: e.target.value })} />
       {modes && <div className="fb-row"><span className="fb-k">보기</span>{modes}</div>}
+      {kinds && <div className="fb-row fb-kinds"><span className="fb-k">종류</span>{kinds}</div>}
       {(due > 0 || fresh > 0) && <div className="fb-row"><span className="fb-k">거르기</span><span className="fb-tog" role="group" aria-label="거르기">
         {due > 0 && tog(ui.secOpen, "open", "마감 남은 것만", due, () => setUi({ secOpen: !ui.secOpen }))}
         {fresh > 0 && tog(ui.secNew, "new", "새 글만", fresh, () => setUi({ secNew: !ui.secNew }))}
@@ -126,15 +127,15 @@ function ScholList({ items }) {
     </div>
   );
   if (!shown.length) return L.secActive(ui) ? <NoMatch /> : <p className="empty">지금 보여 줄 장학 글이 없어요.</p>;
-  return <>{grp("yes", "내 해당", "조건이 다 맞아요", g.yes)}{grp("unk", "조건 확인 필요", "내 정보가 모자라거나 공고문에서 조건을 다 읽지 못했어요", g.unk)}{grp("no", "해당 안 됨", "내 조건과 안 맞아요", g.no)}</>;
+  return <>{grp("yes", "내 해당", "조건이 다 맞아요", g.yes)}{grp("unk", "조건 확인 필요", "✓ 내 조건과 맞음 · ? 내 정보가 없어 아직 모름. 조건을 넣으면 ?가 줄어요", g.unk)}{grp("no", "해당 안 됨", "내 조건과 안 맞아요", g.no)}</>;
 }
 
 export function ListView({ id }) {
-  const { L, P, update } = useApp();
+  const { D, L, P, update, ui } = useApp();
   if (id === "dept") {
     const items = L.deptItems();
     return (<><Header /><Catbar current="c-dept" />
-      <PageHead title="내 학과" desc={(deptBoardsName(L) || "고른 학과") + " 글을 졸업·장학·취업 같은 종류로 나눠 모았어요"} />
+      <PageHead title="내 학과" desc={(deptBoardsName(L, D) || "고른 학과") + " 글을 졸업·장학·취업 같은 종류로 나눠 모았어요"} />
       <FilterBar items={items} />
       <div className="list-card"><DeptBlock limit={999} full /></div><Footer /></>);
   }
@@ -155,13 +156,15 @@ export function ListView({ id }) {
     items = all.filter(scholPick(L, P));
     top = <CondLine />;
     body = <><ScholList items={items} />{mode !== "all" && n.all > n.fit && <p className="hint list-hint">내 조건과 안 맞는 {n.all - n.fit}건은 ‘전체’에서 보여요.</p>}</>;
-  } else body = <CatBlock cat={cat} items={items} limit={999} catId={id} full />;
+  } else body = <CatBlock cat={cat} items={items} limit={999} catId={id} full noChips />;
+  // 분류 종류 칩도 '보기'처럼 목록 상자 밖 거르기 줄에 (12/2 밤: 장학은 밖, 프로그램은 상자 안이라 자리가 달랐다)
+  const kinds = cat && cat.chips ? <CatChips cat={cat} items={L.secActive(ui) ? items.filter(L.secFilter(ui)) : items} /> : null;
   return (
     <>
       <Header /><Catbar current={"c-" + id} />
       <PageHead title={title} desc={desc} />
       {top}
-      <FilterBar items={items} modes={modes} />
+      <FilterBar items={items} modes={modes} kinds={kinds} />
       <div className="list-card">{body}</div>
       <PortalLinks catId={id} />
       <Footer />
@@ -170,11 +173,10 @@ export function ListView({ id }) {
 }
 
 export function MealView() {
-  const { L } = useApp();
   return (
     <>
       <Header /><Catbar current="c-meal" />
-      <PageHead title="학식" desc={`아라·사라캠퍼스 식당 식단 · ${mdw(L.T)}`} />
+      <PageHead title="학식" desc="아라·사라캠퍼스 식당 식단. 아래에서 날짜를 넘겨 봐요" />
       <MealPage />
       <p className="hint" style={{ margin: "12px 4px 0" }}>식당을 누르면 홈의 ‘오늘 학식’ 칸에도 그 식당이 떠요. 끼니는 지금 시간에 맞는 것을 먼저 보여 줘요 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁).</p>
       <Footer />

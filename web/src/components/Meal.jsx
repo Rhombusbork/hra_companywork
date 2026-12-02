@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx.js";
 import { mealInfo, cleanMenu, defaultMealIndex, mealLink, mealStartDay, mainIndex, openState, HOURS, slotNow } from "../lib/meals.js";
-import { mdw, WD } from "../lib/util.js";
+import { mdw, WD, diffDays } from "../lib/util.js";
 
 export function useFavRest() {
   const { D, P, update } = useApp();
@@ -13,7 +13,7 @@ export function useFavRest() {
   return { list, fav, setFav };
 }
 
-export function MealBoard({ day, compact, hPx }) {
+export function MealBoard({ day, compact, hPx, noRestPick }) {
   const { D, L } = useApp();
   const { list, fav, setFav } = useFavRest();
   const r = fav && D.meals.restaurants[fav];
@@ -39,7 +39,7 @@ export function MealBoard({ day, compact, hPx }) {
   if (!list.length) return <p className="empty">설정에서 학식 식당을 골라 주세요.</p>;
   return (
     <div className={"mealb" + (compact ? " compact" : "")}>
-      <div className="mb-rest">
+      {!noRestPick && <div className="mb-rest">
         {compact ? (
           <label className="mb-select">
             <span className="sr">식당</span>
@@ -52,7 +52,8 @@ export function MealBoard({ day, compact, hPx }) {
             {list.map((id) => <button key={id} role="tab" aria-selected={id === fav} className={id === fav ? "on" : ""} onClick={() => setFav(id)}>{D.meals.restaurants[id].label}</button>)}
           </div>
         )}
-      </div>
+      </div>}
+      {noRestPick && r && <h3 className="mg-h mb-picked">{r.label} 식단</h3>}
       {meals.length ? (
         <>
           <div className="mb-tabs" role="tablist" aria-label="끼니">
@@ -160,13 +161,14 @@ export function MealPage() {
       <div className="mp-date">
         <span className="mp-ym mono">{y}.{m}</span>
         <button className="mp-nav" aria-label="이전 날" disabled={!prev} onClick={() => prev && setDay(prev)}>‹</button>
-        <b className="mp-d">{+day.slice(8)}<small>({WD[new Date(day + "T12:00:00Z").getUTCDay()]})</small></b>
+        <b className="mp-d">{+day.slice(8)}<small>({WD[new Date(day + "T12:00:00Z").getUTCDay()]})</small>{day !== L.T && <em className="mp-rel">{diffDays(day, L.T) === 1 ? "내일" : diffDays(day, L.T) === -1 ? "어제" : ""}</em>}</b>
         <button className="mp-nav" aria-label="다음 날" disabled={!next} onClick={() => next && setDay(next)}>›</button>
         {day !== L.T && <button className="btn link" onClick={() => setDay(L.T)}>오늘</button>}
         {r && <a className="mp-src" href={r.source} target="_blank" rel="noopener">원문</a>}
       </div>
-      {list.length > 1 && <><h3 className="mg-h">식당 한눈에</h3><MealGlance day={day} /></>}
-      <MealBoard day={day} />
+      {/* 식당 고르기는 '식당 한눈에' 한 곳에서만 (12/2 밤: 한눈에 목록과 식당 단추 줄이 같은 일을 두 번) */}
+      {list.length > 1 && <><h3 className="mg-h">식당 한눈에 <small>누르면 아래에 그 식당 식단</small></h3><MealGlance day={day} /></>}
+      <MealBoard day={day} noRestPick={list.length > 1} />
       {r && HOURS[fav] && <small className="mg-hours">{r.label} 운영 시간: {HOURS[fav].note}</small>}
     </section>
   );

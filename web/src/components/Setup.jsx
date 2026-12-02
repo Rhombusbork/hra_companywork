@@ -39,14 +39,14 @@ function DeptPicker({ which }) {
     <>
       <input type="search" id={"dept-q-" + which} placeholder="학과 이름이나 초성 (예: 약학, ㄱㅇ)" value={q} autoComplete="off" enterKeyHint="done" aria-label="학과 찾기"
         onChange={(e) => setUi({ [key]: e.target.value })} onKeyDown={onKey} />
-      {!showList && <p className="hint dept-hint">학과 이름을 쓰면 바로 찾아 줘요. <button className="btn link inline" data-act="dept-all" onClick={() => setAll(true)}>전체 목록 보기</button></p>}
+      {!showList && <p className="hint dept-hint">학과 이름을 쓰면 바로 찾아 줘요. ‘학과 공지 모음’이 붙은 학과는 학과 게시판 글까지 모아요. <button className="btn link inline" data-act="dept-all" onClick={() => setAll(true)}>전체 목록 보기</button></p>}
       {showList && <div className="dept-list">
         {Object.keys(groups).length ? Object.entries(groups).map(([col, ds]) => (
           <div key={col} className="dept-group-wrap">
             <div className="dept-group">{col}</div>
             {ds.map((d) => (
               <button key={d.id} className="dept-opt" data-pick={which} data-id={d.id} disabled={taken.has(d.id)} onClick={() => pick(d.id)}>
-                {d.name}{got.has(d.board) && <> <small className="got">게시판 모음</small></>}{taken.has(d.id) && " · 선택함"}
+                {d.name}{got.has(d.board) && <> <small className="got" title="이 학과는 학과 게시판 글도 모아 보여 줘요">학과 공지 모음</small></>}{taken.has(d.id) && " · 선택함"}
               </button>
             ))}
           </div>
@@ -69,7 +69,7 @@ function DeptFields({ requiredMain }) {
   return (
     <>
       <div className="field">
-        <div className="lbl">주전공 {requiredMain && <span className="req">필수</span>}</div>
+        <div className="lbl">주전공 {requiredMain && <span className="req">추천</span>}</div>
         {main ? <div className="picked"><span className="chip on">{main.college} · {main.name}<button data-unpick={main.id} aria-label="주전공 지우기" onClick={() => unpick(main.id)}>×</button></span></div> : <DeptPicker which={1} />}
       </div>
       <div className="field">
@@ -156,7 +156,7 @@ export function Step3() {
           <label key={c.id} className="opt"><input type="checkbox" id={"mark-" + c.id} checked={!draft.marks.off.includes(c.id)} onChange={(e) => set((n) => { const s = new Set(n.marks.off); e.target.checked ? s.delete(c.id) : s.add(c.id); n.marks.off = [...s]; })} /><span className="k">{c.label}</span></label>
         ))}
       </div>
-      <p className="hint">휴대폰 푸시 알림은 보내지 않아요. 서버 없이 돌아가는 서비스라서, 들어왔을 때 화면에서 표시로 알려 드려요.</p>
+      <p className="hint">휴대폰 알림은 보내지 않아요. 사이트에 들어오면 화면에 표시해 드려요.</p>
     </>
   );
 }

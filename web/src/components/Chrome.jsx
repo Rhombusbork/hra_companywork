@@ -1,7 +1,7 @@
 // 화면 테두리: 머리(제목·북마크·검색·설정), 분류 탭, 바닥
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx.js";
-import { md } from "../lib/util.js";
+import { md, srcLabel } from "../lib/util.js";
 import { shareSite } from "../lib/share.js";
 import { APP_VERSION, GC_CODE } from "../lib/metrics.js";
 import { Star, Search, Gear } from "./icons.jsx";
@@ -78,6 +78,7 @@ export function StaleNote() {
   return <p className="stale-note" role="alert"><b>학교 공지를 {ago}째 못 가져왔어요</b> ({md(last)} {last.slice(11, 16)} 뒤 글은 아직 없어요) · <a href="https://www.jejunu.ac.kr/" target="_blank" rel="noopener">학교 홈페이지</a></p>;
 }
 
+
 export function Footer() {
   const { D, P, openBm } = useApp();
   const [shareMsg, setShareMsg] = useState("");
@@ -87,7 +88,7 @@ export function Footer() {
     <footer className="foot">
       <span>제주대학교 공식 서비스가 아닙니다. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판 링크로 봅니다. 마감은 원문에서 꼭 확인하세요.</span>
       <span className="sub-links">구독(캘린더·RSS): <button className="btn link inline" onClick={openSubs}>북마크 창에서 받기</button></span>
-      <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${s.name} ${at(s.updated)}`).join(" · ")}</span>
+      <span className="src">정보원별 갱신: {Object.values(D.meta.sources).map((s) => `${srcLabel(s.name)} ${at(s.updated)}`).join(" · ")}</span>
       <span className="sub-links">친구에게: <button className="btn link inline" data-act="share-foot" onClick={() => shareSite(D, P, setShareMsg)}>이 사이트 보내기</button>{shareMsg && <> · {shareMsg}</>}</span>
       <span className="src">판 {APP_VERSION}{GC_CODE ? " · 더 낫게 고치려고 버튼을 누른 횟수만 세요. 쿠키·이름·학번·학과는 쓰지 않아요" : ""}</span>
       {FEEDBACK_URL && <a className="feedback" href={FEEDBACK_URL} target="_blank" rel="noopener">의견 보내기</a>}

@@ -253,3 +253,40 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .btn.primary, .onb-actions .btn.primary, .edit-acts .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 /* 설정 목차(휴대폰): 옆으로 넘기지 않고 줄 바꿈 (화면 끝에서 "5 키워드"가 잘리던 것) */
 @media (max-width: 859px) { .set-nav { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } .sn-item { padding: 7px 12px; font-size: 13.5px; } }
+
+/* ===== 12/2 밤 점검 뒤 고침 ===== */
+
+/* 날짜 칸: 마감일·게시일 모두 "날짜 / 무슨 날" 한 꼴. 게시일은 테두리만, 마감일은 색 바탕이라 한눈에 갈림 */
+.when.posted { background: none; border: 1px solid var(--line-2); }
+.when.posted b, .when.closed b { font: 600 13.5px/1.05 var(--mono); letter-spacing: -0.03em; }
+.when.posted small, .when.closed small { font-size: 10px; }
+.item:has(.when.closed) .t { color: var(--muted); }
+
+/* 달력 주말 색: 토요일 초록이 '학사일정' 점과, 일요일 귤색이 '마감' 점과 같았다 → 흔한 관습대로 빨강·파랑 */
+:root { --wk-sun: #c62f2f; --wk-sat: #1f5fbf; }
+:root[data-theme="dark"] { --wk-sun: #ff8a80; --wk-sat: #8ab4ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wk-sun: #ff8a80; --wk-sat: #8ab4ff; } }
+.cal-grid .sun, .cal-grid.wdh .sun, .cm-wd .sun, .cm-d.sun { color: var(--wk-sun); }
+.cal-grid .sat, .cal-grid.wdh .sat, .cm-wd .sat, .cm-d.sat { color: var(--wk-sat); }
+
+/* 홈 화면에 추가 띠: 휴대폰에서 한 줄로 (제목 + 단추 둘 + 닫기) */
+.keep { padding: 10px 12px; }
+.keep-row { flex-wrap: nowrap; }
+.keep-t { flex: 1 1 auto; font-size: 13.5px; line-height: 1.35; }
+.keep-btns { flex: none; gap: 6px; }
+.keep-btns .btn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+@media (max-width: 380px) { .keep-row { flex-wrap: wrap; } .keep-btns { width: 100%; justify-content: flex-end; } }
+
+/* 홈 두 줄기 (넓은 화면): 칸이 짝지어 늘어나지 않아 짧은 칸 아래가 비지 않는다 */
+.hgrid.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.hcol { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.hgrid:not(.two) .hcol { display: contents; }
+.hgrid.two .hcell { display: block; }
+
+/* 분류 화면 '종류' 칩도 거르기 줄에 */
+.fb-kinds .tagrow { margin: 0; }
+
+/* 학식: 날짜 옆 '내일', 고른 식당 이름 */
+.mp-rel { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+.mg-h small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.mb-picked { margin-top: var(--s3); }

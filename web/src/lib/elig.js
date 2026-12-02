@@ -44,6 +44,12 @@ export function itemConds(cfg, deps, condFile, it) {
     c._aiev = ai.ev || {};
     if (!c._checked) c._checked = ai.checked;
   }
+  // AI 요약 첫 줄(대상)이 교원·교직원뿐이면 학생 대상이 아니다 (12/2 밤: '제주대 전임교원(신청자)' 공모가 가까운 마감 맨 위에 떴다)
+  const who = ai && ai.summary && ai.summary[0];
+  if (who && !("notStudent" in c) && /전임교원|교원|교수|교직원|직원/.test(who) && !/학생|재학생|대학원생|학부생/.test(who)) {
+    put("notStudent", true, "AI 추정");
+    c._aiev = { ...(c._aiev || {}), notStudent: who };
+  }
   // 사람이 공고문을 읽고 채운 조건이 있으면 그걸 가장 먼저 쓴다 (id 가 같거나, 제목에 title_has 가 모두 들어 있으면)
   for (const e of (condFile && condFile.items) || []) {
     const hit = e.id ? e.id === it.id : (e.title_has || []).length && e.title_has.every((w) => it.title.includes(w));

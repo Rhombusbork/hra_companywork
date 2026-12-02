@@ -15,6 +15,31 @@ import { track, view as trackView } from "./lib/metrics.js";
 import { applyHText } from "./lib/htext.js";
 
 const route = () => (location.hash || "").replace(/^#/, "");
+
+// 12/2 밤 점검에서 나온 데이터 표시 오류를 화면 쪽에서 막는다 (수집기는 그대로, h 판만)
+//  - 본문·AI 가 읽은 마감일이 게시일보다 90일 넘게 뒤면 근무기간 끝 같은 다른 날짜일 가능성이 커서 쓰지 않는다
+//    (예: 12/1 게시 '2026-2 국가근로 추가 선발'이 4/3 마감으로 나옴) → "마감일은 첨부 공고문에"로
+//  - 작성자 '관리자'는 정보가 없어서 게시판 이름으로
+//  - 제목에 [모집완료]·선발 결과 같은 말이 있으면 끝난 글 (_closed): 장학·가까운 마감·홈 칸에서 뺀다
+//  - 같은 곳이 같은 글을 다시 올린 것(제목 끝 "(~12/4)" 같은 꼬리만 다름)은 새 것 하나만 (_dup)
+const CLOSED_RE = /모집\s*완료|모집\s*마감|마감\s*완료|선발\s*결과|합격자|최종\s*결과|결과\s*안내|결과\s*발표/;
+const normTitle = (t) => t.replace(/\(\s*~.*\)\s*$/, "").replace(/\s+/g, "").replace(/[【】「」『』<>]/g, "");
+function tidyItems(arr) {
+  for (const it of arr) {
+    if (it.dept && /^관리자$/.test(it.dept.trim())) it.dept = null;
+    if (it.deadline && it.date && it.deadline_src !== "title") {
+      const gap = (Date.parse(it.deadline) - Date.parse(it.date.slice(0, 10))) / 864e5;
+      if (gap > 90) { it._dlOdd = it.deadline; it.deadline = null; it.deadline_src = null; }
+    }
+    it._closed = CLOSED_RE.test(it.title);
+  }
+  const seen = new Map();
+  for (const it of arr.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))) {
+    if (it.source === "dept") continue;
+    const k = it.source + "|" + normTitle(it.title);
+    if (seen.has(k)) it._dup = true; else seen.set(k, it.id);
+  }
+}
 const NAMES = ["config", "departments", "items", "meals", "academic"];
 
 export default function App() {
@@ -37,7 +62,9 @@ export default function App() {
     Promise.all(NAMES.map((n) => fetch(`${ROOT}data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
       .then(([cfg, deps, items, meals, academic, condFile]) => {
         applyHText(cfg);   // h 판 문구 (23 문서 3절)
-        items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
+        items.items.forEach((it) => { it._rc = reclass(cfg, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
+        tidyItems(items.items);   // 12/2 밤 점검: 이상한 마감일·'관리자'·모집 끝난 글·같은 글 두 번
+        items.items.forEach((it) => { it._cond = itemConds(cfg, deps, condFile, it); });
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
         let p = loadPrefs();
         p = p ? upgrade(p) : null;

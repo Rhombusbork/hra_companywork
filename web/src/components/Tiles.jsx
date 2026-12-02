@@ -231,7 +231,7 @@ export function DeptBlock({ limit, full, items: given }) {
   return (
     <>
       {notYet.length > 0 && (
-        <p className="hint not-yet">{notYet.map((b) => b.label).join("·")} 게시판은 아직 모으지 않아요. 학교 본부·센터 글 중 학과와 관련된 것만 보여요. {notYet.map((b, i) => <span key={b.id}>{i > 0 && " · "}<a href={b.board} target="_blank" rel="noopener">{b.label} 게시판 열기</a></span>)}</p>
+        <p className="hint not-yet">{notYet.map((b) => b.label).join("·")} 게시판 글은 아직 모으지 못해요. 대신 학교 본부 글 중 졸업요건·어학처럼 모든 학과에 해당하는 글을 보여 줘요. {notYet.map((b, i) => <span key={b.id}>{i > 0 && " · "}<a href={b.board} target="_blank" rel="noopener">{b.label} 게시판 열기</a></span>)}</p>
       )}
       {tags.length > 0 && (
         <div className="tagrow" role="group" aria-label="학과 글 종류">
@@ -243,13 +243,33 @@ export function DeptBlock({ limit, full, items: given }) {
     </>
   );
 }
-export function deptBoardsName(L) {
+// 학과 게시판을 모으는 학과만 "○○ 게시판", 아직 못 모으는 학과는 이름만 (12/2 밤: '경영학과 게시판'이라 써 놓고 토익 글만 나왔다)
+export function deptBoardsName(L, D) {
   const b = L.myBoards();
-  return b.length ? b.map((x) => x.label).join(" · ") + " 게시판" : "";
+  if (!b.length) return "";
+  const got = new Set((D && D.meta.dept_boards) || []);
+  const any = !D || !D.meta.dept_boards || b.some((x) => got.has(x.board));
+  return b.map((x) => x.label).join(" · ") + (any ? " 게시판" : "");
 }
 
 // ---------- 분류 하나 (학사·장학 …). 칩이 있으면 칩으로 나눠 본다. 건수를 늘 함께(책 P67 질의 미리보기) ----------
-export function CatBlock({ cat, items: allItems, limit, catId, full, noElig }) {
+// countFrom: 칩 건수를 셀 목록 (홈 칸은 위 칸에 나온 글을 빼고 보여 주지만, 건수는 분류 화면과 같게. 12/2 밤: 홈 22 · 탭 25)
+// noChips: 칩 줄을 밖(거르기 줄)에 따로 그릴 때
+export function CatChips({ cat, items }) {
+  const { L, update } = useApp();
+  if (!cat || !cat.chips) return null;
+  const sel = L.chipSel(cat.id);
+  const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
+  return (
+    <div className="tagrow" role="group" aria-label={cat.label + " 종류"}>
+      <button className={"chip" + (sel === "all" ? " on" : "")} aria-pressed={sel === "all"} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>
+      {cat.chips.map((c) => [c, c.academic ? L.acadUpcoming().length : items.filter((it) => L.chipHit(c, it, cat)).length]).filter(([, k]) => k).map(([c, k]) => (
+        <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} aria-pressed={sel === c.id} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
+      ))}
+    </div>
+  );
+}
+export function CatBlock({ cat, items: allItems, limit, catId, full, noElig, countFrom, noChips }) {
   const { L, update, ui } = useApp();
   const fil = full && L.secActive(ui);
   const items = fil ? allItems.filter(L.secFilter(ui)) : allItems;
@@ -266,17 +286,9 @@ export function CatBlock({ cat, items: allItems, limit, catId, full, noElig }) {
     body = shown.length ? <ul className="items">{shown.slice(0, limit).map((it) => <ItemRow key={it.id} it={it} catId={catId} noElig={noElig} />)}</ul>
       : fil ? <NoMatch /> : <p className="empty">{ch ? "이 종류의 글이 지금은 없어요." : "지금 올라온 글이 없어요."}</p>;
   }
-  const pick = (v) => update((p) => { p.chips = { ...(p.chips || {}), [cat.id]: v }; });
   return (
     <>
-      {cat && cat.chips && (
-        <div className="tagrow" role="group" aria-label={cat.label + " 종류"}>
-          <button className={"chip" + (sel === "all" ? " on" : "")} aria-pressed={sel === "all"} data-chip={cat.id} data-val="all" onClick={() => pick("all")}>전체<span className="n">{items.length}</span></button>
-          {cat.chips.map((c) => [c, c.academic ? L.acadUpcoming().length : items.filter((it) => L.chipHit(c, it, cat)).length]).filter(([, k]) => k).map(([c, k]) => (
-            <button key={c.id} className={"chip" + (sel === c.id ? " on" : "")} aria-pressed={sel === c.id} data-chip={cat.id} data-val={c.id} onClick={() => pick(c.id)}>{c.label}<span className="n">{k}</span></button>
-          ))}
-        </div>
-      )}
+      {!noChips && <CatChips cat={cat} items={fil ? items : countFrom || items} />}
       {body}
     </>
   );

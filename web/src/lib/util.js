@@ -29,3 +29,7 @@ export function deptMatch(d, q) {
 }
 
 export const clone = (x) => JSON.parse(JSON.stringify(x));
+
+// 학교 안에서만 통하는 정보원 이름은 하는 일로 (12/2 밤)
+export const SRC_NAME = { "제대로 산학1번지": "현장실습 공고", "진로취업 clip": "진로·취업 공고", "위비티 공모전·대외활동": "공모전·대외활동(위비티)" };
+export const srcLabel = (n) => SRC_NAME[n] || n;

@@ -32,6 +32,8 @@ function NewSince() {
 // 홈 화면에 추가 + 친구에게 보내기 (기본 판 12/1 그대로, A/B 문구 시험 중)
 const KEEP_KEY = "jnu-moa-keep-v1";
 const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+// PC(마우스 + 넓은 화면)에선 '홈 화면에 추가' 띠를 띄우지 않는다. 휴대폰에선 한 줄로 작게 (12/2 밤: 첫 화면 1/4을 차지)
+const bigScreen = () => { try { return matchMedia("(min-width: 900px) and (pointer: fine)").matches; } catch (e) { return false; } };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function KeepStrip() {
   const { D, P } = useApp();
@@ -42,7 +44,7 @@ function KeepStrip() {
   useEffect(() => { const f = () => setBip(window.__bip); window.addEventListener("bip-ready", f); return () => window.removeEventListener("bip-ready", f); }, []);
   const v = variant();
   useEffect(() => { if (!gone && !standalone() && !me().keepSeen) { setMe({ keepSeen: 1 }); track("keep-shown-" + v); } }, [gone, v]);
-  if (gone || standalone()) return null;
+  if (gone || standalone() || bigScreen()) return null;
   const close = (why) => { if (why === "x") track("keep-close-" + v); try { localStorage.setItem(KEEP_KEY, "1"); } catch (e) {} setGone(true); };
   const add = () => {
     track("install-click-" + v);
@@ -52,11 +54,11 @@ function KeepStrip() {
   return (
     <section className="keep" aria-label="홈 화면에 두기">
       <div className="keep-row">
-        {v === "A" ? <p className="keep-t"><b>홈 화면에 두면 앱처럼 열려요</b><small>알림은 못 보내지만, 열 때마다 새 글 수가 맨 위에 떠요</small></p>
-          : <p className="keep-t"><b>장학금 마감, 아이콘 하나로 확인해요</b><small>홈 화면에 두면 열 때마다 새 글과 가까운 마감이 맨 위에 떠요</small></p>}
+        {v === "A" ? <p className="keep-t"><b>홈 화면에 두면 앱처럼 열려요</b></p>
+          : <p className="keep-t"><b>장학 마감, 아이콘 하나로 확인해요</b></p>}
         <div className="keep-btns">
           <button className="btn primary" data-act="install" onClick={add}>홈 화면에 추가</button>
-          <button className="btn" data-act="share-site" onClick={() => { track("share-site-" + v); shareSite(D, P, setMsg); }}>친구에게 보내기</button>
+          <button className="btn keep-share" data-act="share-site" aria-label="친구에게 보내기" onClick={() => { track("share-site-" + v); shareSite(D, P, setMsg); }}>공유</button>
           <button className="x" aria-label="닫기" onClick={() => close("x")}>×</button>
         </div>
       </div>
@@ -123,14 +125,19 @@ function useHomeLists(order, byId) {
         const sel = L.chipSel("dept"); add((sel === "all" ? items : items.filter((it) => it._tags.includes(sel))).slice(0, LIMIT.dept));
       } else if (id === "due") { const all = L.soonList(); const items = all.filter((it) => !used.has(it.id)).slice(0, LIMIT.due); out.due = { items, total: all.length }; add(items); }
       else if (id === "kw") { const items = L.kwItems(used); out.kw = items; add(items.slice(0, LIMIT.kw)); }
-      else if (w.cat) { const items = L.catItems(w.cat, used); out[id] = items; add(chipPick(w.cat, items).slice(0, LIMIT.cat)); }
+      else if (w.cat) {
+        // 홈 칸엔 마감이 지났거나 모집이 끝난 글을 넣지 않는다 (분류 화면에는 남김). 건수는 분류 화면과 같게 전체로 센다
+        const full = L.catItems(w.cat);
+        const items = full.filter((it) => !used.has(it.id) && !it._closed && !(it.deadline && it.deadline < L.T));
+        out[id] = items; out[id + ":all"] = full; add(chipPick(w.cat, items).slice(0, LIMIT.cat));
+      }
     }
     return out;
   }, [L, P, order, byId]);
 }
 
 function Card({ w, lists }) {
-  const { L, P } = useApp();
+  const { D, L, P } = useApp();
   switch (w.id) {
     case "meal": return <MealCard />;
     case "schol": return <ScholCard sg={lists.schol} />;
@@ -138,18 +145,28 @@ function Card({ w, lists }) {
     case "cal": return <CalCard />;
     case "dept": {
       const n = lists.dept.length;
-      return <HCard id="dept" title="내 학과" desc={deptBoardsName(L)} foot={n > LIMIT.dept ? <More href="#c-dept">내 학과 글 {n}건 모두 보기</More> : null}><DeptBlock items={lists.dept} limit={LIMIT.dept} /></HCard>;
+      return <HCard id="dept" title="내 학과" desc={deptBoardsName(L, D)} foot={n > LIMIT.dept ? <More href="#c-dept">내 학과 글 {n}건 모두 보기</More> : null}><DeptBlock items={lists.dept} limit={LIMIT.dept} /></HCard>;
     }
     case "kw": {
       const n = lists.kw.length;
       return <HCard id="kw" title="내 키워드" desc={P.kwIn.join(", ")} foot={n > LIMIT.kw ? <More href="#c-kw">키워드 글 {n}건 모두 보기</More> : null}><CatBlock items={lists.kw} limit={LIMIT.kw} catId="kw" /></HCard>;
     }
     default: {
-      const n = lists[w.id].length;
-      return <HCard id={"cat-" + w.cat.id} title={w.cat.label} desc={w.cat.desc} foot={n > LIMIT.cat ? <More href={"#c-" + w.cat.id}>{w.cat.label} 글 {n}건 모두 보기</More> : null}>
-        <CatBlock cat={w.cat} items={lists[w.id]} limit={LIMIT.cat} catId={w.cat.id} /></HCard>;
+      const all = lists[w.id + ":all"] || lists[w.id];
+      const n = all.length;
+      return <HCard id={"cat-" + w.cat.id} title={w.cat.label} desc={w.cat.desc} foot={n > Math.min(LIMIT.cat, lists[w.id].length) ? <More href={"#c-" + w.cat.id}>{w.cat.label} 글 {n}건 모두 보기</More> : null}>
+        <CatBlock cat={w.cat} items={lists[w.id]} countFrom={all} limit={LIMIT.cat} catId={w.cat.id} /></HCard>;
     }
   }
+}
+
+// 넓은 화면(760px~)은 두 줄기. 격자로 두 칸씩 짝지으면 짧은 칸 아래가 크게 비어서(12/2 밤 PC '가까운 마감'),
+// 칸을 왼쪽·오른쪽 줄기에 번갈아 쌓는다. 순서는 그대로(왼쪽 1·3·5, 오른쪽 2·4·6), 저절로 바뀌지 않는다
+function useWide() {
+  const q = "(min-width: 760px)";
+  const [w, setW] = useState(() => { try { return matchMedia(q).matches; } catch (e) { return false; } });
+  useEffect(() => { let m; try { m = matchMedia(q); } catch (e) { return; } const f = () => setW(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return w;
 }
 
 export function Home() {
@@ -181,6 +198,7 @@ export function Home() {
     return () => document.removeEventListener("keydown", k);
   }, [editing]);
   const hiddenN = L.eligHiddenCount();
+  const twoCol = useWide();
 
   return (
     <>
@@ -217,8 +235,9 @@ export function Home() {
         </div>
       )}
 
-      <div className={"hgrid" + (editing ? " editing" : "")}>
-        {shownOrder.map((id, i) => {
+      <div className={"hgrid" + (editing ? " editing" : "") + (twoCol ? " two" : "")}>
+        {(twoCol ? [shownOrder.filter((_, i) => i % 2 === 0), shownOrder.filter((_, i) => i % 2 === 1)] : [shownOrder]).map((colIds, ci) => <div key={ci} className="hcol">{colIds.map((id) => {
+          const i = shownOrder.indexOf(id);
           const w = byId[id];
           return (
             <div key={id} className={"hcell" + (w.wide ? " wide" : "")}>
@@ -234,7 +253,7 @@ export function Home() {
               <Card w={w} lists={lists} />
             </div>
           );
-        })}
+        })}</div>)}
         {!shownOrder.length && <p className="empty">모든 칸을 숨겼어요. ‘홈 편집’에서 다시 꺼낼 수 있어요.</p>}
       </div>
       {hiddenN > 0 && <p className="elig-note">내 조건에 맞지 않는 글 {hiddenN}건(다른 학과 전용, 교직원 채용 등)은 숨겼어요. <a href="#setup" onClick={() => setUi({ setSec: "me" })}>조건 바꾸기</a></p>}
