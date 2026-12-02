@@ -24,7 +24,7 @@ LAYOUT = r"""() => {
   const out = { hscroll: 0, clip: [], overlap: [], poke: [] };
   const W = document.documentElement.clientWidth;
   out.hscroll = document.documentElement.scrollWidth - W;
-  const scrollers = '.tagrow, .catbar, .set-nav, .mb-tabs, .seg, .dept-list, textarea, select, input';
+  const scrollers = '.mb-tabs, .dept-list, textarea, select, input';
   const name = (el) => (el.className && el.className.baseVal === undefined ? String(el.className).split(' ')[0] : el.tagName) || el.tagName;
   // 접힌 <details> 안쪽과 화면 읽기 프로그램용 글자(.sr, 일부러 숨김)는 보이는 것이 아니므로 뺀다
   const hiddenByDesign = (el) => el.closest('.sr') || (el.closest('details:not([open])') && !el.closest('summary') && el.tagName !== 'DETAILS');
@@ -50,10 +50,16 @@ LAYOUT = r"""() => {
     if (!vis(card)) continue;
     const c = card.getBoundingClientRect();
     for (const el of card.querySelectorAll('*')) {
-      if (!vis(el) || el.closest(scrollers + ', .tagrow *')) continue;
+      if (!vis(el) || el.closest(scrollers)) continue;
       const r = el.getBoundingClientRect();
       if (r.left < c.left - 1 || r.right > c.right + 1 || r.bottom > c.bottom + 1) { out.poke.push(name(card) + '>' + name(el) + ' ' + (el.textContent || '').trim().slice(0, 20)); break; }
     }
+  }
+  // 4) 탭·설정 목차·칩이 화면이나 칸 밖으로 나가 잘리지 않음
+  for (const c of document.querySelectorAll('.catbar .chip, .sn-item, .tagrow .chip, .fb-row .chip, .seg button')) {
+    if (!vis(c)) continue;
+    const r = c.getBoundingClientRect(), box = (c.closest('.hcard, .list-card, .cond-line, .set-body') || document.documentElement).getBoundingClientRect();
+    if (r.right > Math.min(W, box.right) + 1 || r.left < Math.max(0, box.left) - 1) out.poke.push('잘린 단추 ' + (c.textContent || '').trim().slice(0, 16));
   }
   if (out.hscroll < 1) out.hscroll = 0;
   return out;
@@ -153,11 +159,36 @@ def main():
         r3 = ratio(pg, ph, ib)
         notes.append(f"검색창 안내 글자 {ph}: {r3:.2f}:1 (기준 4.5:1, WCAG 1.4.3)")
         res.append((f"F12 검색창 안내 글자 대비 {r3:.2f}:1 ≥ 4.5", r3 >= 4.5))
+        # 12/2 화면 점검 2차: 홈 장학 칸과 장학 화면의 숫자가 같음 (G1·P25)
+        pg.goto(H + "#home"); pg.wait_for_timeout(800)
+        foot = pg.evaluate("() => (document.querySelector('.hc-schol .hc-foot') || {}).textContent || ''")
+        pg.goto(H + "#c-scholar"); pg.wait_for_timeout(700)
+        fit = pg.evaluate("() => (document.querySelector('[data-schol-mode=fit] .n') || {}).textContent || ''")
+        yes_h = pg.evaluate("() => (document.querySelector('[data-schol-mode=yes] .n') || {}).textContent || ''")
+        res.append((f"G1 장학 숫자 일치: 홈 '{foot.strip()}' = 장학 화면 '내 해당 + 조건 확인 {fit}'", fit and f"장학 {fit}건" in foot))
+        res.append(("보기(하나만 고름)는 분할 단추, 거르기는 ✓ 칩으로 나뉨", pg.locator(".view-seg button").count() == 3 and pg.locator(".chip.tog").count() >= 1))
+        sel = pg.evaluate("() => [...document.querySelectorAll('.seg button.on, .chip.on, .catbar [aria-current=page]')].map((e) => getComputedStyle(e).backgroundColor)")
+        res.append((f"P56 고른 상태 색이 하나 ({len(set(sel))}가지)", len(set(sel)) == 1))
+        pg.goto(H + "#search"); pg.wait_for_timeout(600)
+        bd = pg.evaluate("() => getComputedStyle(document.querySelector('.search-q')).borderTopColor"); ib = pg.evaluate("() => getComputedStyle(document.querySelector('.search-q')).backgroundColor")
+        r = min(ratio(pg, bd, ib), ratio(pg, bd, pb))
+        res.append((f"F12 검색 화면 입력 칸 테두리 대비 {r:.2f}:1 ≥ 3", r >= 3))
+        pg.goto(H + "#c-meal"); pg.wait_for_timeout(700)
+        res.append(("F2 학식 화면에 '열려요' 없음", "열려요" not in body()))
+        pg.goto(H + "#home"); pg.wait_for_timeout(800); pg.click(".hc-schol [data-open] >> nth=0"); pg.wait_for_timeout(500)
+        res.append(("P7 상세 창에 '다음 단계 기능' 같은 개발 메모 없음", "다음 단계 기능" not in pg.inner_text(".sheet")))
+        res.append(("상세 창 '원문 열기'가 화면 안에 보임", pg.evaluate("() => { const a = [...document.querySelectorAll('.sheet a.btn.primary')][0]; const r = a && a.getBoundingClientRect(); return !!r && r.bottom <= innerHeight && r.top >= 0; }")))
+        pg.keyboard.press("Escape")
         # 설정 (F16)
         pg.goto(H + "#setup"); pg.wait_for_timeout(600)
         res.append(("F16 설정이 여섯 부분, 한 번에 하나만", pg.locator(".sn-item").count() == 6 and pg.locator(".set-body").count() == 1))
         pg.click("[data-act=sec-next]"); pg.wait_for_timeout(200)
         res.append(("F16 '다음'으로 나의 조건", pg.inner_text(".set-body h2") == "나의 조건"))
+        bd = pg.evaluate("() => getComputedStyle(document.querySelector('#me-age')).borderTopColor")
+        r = min(ratio(pg, bd, "rgb(255, 255, 255)"), ratio(pg, bd, pb))
+        res.append((f"F12 설정 입력 칸(만 나이) 테두리 대비 {r:.2f}:1 ≥ 3", r >= 3))
+        xs = pg.evaluate("() => [...document.querySelectorAll('.set-body .row')].filter((r) => r.offsetParent).map((r) => Math.round(r.children[1] ? r.children[1].getBoundingClientRect().left : -1))")
+        res.append((f"설정 줄마다 고르는 단추가 같은 세로줄에서 시작 ({sorted(set(xs))})", len(set(xs)) == 1))
         res.append(("JS 오류 없음 (390)", not errs))
         ctx.close()
 
