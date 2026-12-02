@@ -1,3 +1,4 @@
+import { ROOT } from "./lib/root.js";
 // 제주대 모아보기 (React 판). 서버·로그인 없음: data/*.json 을 받아 브라우저에서 거르고, 설정은 이 브라우저에만 둔다.
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { Ctx } from "./components/ctx.js";
@@ -31,8 +32,8 @@ export default function App() {
   // ---------- 시작: 데이터 받기 ----------
   useEffect(() => {
     // conditions.json(공고문을 읽고 채운 대상 조건)은 없어도 돈다
-    const conds = fetch("data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
-    Promise.all(NAMES.map((n) => fetch(`data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
+    const conds = fetch(ROOT + "data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    Promise.all(NAMES.map((n) => fetch(`${ROOT}data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
       .then(([cfg, deps, items, meals, academic, condFile]) => {
         items.items.forEach((it) => { it._rc = reclass(cfg, it); it._cond = itemConds(cfg, deps, condFile, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
