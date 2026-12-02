@@ -190,7 +190,7 @@ s = blank(9)
 title(s, '직접 보여 드리겠습니다')
 s.t1(0.6, 1.25, 3.6, 0.4, URL, BODY, WHITE, FONT_SB)
 s.t1(0.6, 1.85, 3.6, 2.6, '처음 설정\n→ 홈\n→ 내게 맞는 장학금\n→ 장학 화면에서 내 조건 바꾸기\n→ 글 상세 → 원문 열기', BODY + 1, WHITE, FONT, lnspc=155000)
-s.t1(0.6, 4.55, 3.6, 0.4, '와이파이가 불안하면 녹화 영상', SRC, DIMW, FONT)
+s.picture(f'{SHOTS}/qr_h.png', 3.15, 3.95, 1.0, 1.0, name='QR')   # 실제 사이트로 시연 (사용자 12/2)
 shot(s, 'h_screens.png', 4.35, 1.15, 5.1, 3.95)
 s.save()
 
@@ -303,6 +303,8 @@ for g in ('Google Shape;703;p70', 'Google Shape;704;p70', 'Google Shape;709;p70'
     except KeyError: pass
 s.retext('Google Shape;701;p70', 'rhombusbork.github.io/hra_companywork\n?v=h' + '\n\n들어가 보시고 걸리는 점을 알려 주시면\n그걸로 다음 한 바퀴를 돌리겠습니다',
          BODY + 1, WHITE, FONT, align='ctr', anchor='t', lnspc=145000)
+s.shape('roundRect', 7.55, 1.55, 1.75, 1.75, fill=WHITE, adj={'adj': 8000})
+s.picture(f'{SHOTS}/qr_h.png', 7.62, 1.62, 1.61, 1.61, name='QR')   # qr_h.png 는 shots 폴더 (scratch venv 의 qrcode 로 만듦)
 s.save()   # 크레딧 줄은 그대로 (무료 사용 조건)
 
 g, u = prep.prune_media()
