@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-01T22:46:50+09:00",
+ "generated_at": "2026-12-02T12:55:29+09:00",
  "week": "2026-11-30",
  "restaurants": {
   "baekdu": {
@@ -174,7 +174,7 @@
      }
     ]
    },
-   "updated": "2026-12-01T22:46:50+09:00"
+   "updated": "2026-12-02T12:55:29+09:00"
   },
   "six": {
    "label": "6호관",
@@ -503,7 +503,7 @@
      }
     ]
    },
-   "updated": "2026-12-01T22:46:50+09:00"
+   "updated": "2026-12-02T12:55:29+09:00"
   },
   "one": {
    "label": "1호관",
@@ -663,14 +663,6 @@
        "초록메실스파클링"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
-     },
-     {
-      "meal": "중식",
-      "menu": [
-       "핫양념치킨과 국물떡볶이"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgL-ZalAqag/"
      },
      {
       "meal": "스페셜(한정)",
@@ -924,6 +916,14 @@
        "미닛에이드레몬"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
+     },
+     {
+      "meal": "중식",
+      "menu": [
+       "뜨끈한 멸치국수"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/DgbdQOMiSL-/"
      }
     ],
     "2026-12-03": [
@@ -989,7 +989,7 @@
      }
     ]
    },
-   "updated": "2026-12-01T22:46:50+09:00",
+   "updated": "2026-12-02T12:55:29+09:00",
    "got": [
     "아침",
     "인스타"
@@ -1128,7 +1128,7 @@
      }
     ]
    },
-   "updated": "2026-12-01T22:46:50+09:00"
+   "updated": "2026-12-02T12:55:29+09:00"
   }
  }
 }
