@@ -52,6 +52,7 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
 | ?v=e | site/e/ | ed-e | d + 12/2 밤 피드백 (21 문서) |
 | ?v=f | site/f/ | ed-f | a·b + 12/2 밤 피드백 |
 | ?v=g | site/g/ | ed-g | 기본 판 + 12/2 피드백 전부 + 책 원칙 (22 문서) |
+| ?v=h | site/h/ | ed-h | 기본 판 + 12/2 피드백 전부 + 책 원칙 다시, g 없이 새로 (23 문서). 홈은 칸 높이를 정하지 않는 카드 목록 |
 
 - main 에서 `npm run build` 는 site/d 만 만든다(맨 위 원래 판을 덮지 않음). 전부는 `web/build_editions.sh`.
-- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(일곱 링크), `tests/feedback_check.py`(e·f 피드백), `tests/g_check.py`(g 판, 피드백 F1~F24). 피드백 전 상태는 git 태그 `ckpt-1202-before-feedback-*`.
+- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(일곱 링크), `tests/feedback_check.py`(e·f 피드백), `tests/g_check.py`(g 판, 피드백 F1~F24), `tests/h_check.py`(h 판, 피드백별 + 여섯 너비 넘침·잘림·겹침). 피드백 전 상태는 git 태그 `ckpt-1202-before-feedback-*`.
