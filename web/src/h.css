@@ -306,6 +306,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* 처음 설정: '다음' 단추 줄은 늘 화면 맨 아래 같은 자리 */
 /* body 아래 여백(48px)까지 덮어야, 끝까지 내렸을 때도 단추 줄이 위로 뜨지 않는다 */
 .onb { min-height: 100dvh; margin-bottom: -48px; display: flex; flex-direction: column; }
-.onb > .setup { flex: 1; display: flex; flex-direction: column; }
+.onb { padding-bottom: 0; }
+.onb > .setup { flex: 1; display: flex; flex-direction: column; padding-bottom: 0; }
 .onb > .setup > .onb-actions { margin-top: auto; }
 .onb > .setup > .hint { margin-top: var(--s4); }
