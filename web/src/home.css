@@ -547,3 +547,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* 오늘·달력 칸: 일정 글이 칸 밖으로 겹치지 않게 */
 .ct-ev { min-width: 0; overflow: hidden; }
 .ct-ev li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+/* 칩 줄이 칸 끝에서 잘려 보이지 않게: 옆으로 넘길 수 있다는 흐림 */
+.t-list .tagrow { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.elig-note.bottom { margin: var(--s4) 4px 0; font-size: 12.5px; color: var(--muted); }
+.when.closed b { font-size: 12px; }
+/* 목록 화면(전체 보기)에서는 칩이 다음 줄로 넘어가게 (잘려 보이지 않게) */
+.list-card .tagrow, .card.main .tagrow { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+/* 처음 설정은 PC 에서도 읽기 좋은 폭으로 */
+.onb { max-width: 720px; margin: 0 auto; }

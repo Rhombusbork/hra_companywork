@@ -34,9 +34,9 @@ export const SHAPES = [
 // size: 추천 크기 (고르기 카드·편집 메뉴에 보임), hint: 크기를 바꾸면 무엇이 달라지는지
 export function catalog(D, P, L) {
   const w = [
-    { id: "cal", title: "오늘 · 달력", size: "추천 크게 2×7", desc: "왼쪽은 오늘 날짜·일정, 오른쪽은 이달 달력. 키우면 아래로 이번 주가 펼쳐져요",
+    { id: "cal", title: "오늘 · 달력", size: "추천 크게 2×7", desc: "왼쪽은 오늘 날짜·일정, 오른쪽은 이달 달력, 아래는 이번 주",
       hint: "넓게: 오늘 | 달력 · 크게: + 이번 주 7일 · 길게: + 이번 주 일정 목록. 작게(1칸) 하면 달력이 숨고 오늘만 남아요.", min: { w: 1, h: 3 }, def: { sm: [2, 7], lg: [2, 7] } },
-    { id: "urgent", title: "가장 먼저 마감", size: "추천 넓게 2×5", desc: "마감이 가장 가까운 글 하나를 크게 (7일 안 마감이 없으면 새 글)",
+    { id: "urgent", title: "가장 가까운 마감", size: "추천 넓게 2×4", desc: "마감이 가장 가까운 글 하나 (7일 안 마감이 없으면 새 글)",
       hint: "작게 하면 D-숫자와 제목만 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, 4], lg: [2, 4] } },
     // g 판 (12/3): '이번 주 마감 수' 칸은 가장 가까운 마감·그다음 마감과 겹쳐 뺌 (피드백 F22, 책 2.2.2)
     { id: "count", gOff: true, title: "이번 주 마감 수", size: "추천 작게 1×3", desc: "7일 안에 마감되는 글이 몇 건인지 숫자로",
@@ -45,11 +45,11 @@ export function catalog(D, P, L) {
   if (P.rest.length) w.push({ id: "meal", title: "오늘 학식", size: "추천 넓게 2×5", desc: "자주 가는 식당의 지금 끼니 (10시 전 아침 · 15시 전 점심 · 15시부터 저녁). 끼니 탭으로 넘겨 봐요",
     hint: "넓게 5줄 이상이면 반찬까지, 그보다 작으면 대표 메뉴만 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, 6], lg: [2, 6] } });
   w.push({ id: "schol", title: "내게 맞는 장학금", size: "추천 길게 2×10", desc: "소득분위·평점·학년이 공고문 조건과 맞는 장학금. 다 맞는 것 먼저, 마감 가까운 순",
-    hint: "키울수록 글이 더 보여요. 칸 위에서 소득분위·평점을 바로 넣어요.", min: { w: 1, h: 5 }, def: { sm: [2, 10], lg: [2, 10] } });
+     min: { w: 1, h: 5 }, def: { sm: [2, 10], lg: [2, 10] } });
   w.push({ id: "next", title: "그다음 마감", size: "추천 넓게 2×4", desc: "그다음으로 마감이 가까운 글들",
-    hint: "키울수록 줄이 늘어나요.", min: { w: 1, h: 3 }, def: { sm: [2, 4], lg: [2, 3] } });
+     min: { w: 1, h: 3 }, def: { sm: [2, 4], lg: [2, 3] } });
   if (P.depts.length) w.push({ id: "dept", title: "내 학과", size: "추천 길게 2×12", desc: "학과 게시판 글을 졸업·장학·취업 칩으로 나눠",
-    hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 4 }, def: { sm: [2, 12], lg: [4, 12] } });
+     min: { w: 1, h: 4 }, def: { sm: [2, 12], lg: [4, 12] } });
   if (P.kwIn.length) w.push({ id: "kw", title: "내 키워드", size: "추천 넓게 2×7", desc: "고른 키워드가 제목에 든 글", min: { w: 1, h: 3 }, def: { sm: [2, 7], lg: [2, 7] } });
   for (const c of L.shownCats()) {
     // 글도 칩도 없는 분류는 칸을 만들지 않는다 (옛 판과 같음)
@@ -57,7 +57,7 @@ export function catalog(D, P, L) {
     // g 판 (피드백 F22): '내게 맞는 장학금' 칸과 같은 글이라 홈에는 장학 분류 칸을 두지 않는다 (장학 탭에는 있음)
     if (c.id === "scholar") continue;
     const h = c.chips ? 8 : 7;
-    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc, hint: "키울수록 글이 더 보여요.", min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
+    w.push({ id: "c-" + c.id, cat: c, title: c.label, size: `추천 넓게 2×${h}`, desc: c.desc2 || c.desc, min: { w: 1, h: 3 }, def: { sm: [2, h], lg: [2, h] } });
   }
   return w.filter((x) => !x.gOff);
 }

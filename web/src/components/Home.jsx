@@ -232,7 +232,12 @@ export function Home() {
       clipRows(el);
       if (editing) return;
       const want = {};
-      el.querySelectorAll(".g-item[data-id]").forEach((g) => { if (g.querySelector(".b-tile.is-list, .t-schol") || g.dataset.id === "next") want[g.dataset.id] = rowsFor(naturalH(g.querySelector(".b-tile"))); });
+      el.querySelectorAll(".g-item[data-id]").forEach((g) => {
+        if (!(g.querySelector(".b-tile.is-list, .t-schol") || g.dataset.id === "next")) return;
+        // 화면 폭이 정해지기 전(칸이 좁게 잡힌 순간)에 잰 값이 굳지 않게: 칸 폭이 정상이고 글 한 줄이 400px 보다 낮을 때만
+        if (g.offsetWidth < 150 || [...g.querySelectorAll(".items > li")].some((li) => li.offsetHeight > 400)) return;
+        want[g.dataset.id] = Math.min(20, rowsFor(naturalH(g.querySelector(".b-tile"))));
+      });
       setFit((f) => { const cur = f[bp] || {}; return Object.keys(want).some((k) => cur[k] !== want[k]) ? { ...f, [bp]: { ...cur, ...want } } : f; });
     }); };
     run();
@@ -251,7 +256,6 @@ export function Home() {
       <NewSince />
       <KeepStrip />
       <AskRecommend />
-      {L.eligHiddenCount() > 0 && <p className="elig-note">내게 해당하지 않는 글 {L.eligHiddenCount()}개를 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">나의 조건</a></p>}
       {!P.depts.length && <div className="dept-banner"><span>내 학과를 넣으면 학과 공지가 맨 위에 떠요</span><a className="btn primary" href="#dept">학과 넣기</a></div>}
 
       <div className={"edit-bar" + (editing ? " on" : "")}>
@@ -338,6 +342,7 @@ export function Home() {
             );
           })}
         </RGL>
+        {L.eligHiddenCount() > 0 && <p className="elig-note bottom">내게 해당하지 않는 글 {L.eligHiddenCount()}개는 숨겼어요 (다른 학과 전용·교직원 채용 등). <a href="#setup">설정에서 바꾸기</a></p>}
         {!shown.length && <p className="empty">모든 칸을 숨겼어요. 위의 ‘칸 추가’에서 다시 꺼낼 수 있어요.</p>}
       </div>
       <Footer />

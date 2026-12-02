@@ -13,6 +13,15 @@ export function EligBadge({ it }) {
   return <span className="badge el-unk" title={tip}>조건 확인</span>;
 }
 
+// g 판: AI 요약 첫 줄이 제목을 거의 그대로 되풀이하면 숨긴다 (같은 정보 두 번, 책 2.2.2)
+const norm = (s) => (s || "").replace(/[^0-9A-Za-z가-힣]/g, "").toLowerCase();
+function aiRepeats(it) {
+  const a = norm(it._ai.summary[0]), t = norm(cleanTitle(it.title));
+  if (!a || !t) return false;
+  const head = t.slice(0, Math.min(14, t.length));
+  return a.includes(head) || t.includes(a.slice(0, Math.min(14, a.length)));
+}
+
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
 export function ItemRow({ it, catId, why: whyIn }) {
   const { D, P, L, openItem, toggleBm } = useApp();
@@ -22,7 +31,7 @@ export function ItemRow({ it, catId, why: whyIn }) {
   const dueOn = it.deadline && P.marks.dueOn && !marksOff;
   const d = it.deadline ? diffDays(it.deadline, L.TODAY) : null;
   let when;
-  if (dueOn && d < 0) when = <span className="when closed"><b>마감</b><small>{md(it.deadline)}</small></span>;
+  if (dueOn && d < 0) when = <span className="when closed"><b>지남</b><small>{md(it.deadline)}</small></span>;   // g 판: 마감이 지난 글은 "지남"
   else if (dueOn && d <= 7) when = <span className="when hot"><b>{d === 0 ? "오늘" : "D-" + d}</b><small>마감</small></span>;
   else if (dueOn) when = <span className="when due"><b>{md(it.deadline)}</b><small>{it.apply_start && it.apply_start > L.TODAY.slice(0, 10) ? md(it.apply_start) + "부터" : "마감"}</small></span>;
   else { const [, m, dd] = it.date.slice(0, 10).split("-"); when = <span className="when"><b>{+dd}</b><small>{+m}월</small></span>; }
@@ -43,7 +52,7 @@ export function ItemRow({ it, catId, why: whyIn }) {
             <Star on={bm} />
           </button>
         </div>
-        {it._ai && it._ai.summary && it._ai.summary[0] && <p className="ai-line" title="AI 가 공고문을 읽고 쓴 요약 첫 줄. 원문에서 확인하세요">{it._ai.summary[0]}</p>}
+        {it._ai && it._ai.summary && it._ai.summary[0] && !aiRepeats(it) && <p className="ai-line" title="AI 가 공고문을 읽고 쓴 요약 첫 줄. 원문에서 확인하세요">{it._ai.summary[0]}</p>}
         <div className="meta">
           {it.apply_start && it.deadline && dueOn && <span className="period">신청 {md(it.apply_start)}~{md(it.deadline)}</span>}
           {it.deadline && it.deadline_src === "ai" && dueOn && <span className="badge ai" title="첨부 문서를 AI 가 읽어 추정한 마감일이에요. 원문에서 꼭 확인하세요">AI 추정</span>}

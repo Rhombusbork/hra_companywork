@@ -110,7 +110,7 @@ export function UrgentTile() {
   return (
     <a className="t-urgent" href={top.url} data-open={top.id} onClick={(e) => { e.preventDefault(); openItem(top.id); }}>
       <span className="b-k">가장 가까운 마감</span>
-      <span className="b-big mono">{dLabel(d)}</span>
+      <span className="b-big mono">{d === 0 ? "오늘" : dLabel(d)}</span>
       <span className="b-title">{cleanTitle(top.title)}</span>
       <span className="b-foot"><span>{L.srcOf(top)}</span><span className="mono">{mdw(top.deadline)}</span></span>
     </a>
@@ -217,7 +217,7 @@ export function ScholFilter({ items }) {
   const mode = P.scholMode || "fit";
   const n = { yes: 0, unknown: 0, none: 0, no: 0 };
   for (const it of items) n[L.elig(it).state]++;
-  const modes = [["yes", "신청 가능만", n.yes], ["fit", "신청 가능 + 조건 확인", n.yes + n.unknown + n.none], ["all", "전체", items.length]];
+  const modes = [["yes", "신청 가능만", n.yes], ["fit", "조건 확인까지", n.yes + n.unknown + n.none], ["all", "전체", items.length]];
   return (
     <div className="schol-filter">
       <CondSummary />
@@ -269,7 +269,7 @@ export function ScholTile({ hPx, full }) {
         <div className="sub">{parts.length ? <>내 조건 {parts.join(" · ")}</> : <>내 조건을 넣으면 신청할 수 있는 장학만 골라 줘요 <a href="#c-scholar">조건 넣기 ›</a></>}</div></div></div>
       {groups.yes.length > 0 && <h3 className="schol-h ok">신청 가능 {groups.yes.length}건</h3>}
       {yesShown.length > 0 && <ul className="items">{yesShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
-      {unk.length > 0 && <h3 className="schol-h unk">조건 확인 {unk.length}건 <small>공고문에서 직접 확인할 것</small></h3>}
+      {unkShown.length > 0 && <h3 className="schol-h unk">조건 확인 {unk.length}건 <small>공고문에서 직접 확인할 것</small></h3>}
       {unkShown.length > 0 && <ul className="items">{unkShown.map((it) => <ItemRow key={it.id} it={it} catId="schol" why={why(it)} />)}</ul>}
       {!all.length && <p className="empty">지금 마감 전인 장학 글이 없어요.</p>}
       <MoreLink href="#c-scholar" text={`장학 ${all.length}건 모두 보기`} />
@@ -290,7 +290,7 @@ export function NextTile({ hPx }) {
       <div className="b-head"><span className="b-k">그다음 마감</span></div>
       {next.length ? (
         <ol className="b-list">{next.map((it) => (
-          <li key={it.id}><a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}><b className="mono">{dLabel(diffDays(it.deadline, L.TODAY))}</b><span>{cleanTitle(it.title)}</span></a></li>
+          <li key={it.id}><a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}><b className="mono">{diffDays(it.deadline, L.TODAY) === 0 ? "오늘" : dLabel(diffDays(it.deadline, L.TODAY))}</b><span>{cleanTitle(it.title)}</span></a></li>
         ))}</ol>
       ) : <p className="empty">이번 주는 여기까지예요.</p>}
     </div>
@@ -331,7 +331,7 @@ export function DeptBlock({ limit, full }) {
   return (
     <>
       <div className="card-head">
-        <div><h2>내 학과</h2><div className="sub">{name}</div></div>
+        {full ? <div className="sub">{name}</div> : <div><h2>내 학과</h2><div className="sub">{name}</div></div>}
       </div>
       {notYet.length > 0 && (
         <p className="hint not-yet">{notYet.map((b) => b.label).join("·")} 게시판은 아직 모으지 않아요. 본부·센터 글 중 학과와 관련된 것만 보여요. {notYet.map((b, i) => <span key={b.id}>{i > 0 && " · "}<a href={b.board} target="_blank" rel="noopener">{b.label} 게시판 열기</a></span>)}</p>

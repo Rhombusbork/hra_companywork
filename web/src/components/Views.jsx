@@ -68,7 +68,6 @@ export function Schedule() {
           <section className="card">
             <div className="card-head"><h2>{sel === today ? "오늘" : "고른 날"} · {mdw(sel)}</h2>{sel !== today && <a href="#schedule" onClick={(e) => { e.preventDefault(); pickDay(today); }}>오늘로</a>}</div>
             <ul className="evs">
-              <li className="ev muted-row"><span className="badge k-tt">시간표</span><span>학생정보 연동 시 여기에 그날 수업이 나와요 (개선 제안)</span></li>
               {selEvs.map((e, i) => <EvRow key={i} e={e} />)}
               {meals.length > 0 && <li className="ev"><span className="badge k-meal">학식</span><a href="#c-meal">{meals.length}곳 식단 보기</a></li>}
             </ul>
