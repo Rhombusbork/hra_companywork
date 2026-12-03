@@ -1,66 +1,66 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-12-03T18:04:06+09:00",
+ "generated_at": "2026-12-03T18:19:13+09:00",
  "collector": "pc",
- "school_at": "2026-12-03T18:04:06+09:00",
+ "school_at": "2026-12-03T18:19:13+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 56
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 34
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 33
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 533
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 20
   },
   "jiles": {
    "name": "제주평생교육장학진흥원",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 3
   },
   "wevity": {
    "name": "위비티 공모전·대외활동",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 15
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-12-03T18:04:06+09:00",
+   "updated": "2026-12-03T18:19:13+09:00",
    "ok": true,
    "count": 21
   }
@@ -1238,32 +1238,16 @@
    "deadline_ev": "…멘토 클리닉, 발표자료 초안 작성, 21:00 1차 결과물 제출 3일차 2027.1. 29.(금) ― 성과를 완성하고 전공을…"
   },
   {
-   "id": "wevity:109966",
+   "id": "wevity:111899",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
    "category": null,
-   "title": "제14회 한옥디자인 국제 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
+   "title": "농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111899",
    "date": "2026-12-01",
-   "dept": "D-25 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
+   "dept": "D-85 SPECIAL 농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전 기획/아이디어, 논문/리포트, 과학/공학, 예체능/미술/음악",
    "dept_board": null,
-   "deadline": "2026-12-28",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
-   "id": "wevity:112589",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "뉴테이크 AI 영상 공모전 - NEW TAKE ON AI",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112589",
-   "date": "2026-12-01",
-   "dept": "D-33 SPECIAL 뉴테이크 AI 영상 공모전 - NEW TAKE ON AI 광고/마케팅, 논문/리포트, 웹/모바일/IT, 게임/소프트웨어, 예체능/미술/음악, 대외활동/서포터즈",
-   "dept_board": null,
-   "deadline": "2027-01-05",
+   "deadline": "2027-02-26",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -1286,22 +1270,6 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:110826",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "2026 제1회 KIBE 융합디자인 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=110826",
-   "date": "2026-12-01",
-   "dept": "D-28 SPECIAL 2026 제1회 KIBE 융합디자인 공모전 건축/건설/인테리어, 예체능/미술/음악, 기타",
-   "dept_board": null,
-   "deadline": "2026-12-31",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
    "id": "wevity:111812",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
@@ -1310,6 +1278,22 @@
    "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111812",
    "date": "2026-12-01",
    "dept": "D-28 SPECIAL 공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께! 기획/아이디어, 광고/마케팅, 논문/리포트, 문학/글/시나리오, 예체능/미술/음악, 기타",
+   "dept_board": null,
+   "deadline": "2026-12-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:110826",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "2026 제1회 KIBE 융합디자인 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=110826",
+   "date": "2026-12-01",
+   "dept": "D-28 SPECIAL 2026 제1회 KIBE 융합디자인 공모전 건축/건설/인테리어, 예체능/미술/음악, 기타",
    "dept_board": null,
    "deadline": "2026-12-31",
    "deadline_src": "field",
@@ -1334,16 +1318,32 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:111899",
+   "id": "wevity:112589",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
    "category": null,
-   "title": "농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111899",
+   "title": "뉴테이크 AI 영상 공모전 - NEW TAKE ON AI",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112589",
    "date": "2026-12-01",
-   "dept": "D-85 SPECIAL 농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전 기획/아이디어, 논문/리포트, 과학/공학, 예체능/미술/음악",
+   "dept": "D-33 SPECIAL 뉴테이크 AI 영상 공모전 - NEW TAKE ON AI 광고/마케팅, 논문/리포트, 웹/모바일/IT, 게임/소프트웨어, 예체능/미술/음악, 대외활동/서포터즈",
    "dept_board": null,
-   "deadline": "2027-02-26",
+   "deadline": "2027-01-05",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:109966",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "제14회 한옥디자인 국제 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
+   "date": "2026-12-01",
+   "dept": "D-25 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
+   "dept_board": null,
+   "deadline": "2026-12-28",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -6765,8 +6765,8 @@
    "date": "2026-10-22",
    "dept": "수학과",
    "dept_board": "https://math.jejunu.ac.kr/math/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-11-13",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "(남유타대학교) 2026학년도 동계 단기 교류 수학 안내문.hwp",
@@ -6774,7 +6774,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-10-24T09:00:00+09:00"
+   "first_seen": "2026-10-24T09:00:00+09:00",
+   "deadline_ev": "…오니 , 관심있는 학생은 기간내에 신청 바랍니다. 가 . 신청 기한 : ~ 2026.11.13(금) 2. 운영내용 가 .…"
   },
   {
    "id": "youth:1279",
@@ -6803,8 +6804,8 @@
    "date": "2026-10-22",
    "dept": "미술학과담당자",
    "dept_board": "https://fineart.jejunu.ac.kr/fineart/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-11-02",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "[붙임1] 2027-1학기 해외파견 교류수학 프로그램 7차 선발 공고.pdf",
@@ -6820,7 +6821,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-10-24T09:00:00+09:00"
+   "first_seen": "2026-10-24T09:00:00+09:00",
+   "deadline_ev": "***신청할 학생은 2026.11.2.(월) 16:00까지 학과사무실…"
   },
   {
    "id": "dept:gsi:282239",
@@ -7248,8 +7250,8 @@
    "date": "2026-10-16",
    "dept": "수학과",
    "dept_board": "https://math.jejunu.ac.kr/math/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-10-30",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "00_대학 장학생 선발안내.pdf",
@@ -7257,7 +7259,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-10-18T09:00:00+09:00"
+   "first_seen": "2026-10-18T09:00:00+09:00",
+   "deadline_ev": "…2026 년 2학기가 졸업 전 마지막 학기인 학생 2. 신청기간 : ~ 2026.10.30.( 금 ) 까지 3. 신청방법 :…"
   },
   {
    "id": "dept:medical:282036",
@@ -7417,8 +7420,8 @@
    "date": "2026-10-15",
    "dept": "수학과",
    "dept_board": "https://math.jejunu.ac.kr/math/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-11-13",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "1. 2027년도 두산연강재단 장학생 선발 공고문.pdf",
@@ -7430,7 +7433,9 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-10-17T09:00:00+09:00"
+   "first_seen": "2026-10-17T09:00:00+09:00",
+   "deadline_ev": "…수혜 가능 ※ 타 재단 장학금과 중복수혜 불가 다 . 접수기간 : 2026.10.14.( 수 ) ∼ 11.13.( 금 ) 18…",
+   "apply_start": "2026-10-14"
   },
   {
    "id": "dept:math:282016",
