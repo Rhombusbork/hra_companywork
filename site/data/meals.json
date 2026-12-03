@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-02T19:51:30+09:00",
+ "generated_at": "2026-12-03T12:05:11+09:00",
  "week": "2026-11-30",
  "restaurants": {
   "baekdu": {
@@ -131,7 +131,7 @@
        "마카로니콘샐러드",
        "오이치커리무침",
        "배추김치",
-       "양배추샐러드&소스"
+       "스마트팜모둠야채샐러드"
       ]
      },
      {
@@ -140,9 +140,8 @@
        "돈까스마요덮밥",
        "유부장국",
        "치즈맛감자튀김",
-       "모듬야채샐러드",
-       "배추김치",
-       "양배추샐러드&소스"
+       "스마트팜모듬야채샐러드",
+       "배추김치"
       ],
       "note": "150개 한정판매"
      },
@@ -165,7 +164,7 @@
       "menu": [
        "쇠고기콩나물밥",
        "들깨미역국",
-       "자반고등어구이&양념장",
+       "삼치튀김&양념장",
        "무말랭이무침",
        "얼갈이된장무침",
        "배추김치",
@@ -174,7 +173,7 @@
      }
     ]
    },
-   "updated": "2026-12-02T19:51:30+09:00"
+   "updated": "2026-12-03T12:05:11+09:00"
   },
   "six": {
    "label": "6호관",
@@ -503,7 +502,7 @@
      }
     ]
    },
-   "updated": "2026-12-02T19:51:30+09:00"
+   "updated": "2026-12-03T12:05:11+09:00"
   },
   "one": {
    "label": "1호관",
@@ -663,14 +662,6 @@
        "초록메실스파클링"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "해물볶음밥과 불고기투움바파스타"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgMn10tj3-G/"
      }
     ],
     "2026-11-27": [
@@ -702,22 +693,6 @@
        "복숭아쥬스"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175750626&t=board"
-     },
-     {
-      "meal": "중식",
-      "menu": [
-       "흑돈대패구이"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgOhMbdD6HH/"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "옛날통닭과 소떡소떡"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgPMI2QD7yT/"
      }
     ],
     "2026-11-28": [
@@ -955,6 +930,14 @@
        "요플레"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
+     },
+     {
+      "meal": "스페셜(한정)",
+      "menu": [
+       "초밥세트"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/Dgd98fyvXqt/"
      }
     ],
     "2026-12-04": [
@@ -989,18 +972,18 @@
      }
     ]
    },
-   "updated": "2026-12-02T19:51:30+09:00",
+   "updated": "2026-12-03T12:05:11+09:00",
    "got": [
     "아침",
     "인스타"
    ],
    "notice": {
-    "2026-11-27": "https://www.instagram.com/p/DgM-ZQQAgDG/",
     "2026-11-28": "https://www.instagram.com/p/DgPjz7yD5Rv/",
     "2026-11-29": "https://www.instagram.com/p/DgSHOVGD1MO/",
     "2026-11-30": "https://www.instagram.com/p/DgU362Yjz_l/",
     "2026-12-01": "https://www.instagram.com/p/DgXPxM8E96v/",
-    "2026-12-02": "https://www.instagram.com/p/DgZ6y3ikzvF/"
+    "2026-12-02": "https://www.instagram.com/p/DgZ6y3ikzvF/",
+    "2026-12-03": "https://www.instagram.com/p/Dgcbq_pE-h1/"
    }
   },
   "sara": {
@@ -1128,7 +1111,7 @@
      }
     ]
    },
-   "updated": "2026-12-02T19:51:30+09:00"
+   "updated": "2026-12-03T12:05:11+09:00"
   }
  }
 }
