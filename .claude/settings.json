@@ -1,10 +1,13 @@
 {
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "bash \"$HOME/hra/companywork/.claude/hooks/pull_check.sh\" force" } ] }
+      { "hooks": [
+        { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pull_check.sh\" force" },
+        { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/collector/session_collect.sh\"" }
+      ] }
     ],
     "UserPromptSubmit": [
-      { "hooks": [ { "type": "command", "command": "bash \"$HOME/hra/companywork/.claude/hooks/pull_check.sh\"" } ] }
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pull_check.sh\"" } ] }
     ]
   }
 }

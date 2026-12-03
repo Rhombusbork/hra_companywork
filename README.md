@@ -51,6 +51,17 @@ python collector/collect.py --cache /tmp/c  # 받은 원본을 저장해 두고 
 - 한 곳이 실패하거나 0건이면 그곳은 이전 데이터를 쓰고, 끝날 때 실패로 끝난다(Actions 가 메일을 보냄). 원인은 `items.json` 의 `sources.<id>.error`.
 - 화면 보기: 저장소 맨 위에서 `python3 -m http.server` 후 `/site/`.
 
+### 조원 PC 에서 학교 공지 자동 수집 (12/3)
+
+학교 사이트는 GitHub 러너 같은 데이터센터 IP 를 끊어서, 학교 공지는 개인 PC 가 모은다.
+이 저장소에서 **Claude Code(터미널·VS Code)를 열기만 하면** SessionStart 훅([collector/session_collect.sh](collector/session_collect.sh))이
+3시간 넘게 아무도 안 모았을 때 뒤에서 [collector/pc_collect.sh](collector/pc_collect.sh) `--if-due` 를 돌리고 `main` 에 push 한다.
+
+- 필요한 것: git(이 저장소 push 권한), bash(윈도우는 Git Bash), 파이썬 3.9 이상. 처음 한 번은 venv 를 만드느라 몇 분 걸린다.
+- 작업 폴더는 건드리지 않는다 (`~/.local/share/hra_collect/wt` 에 따로 받은 사본에서 돈다). 기록은 `~/.local/share/hra_collect/session.log`.
+- 웹 Claude Code(claude.ai/code)에서는 돌지 않는다. 끄려면 환경변수 `HRA_COLLECT=0`.
+- AI 공고문 읽기는 하지 않는다 (사용자 PC 에서만).
+
 ## 화면 고치기 (React)
 
 화면 소스는 `web/` 에 있다 (React + [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)). `site/` 의 `index.html`·`assets/` 는 빌드 결과라 직접 고치지 않는다.

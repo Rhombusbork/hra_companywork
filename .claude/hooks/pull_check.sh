@@ -2,11 +2,11 @@
 # companywork 저장소가 GitHub(origin/main)보다 뒤처졌는지 확인하고, 뒤처졌으면 받아 온다.
 # SessionStart / UserPromptSubmit 훅에서 부른다. 10분에 한 번만 fetch 한다.
 # 출력은 Claude 에게 맥락으로 들어간다.
-REPO="$HOME/hra/companywork"
+REPO="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 STAMP="$REPO/.git/.pull_check_stamp"
 cd "$REPO" 2>/dev/null || exit 0
 
-if [ "$1" != "force" ] && [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP") )) -lt 600 ]; then
+if [ "$1" != "force" ] && [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP" 2>/dev/null || stat -f %m "$STAMP") )) -lt 600 ]; then
   exit 0
 fi
 touch "$STAMP"

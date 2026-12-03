@@ -9,24 +9,39 @@
 #   collector/pc_collect.sh --ai     수집 + Claude 로 공고문 읽기 (비서 대시보드가 열려 있을 때만 엔진이 붙임)
 #   collector/pc_collect.sh --if-due PC 가 3시간 안에 이미 모았으면 그냥 끝냄 (systemd 타이머가 씀. 엔진이 꺼져 있을 때 대신)
 #
-# 사용자 작업 폴더(~/hra/companywork)는 건드리지 않는다. 따로 둔 worktree 에서 origin/main 을 받아 돌리고 main 에 push 한다.
+# 12/3: 조원 PC 에서도 돈다. 이 저장소에서 Claude Code 를 열면 SessionStart 훅(collector/session_collect.sh)이
+# --if-due 로 뒤에서 부른다. 그래서 경로는 이 스크립트 위치에서 찾고, 맥(flock 없음)·윈도우 Git Bash(venv 가 Scripts/)도 맞춘다.
+#
+# 사용자 작업 폴더는 건드리지 않는다. 따로 둔 worktree 에서 origin/main 을 받아 돌리고 main 에 push 한다.
 set -uo pipefail
-REPO="${HRA_REPO:-$HOME/hra/companywork}"
+REPO="${HRA_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 BASE="${HRA_COLLECT_DIR:-$HOME/.local/share/hra_collect}"
 WT="$BASE/wt"
 V="$BASE/venv"
 AI="${1:-}"
 mkdir -p "$BASE"
-exec 9>"$BASE/lock"
-flock -n 9 || { echo "이미 도는 중"; exit 0; }
-echo "== PC 수집 $(date '+%m/%d %H:%M') ${AI}"
+# 한 번에 하나만. flock 이 없으면(맥) 폴더 잠금, 2시간 넘은 잠금은 죽은 것으로 본다
+if command -v flock >/dev/null; then
+  exec 9>"$BASE/lock"
+  flock -n 9 || { echo "이미 도는 중"; exit 0; }
+else
+  find "$BASE" -maxdepth 1 -name lock.d -mmin +120 -exec rmdir {} \; 2>/dev/null
+  mkdir "$BASE/lock.d" 2>/dev/null || { echo "이미 도는 중"; exit 0; }
+  trap 'rmdir "$BASE/lock.d" 2>/dev/null' EXIT
+fi
+echo "== PC 수집 $(date '+%m/%d %H:%M') ${AI} ($(git -C "$REPO" config user.name 2>/dev/null))"
 
-[ -x "$V/bin/python" ] || python3 -m venv "$V" || exit 1
+# 파이썬: python3 이 없으면 python (윈도우). venv 안은 bin/ 또는 Scripts/
+PY0=$(command -v python3 || command -v python) || { echo "파이썬이 없음"; exit 1; }
+"$PY0" -c 'import sys; sys.exit(sys.version_info < (3, 9))' || { echo "파이썬 3.9 이상 필요"; exit 1; }
+vpy() { [ -x "$V/bin/python" ] && echo "$V/bin/python" || echo "$V/Scripts/python"; }
+[ -x "$(vpy)" ] || [ -x "$(vpy).exe" ] || "$PY0" -m venv "$V" || exit 1
+VPY=$(vpy)
 # GitHub 에 붙는 것도 가끔 끊긴다: 세 번까지
 for i in 1 2 3; do git -C "$REPO" fetch -q origin main && break; [ $i = 3 ] && { echo "GitHub 에 못 붙음"; exit 1; }; sleep 20; done
 if [ "$AI" = "--if-due" ]; then
   AI=""
-  git -C "$REPO" show origin/main:site/data/items.json | python3 -c '
+  git -C "$REPO" show origin/main:site/data/items.json | "$PY0" -c '
 import json, sys
 from datetime import datetime, timezone, timedelta
 d = json.load(sys.stdin)
@@ -37,11 +52,11 @@ fi
 [ -e "$WT/.git" ] || git -C "$REPO" worktree add -q --detach "$WT" origin/main || exit 1
 cd "$WT" || exit 1
 git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq && rm -rf ai_queue || exit 1
-"$V/bin/pip" -q install -r collector/requirements.txt || exit 1
+"$VPY" -m pip -q install -r collector/requirements.txt || exit 1
 
 export COLLECTOR_BY=pc
 [ "$AI" = "--ai" ] && export AI_QUEUE=ai_queue
-"$V/bin/python" collector/collect.py
+"$VPY" collector/collect.py
 st=$?
 
 n=$(ls ai_queue/*.txt 2>/dev/null | wc -l)
@@ -61,7 +76,7 @@ if [ "$AI" = "--ai" ] && [ "$n" -gt 0 ]; then
   fi
   git checkout -q -- . && git clean -fdq -e ai_queue
   rm -rf site/data && cp -r "$keep" site/data
-  "$V/bin/python" collector/ai_merge.py ai_queue || echo "AI 결과 넣기 실패 (수집 데이터는 그대로)"
+  "$VPY" collector/ai_merge.py ai_queue || echo "AI 결과 넣기 실패 (수집 데이터는 그대로)"
 fi
 rm -rf ai_queue
 

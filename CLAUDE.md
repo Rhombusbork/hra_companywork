@@ -18,6 +18,7 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
   GitHub Actions 는 PC 가 5시간 안에 모았으면 건너뛰고 아니면 학교 밖 정보원만 모은다(`SKIP_SCHOOL`).
   연결이 끊길 때: 요청마다 10·30·60초 쉬며 새 연결로 세 번까지, 한 호스트가 연달아 세 번 끝내 실패하면 그 수집에선 건너뜀, 실패한 게시판은 끝에 90초 뒤 한 번 더,
   실패한 칸은 엔진이 40분 뒤 한 번 더, 엔진이 꺼져 있으면 WSL systemd 타이머가 대신 (12/1).
+  12/3 부터 조원 PC 도 모은다: 이 저장소에서 Claude Code 를 열면 SessionStart 훅이 3시간 넘게 안 모였을 때 뒤에서 `pc_collect.sh --if-due` (`collector/session_collect.sh`, 웹 세션은 제외).
   `verify=False` 는 쓰지 않는다 (중간 인증서 번들, 07 5절).
 
 ## git
