@@ -17,7 +17,7 @@ W = os.path.dirname(os.path.abspath(__file__))
 PPT = os.path.dirname(W)
 DECK = f'{PPT}/work/deck'
 SHOTS = f'{PPT}/work/shots'
-OUT = f'{PPT}/work/HRA20_1조-기업실무(바이브코딩 활용 제주 로컬 웹서비스 MVP)_발표_v2.pptx'
+OUT = f'{PPT}/work/HRA20_1조-기업실무(바이브코딩 활용 제주 로컬 웹서비스 MVP)_발표_v3.pptx'
 URL = 'rhombusbork.github.io/hra_companywork/?v=h'
 
 KW, NUM, TITLE, LABEL, BODY, SRC = 44, 54, 26, 18, 14, 11
@@ -163,7 +163,7 @@ for i, (p_, f, d) in enumerate(rows):
                   s.t1(0.8, y + 0.42, 5.2, 0.45, f, LABEL + 1, WHITE, FONT_KW),
                   s.t1(2.9, y + 0.12, 3.2, 0.35, d, SRC - 1, LIGHT, FONT, align='r')])
 shot(s, 'h_schol_card.png', 6.5, 1.25, 2.95, 3.85, frame=True)
-src(s, '18 텍스트 Ⅱ-2 · 화면은 h 판 "내게 맞는 장학금" 칸')
+src(s, '18 텍스트 Ⅱ-2 · 화면은 h 판 장학 탭 (12/3)')
 s.builds(steps)
 s.save()
 
@@ -189,7 +189,7 @@ s.save()
 s = blank(9)
 title(s, '직접 보여 드리겠습니다')
 s.t1(0.6, 1.25, 3.6, 0.4, URL, BODY, WHITE, FONT_SB)
-s.t1(0.6, 1.85, 3.6, 2.6, '처음 설정\n→ 홈\n→ 내게 맞는 장학금\n→ 장학 화면에서 내 조건 바꾸기\n→ 글 상세 → 원문 열기', BODY + 1, WHITE, FONT, lnspc=155000)
+s.t1(0.6, 1.85, 3.6, 2.6, '공지 홈 (이번 주 마감)\n→ 장학 탭: 내 조건 · 내 해당\n→ 내 조건 바꾸기\n→ 글 상세 → 원문 열기\n→ 시간표 · 학식', BODY + 1, WHITE, FONT, lnspc=155000)
 s.picture(f'{SHOTS}/qr_h.png', 3.15, 3.95, 1.0, 1.0, name='QR')   # 실제 사이트로 시연 (사용자 12/2)
 shot(s, 'h_screens.png', 4.35, 1.15, 5.1, 3.95)
 s.save()

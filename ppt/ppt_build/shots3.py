@@ -28,9 +28,14 @@ def main():
             if ed == "base":
                 pg.screenshot(path=f"{OUT}/base_home.png"); continue
             pg.screenshot(path=f"{OUT}/h_home.png")
-            pg.locator(".hc-schol").screenshot(path=f"{OUT}/h_schol_card.png")
+            # 12/3 다시 짠 h 판은 홈에 장학 칸이 없다(공지 목록 홈). 장학 탭 첫 화면을 그 자리에 쓴다
+            if pg.locator(".hc-schol").count():
+                pg.locator(".hc-schol").screenshot(path=f"{OUT}/h_schol_card.png")
+            else:
+                pg.goto(url + "#c-scholar"); pg.wait_for_timeout(1500); pg.screenshot(path=f"{OUT}/h_schol_card.png")
             for name, f, extra in (("c-scholar", "h_scholar.png", None), ("c-haksa", "h_portal.png", ".links"), ("setup", "h_setup.png", None)):
                 pg.goto(url + "#" + name); pg.wait_for_timeout(1200)
+                if extra and not pg.locator(extra).count(): extra = None   # 화면이 바뀌어 그 칸이 없으면 화면 전체
                 if extra: pg.locator(extra).first.scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.locator(extra).first.screenshot(path=f"{OUT}/{f}")
                 else: pg.screenshot(path=f"{OUT}/{f}")
         b.close()
