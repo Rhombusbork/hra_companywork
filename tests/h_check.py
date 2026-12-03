@@ -108,8 +108,9 @@ def main():
         for k, word in [("school", "학교"), ("dept", "학과"), ("out", "제주·대외")]:
             pg.click(f"[data-feed={k}]"); pg.wait_for_timeout(250)
             n = pg.locator(".feed .item").count()
-            res.append((f"12/3 '{word}' 고르면 그 글만 ({n}건, 색 글자 없음)", n > 0 and pg.locator(".feed .kind").count() == 0 and pg.locator(".soon").count() == 0))
+            res.append((f"12/3 '{word}' 고르면 그 글만 ({n}건, 색 글자 없음)", n > 0 and pg.locator(".feed .kind").count() == 0))
         pg.click("[data-feed=all]"); pg.wait_for_timeout(250)
+        res.append(("12/3 aura: 마감 띠는 고르기 줄 위(대표 장면), 큰 D-day 숫자", pg.evaluate("() => { const b = document.querySelector('.due-band'), t = document.querySelector('.feed-tabs'); return !b || (b.compareDocumentPosition(t) & 4) && parseFloat(getComputedStyle(b.querySelector('.db-d')).fontSize) >= 32; }")))
         res.append(("12/3 분류 칩 탭 줄(.catbar) 없음", pg.locator(".catbar, .catbar-wrap").count() == 0))
         nav = pg.evaluate("() => { const n = document.querySelector('.tabnav'); const r = n.getBoundingClientRect(); return { n: n.querySelectorAll('.tn').length, bottom: Math.round(r.bottom), h: innerHeight, labels: [...n.querySelectorAll('.tn span')].map((s) => s.textContent) }; }")
         res.append((f"12/3 휴대폰: 화면 아래 고정 탭 {nav['labels']}", nav["n"] == 5 and abs(nav["bottom"] - nav["h"]) <= 1 and nav["labels"] == ["공지", "장학", "일정", "학식", "전체"]))

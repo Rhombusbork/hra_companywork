@@ -1,0 +1,171 @@
+/* 12/3 3차 (사용자 "너무 클로드 티가 나" → frontend-design + aura-farming 다시).
+   방향: 한국 생활 앱의 말투. 흰 바탕 + 검정 글 + 유채 노랑(#FFD60A) 하나.
+   - 크림·흙빛·청록·귤빛 다 뺀다. 회색은 차가운 앱 회색(#F2F4F6 / #E5E8EB / #4E5968 / #8B95A1).
+   - 글꼴은 Pretendard 하나, 위계는 굵기로만. 숫자 전용 글꼴 없음.
+   - 카드 없음: 흰 줄 목록, 묶음 사이만 8px 회색 틈.
+   - 대표 장면: 노란 '이번 주 마감' 띠 + 검정 굵은 D-day.
+   - 노랑은 마감 띠·고른 탭·'학과' 꼬리표 세 곳에만.
+   - 4px 단위(4·8·12·16·24). 그림자·그라데이션 없음. */
+
+:root {
+  --y: #ffd60a;              /* 유채 */
+  --y-ink: #191f28;          /* 노랑 위 글자 */
+  --bg: #f2f4f6;             /* 묶음 사이 틈 */
+  --surface: #ffffff;
+  --surface-2: #f2f4f6;
+  --line: #e5e8eb;
+  --line-2: #d1d6db;
+  --fg: #191f28;
+  --fg-2: #4e5968;
+  --muted: #6b7684;
+  --ink: #191f28;
+  --accent: #191f28;
+  --accent-soft: #f2f4f6;
+  --gyul: #ffd60a;
+  --sea: #191f28; --yuchae: #ffd60a;
+  --k-school: #191f28; --k-dept: #191f28; --k-out: #4e5968;
+  --r: 0; --r-s: 8px;
+  --mono: "Pretendard Variable", Pretendard, system-ui, sans-serif;   /* 고정폭 숫자 대신 Pretendard 고정폭 숫자 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101012; --surface: #1c1c1f; --surface-2: #26262a; --line: #2c2c31; --line-2: #3a3a40;
+    --fg: #f2f4f6; --fg-2: #c3c8cf; --muted: #9aa1ab; --ink: #f2f4f6; --accent: #f2f4f6; --accent-soft: #26262a;
+    --sea: #f2f4f6; --k-school: #f2f4f6; --k-dept: #f2f4f6; --k-out: #c3c8cf;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101012; --surface: #1c1c1f; --surface-2: #26262a; --line: #2c2c31; --line-2: #3a3a40;
+  --fg: #f2f4f6; --fg-2: #c3c8cf; --muted: #9aa1ab; --ink: #f2f4f6; --accent: #f2f4f6; --accent-soft: #26262a;
+  --sea: #f2f4f6; --k-school: #f2f4f6; --k-dept: #f2f4f6; --k-out: #c3c8cf;
+}
+
+body { background: var(--bg); color: var(--fg); }
+
+/* ---------- 머리: 흰 띠 ---------- */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand h1 { font-weight: 800; letter-spacing: -0.04em; color: var(--fg); }
+.brand h1::after { display: none; }
+.brand small { color: var(--muted); letter-spacing: 0; }
+.icon-btn { background: transparent; box-shadow: none; color: var(--fg-2); }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn .num { font-weight: 700; }
+.icon-btn.portal { background: var(--fg); color: var(--surface); border-radius: var(--r-s); box-shadow: none; }
+.icon-btn.portal:hover { background: var(--fg-2); }
+.btn { border-radius: var(--r-s); box-shadow: none; }
+.btn.primary { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+
+/* ---------- 묶음: 카드 대신 흰 면, 모서리 없음, 그림자 없음 ---------- */
+.card, .list-card, .field, .feed, .dept-nudge, .tt-today, .set-body, .meal-tile {
+  border-radius: 0; box-shadow: none; border: 0;
+}
+@media (min-width: 680px) {
+  .card, .list-card, .field, .feed, .dept-nudge, .tt-today, .due-band { border-radius: 12px; }
+}
+@media (max-width: 679px) {
+  .feed, .dept-nudge, .tt-today, .list-card, .card, .field { margin-left: -16px; margin-right: -16px; }
+}
+.feed { padding: 4px 16px 12px; margin-bottom: 8px; background: var(--surface); }
+.dept-nudge, .tt-today { margin-bottom: 8px; }
+
+/* ---------- 대표 장면: 노란 마감 띠 ---------- */
+.due-band { background: var(--y); color: var(--y-ink); padding: 18px 20px 8px; margin: 0 0 8px; }
+@media (max-width: 679px) { .due-band { margin-left: -16px; margin-right: -16px; padding-inline: 16px; } }
+.due-band h2 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: var(--y-ink); letter-spacing: -0.02em; }
+.due-band ol { list-style: none; margin: 0; padding: 0; }
+.due-band li + li { border-top: 1px solid rgba(25, 31, 40, .14); }
+.due-band a {
+  display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto auto; column-gap: 12px;
+  padding: 12px 0; color: var(--y-ink); text-decoration: none;
+}
+.db-d {
+  grid-row: 1 / 3; align-self: center; color: var(--y-ink);
+  font-weight: 900; font-size: 34px; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
+}
+.db-t { font-size: 15.5px; font-weight: 700; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.db-s { font-size: 12.5px; font-weight: 500; color: rgba(25, 31, 40, .66); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due-band a:hover .db-t { text-decoration: underline; text-underline-offset: 3px; }
+.due-band a:focus-visible { outline: 2px solid var(--y-ink); outline-offset: 2px; }
+:root[data-theme="dark"] .due-band { background: var(--y); }
+
+/* ---------- 고르기 줄: 글자 탭 + 노란 밑줄 ---------- */
+.feed-tabs { background: var(--surface); border-bottom: 1px solid var(--line); margin: 0 0 0; gap: 20px; padding: 0 16px; }
+@media (max-width: 679px) { .feed-tabs { margin-left: -16px; margin-right: -16px; } }
+@media (min-width: 680px) { .feed-tabs { border-radius: 12px 12px 0 0; } .feed-tabs + .feed { border-radius: 0 0 12px 12px; } }
+.ft {
+  border: 0; border-radius: 0; background: transparent; margin: 0;
+  padding: 14px 0 12px; font-size: 16px; font-weight: 600; color: var(--muted);
+  box-shadow: inset 0 -3px 0 transparent;
+}
+.ft:hover { color: var(--fg); }
+.ft[aria-selected="true"] { background: transparent; color: var(--fg); font-weight: 800; box-shadow: inset 0 -3px 0 var(--y); }
+.ft-n { font-weight: 600; font-size: 13px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.ft[aria-selected="true"] .ft-n { color: var(--fg-2); }
+@media (max-width: 400px) {
+  .feed-tabs { gap: 14px; }
+  .ft { font-size: 15px; }
+  .ft-n { margin-left: 3px; font-size: 12px; }
+}
+
+/* ---------- 목록 줄 ---------- */
+.item { padding: 16px 0; border-color: var(--line); }
+.item a.t { font-weight: 600; color: var(--fg); }
+.when b, #app.jeju .when.posted b { font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#app.jeju .item .when:not(.hot) small, .when.due small { color: var(--muted); }
+.when.hot { background: var(--fg); color: var(--surface); border-radius: 6px; }
+.when.hot small { color: var(--surface); }
+.kind { font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; gap: 0; }
+.kind::before { display: none; }
+.kind.k-school { background: var(--fg); color: var(--surface); }
+.kind.k-dept { background: var(--y); color: var(--y-ink); }
+.kind.k-out { background: transparent; color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.badge { border-radius: 4px; }
+.badge.tag { background: var(--surface-2); color: var(--fg-2); }
+.badge.el-yes { background: var(--surface-2); color: var(--fg); font-weight: 700; }
+.badge.ai { background: var(--surface-2); color: var(--muted); }
+.ai-line { color: var(--muted); }
+.more-btn { background: var(--surface-2); color: var(--fg); border-radius: var(--r-s); }
+.stale-note, .stale-note.big { background: var(--surface); color: var(--fg-2); box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+.stale-note b { color: var(--fg); }
+
+/* ---------- 아래 탭 ---------- */
+.tabnav { background: var(--surface); }
+@media (max-width: 899px) {
+  .tabnav { border-top: 1px solid var(--line); }
+  .tn { color: var(--muted); }
+  .tn[aria-current="page"] { color: var(--fg); font-weight: 800; }
+}
+@media (min-width: 900px) {
+  .tabnav { border-bottom-color: var(--line); }
+  .tn[aria-current="page"] { border-bottom-color: var(--y); color: var(--fg); font-weight: 800; }
+}
+
+/* ---------- 오늘 수업 ---------- */
+.tt-today { background: var(--surface); }
+.tt-dh.on { box-shadow: inset 0 -3px 0 var(--y); color: var(--fg); font-weight: 800; }
+
+/* ---------- 메뉴·설정 ---------- */
+.menu-sheet { border-radius: 16px 16px 0 0; }
+.ms-set { border-radius: var(--r-s); }
+.sn-item[aria-current="step"] { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.seg { border-radius: var(--r-s); background: var(--surface-2); }
+.seg button { border-radius: 6px; }
+.seg button.on { background: var(--surface); color: var(--fg); font-weight: 700; box-shadow: 0 0 0 1px var(--line-2); }
+.chip.on { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.cond-line, .filter-bar, .link-card, input[type="search"], input[type="text"], textarea, select { border-radius: var(--r-s); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+body { font-variant-numeric: tabular-nums; }
+
+/* ---------- 점검 1차에서 고친 것 ---------- */
+/* '게시' 글자가 갈색, 첨부 숫자가 초록 → 회색 하나로 */
+#app.jeju .item .when small, #app.jeju .item .att-n, #app.jeju .item .att-n svg { color: var(--muted); }
+/* 오래된 데이터 안내가 연노랑·갈색 띠로 남음 (다크에서 특히) → 흰 줄 */
+#app .stale-note, #app .stale-note.big,
+:root[data-theme="dark"] #app .stale-note, :root[data-theme="dark"] #app .stale-note.big { background: var(--surface); color: var(--fg-2); border-radius: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #app .stale-note { background: var(--surface); color: var(--fg-2); } }
+@media (min-width: 680px) { #app .stale-note { border-radius: 12px; border: 0; } }
+/* 시간표 수업 칸이 여섯 가지 파스텔 → 연노랑 한 가지 + 왼쪽 노란 선 */
+#app .tt-c { background: #fff6c2; color: var(--y-ink); box-shadow: inset 3px 0 0 var(--y); border-radius: 6px; }
+:root[data-theme="dark"] #app .tt-c { background: #3a3414; color: #f2f4f6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #app .tt-c { background: #3a3414; color: #f2f4f6; } }

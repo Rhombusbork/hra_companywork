@@ -8,6 +8,7 @@ import { catalog, orderOf } from "../lib/layout.js";
 import { HCard, More, CalCard, DueCard, MealCard, ScholCard, DeptBlock, CatBlock, scholGroups, deptBoardsName } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
 import { ItemRow } from "./ItemRow.jsx";
+import { diffDays, cleanTitle } from "../lib/util.js";
 import { TodayClasses } from "./Timetable.jsx";
 import { Grid as GridIcon, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
@@ -193,12 +194,12 @@ function useFeed() {
 }
 
 export function Home() {
-  const { P, L, ui, setUi } = useApp();
+  const { P, L, ui, setUi, openItem } = useApp();
   const feed = useFeed();
   const tab = ui.feed || "all";
   const [n, setN] = useState(PAGE);
   useEffect(() => setN(PAGE), [tab]);
-  const soon = tab === "all" ? L.soonList().slice(0, 3) : [];
+  const soon = L.soonList().slice(0, 3);   // 12/3 aura: 마감 띠는 고르기 줄 위, 늘 보임
   // 위 '이번 주 마감'에 나온 글은 아래 목록에서 뺀다 (F22: 홈에 같은 글 두 번 X)
   const soonIds = new Set(soon.map((it) => it.id));
   const list = feed[tab].filter((it) => !soonIds.has(it.id));
@@ -208,6 +209,26 @@ export function Home() {
       <Header />
       <StaleNote />
       <TodayClasses />
+      {soon.length > 0 && (
+        // 12/3 aura: 홈의 대표 장면. 바다색 띠 위에 마감까지 남은 날을 큰 숫자로 (교통 안내판처럼)
+        <section className="soon due-band" aria-labelledby="soon-h">
+          <h2 id="soon-h">이번 주 마감</h2>
+          <ol>
+            {soon.map((it) => {
+              const d = diffDays(it.deadline, L.TODAY);
+              return (
+                <li key={it.id}>
+                  <a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
+                    <span className="db-d">{d === 0 ? "오늘" : "D-" + d}</span>
+                    <span className="db-t">{cleanTitle(it.title)}</span>
+                    <span className="db-s">{KIND[it._kind] || ""}{it._kind ? " / " : ""}{L.srcOf(it)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
       <div className="feed-tabs" role="tablist" aria-label="공지 고르기">
         {FEEDS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={"ft k-" + k} data-feed={k} onClick={() => setUi({ feed: k })}>
@@ -222,14 +243,7 @@ export function Home() {
           <a className="btn primary" href="#dept">학과 넣기</a>
         </div>
       )}
-      {soon.length > 0 && (
-        <section className="soon" aria-labelledby="soon-h">
-          <h2 id="soon-h">이번 주 마감</h2>
-          <ul className="items">{soon.map((it) => <ItemRow key={it.id} it={it} showKind />)}</ul>
-        </section>
-      )}
       <section className="feed" aria-label={FEEDS.find(([k]) => k === tab)[1] + " 공지"}>
-        {tab !== "all" || soon.length > 0 ? <h2 className="feed-h">새로 올라온 글</h2> : null}
         {list.length ? (
           <ul className="items">{list.slice(0, n).map((it) => <ItemRow key={it.id} it={it} showKind={tab === "all"} />)}</ul>
         ) : (
