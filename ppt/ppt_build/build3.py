@@ -21,9 +21,14 @@ OUT = f'{PPT}/work/HRA20_1조-기업실무(바이브코딩 활용 제주 로컬 
 URL = 'rhombusbork.github.io/hra_companywork/?v=h'
 
 KW, NUM, TITLE, LABEL, BODY, SRC = 44, 54, 26, 18, 14, 11
-HI = 'FFA24D'       # 어두운 바탕 위 귤색 (강조, 한 장에 한 곳)
-DIMW = '8FA3C9'     # 흐리게 (회색 역할)
-BOX = '1B3A8F'      # 칸 바탕 (바탕보다 조금 밝은 남색)
+# 12/3 사이트를 제주 색으로 다시 칠한 데 맞춤 (web/src/jeju.css 의 다크 모드 값).
+# 현무암 바탕 + 흰 글자, 강조는 감귤 한 곳, 보조는 바다. 남색은 쓰지 않는다.
+BG1, BG2 = '1E2124', '141615'   # 현무암 (바탕 위 → 아래)
+HI = 'F39A4C'       # 감귤 (강조, 한 장에 한 곳)
+DIMW = '9AA39C'     # 흐리게 (회색 역할)
+BOX = '2D322F'      # 칸 바탕 (바탕보다 조금 밝은 현무암)
+SEA = '52C2B0'      # 바다 (보조 강조)
+LIGHT = 'CDD2CC'    # 어두운 바탕 위 보조 글씨 (lib 의 하늘색 대신)
 
 prep.CUTS = [(1, 1, '표지')] + [(i, 25, '바탕') for i in range(2, 15)] + [(15, 33, '감사')]
 prep.unpack(); prep.build_deck()
@@ -55,7 +60,7 @@ def shot(s, name, x, y, w, h, frame=False):
     r = min(w / iw, h / ih); cw, ch = iw * r, ih * r
     px, py = x + (w - cw) / 2, y + (h - ch) / 2
     if frame:
-        s.shape('roundRect', px - 0.06, py - 0.06, cw + 0.12, ch + 0.12, fill='0B1D52', line=WHITE, lw=1.5, adj={'adj': 6000})
+        s.shape('roundRect', px - 0.06, py - 0.06, cw + 0.12, ch + 0.12, fill=BG2, line=WHITE, lw=1.5, adj={'adj': 6000})
     return s.picture(f, px, py, cw, ch, name=f'캡처 {name}')
 
 
@@ -70,7 +75,7 @@ def src(s, t, y=5.12):
 # ---------- 1 표지 ----------
 s = S(1)
 s.remove('Google Shape;175;p38')
-s.set_fill('Google Shape;176;p38', '0E2A75')
+s.set_fill('Google Shape;176;p38', BG1)
 s.retext('Google Shape;177;p38', '제주대 모아보기', 52, WHITE, FONT_KW, align='l', anchor='b')
 s.retext('Google Shape;178;p38', 'HRA 20기 1조 · 기업실무 기획과제 — 바이브코딩을 활용한 제주 로컬 웹서비스 MVP', 15, WHITE, FONT, align='l', anchor='ctr')
 s.move('Google Shape;178;p38', w=5.3)
@@ -308,6 +313,21 @@ s.picture(f'{SHOTS}/qr_h.png', 7.62, 1.62, 1.61, 1.61, name='QR')   # qr_h.png �
 s.save()   # 크레딧 줄은 그대로 (무료 사용 조건)
 
 g, u = prep.prune_media()
+
+# ---------- 제주 색: 템플릿의 남색 바탕·테마 색을 현무암으로 (12/3) ----------
+import glob, re as _re
+_BG = (f'<p:bg><p:bgPr><a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="{BG1}"/></a:gs>'
+       f'<a:gs pos="100000"><a:srgbClr val="{BG2}"/></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill></p:bgPr></p:bg>')
+_SWAP = {'0E2A75': BG1, '0B1D52': BG2, '0E2A47': BG2, '3C3C6C': BG1, '435D74': '3B413D', '1B3A8F': BOX}
+for f in glob.glob(f'{DECK}/ppt/slides/*.xml') + glob.glob(f'{DECK}/ppt/slideLayouts/*.xml') + glob.glob(f'{DECK}/ppt/slideMasters/*.xml') + glob.glob(f'{DECK}/ppt/theme/*.xml'):
+    x = open(f, encoding='utf-8').read()
+    y = _re.sub(r'<p:bg>.*?</p:bg>', _BG, x, flags=_re.S) if '/theme/' not in f else x
+    for a, b in _SWAP.items():
+        y = y.replace(f'val="{a}"', f'val="{b}"')
+    if '/theme/' in f:   # 테마의 파란 바탕색(lt1 이 파랑인 테마)만 현무암으로. 흰 글자(FFFFFF)는 그대로
+        y = _re.sub(r'(<a:lt1><a:srgbClr val=")3B60[0-9A-F]{2}', r'\g<1>262A27', y)
+    if y != x:
+        open(f, 'w', encoding='utf-8').write(y)
 if os.path.exists(OUT):
     os.remove(OUT)
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:

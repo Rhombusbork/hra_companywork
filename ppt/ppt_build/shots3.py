@@ -43,7 +43,7 @@ def main():
     from PIL import Image
     ims = [Image.open(f"{OUT}/{f}").convert("RGB") for f in ("h_home.png", "h_scholar.png", "h_setup.png")]
     gap, w, h = 40, ims[0].width, ims[0].height
-    sheet = Image.new("RGB", (w * 3 + gap * 4, h + gap * 2), (14, 42, 117))
+    sheet = Image.new("RGB", (w * 3 + gap * 4, h + gap * 2), (20, 22, 21))   # 현무암 (12/3 제주 색)
     for i, im in enumerate(ims): sheet.paste(im, (gap + i * (w + gap), gap))
     sheet.save(f"{OUT}/h_screens.png")
     print("saved", sorted(f for f in os.listdir(OUT) if f.startswith(("h_", "base_"))))

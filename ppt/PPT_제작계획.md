@@ -255,3 +255,11 @@ python3 prep.py && python3 build.py && python3 check.py
 
 - 장 2개(밝은 판·어두운 판), 각 장에 평면 휴대폰 3개. **모두 도형 묶음**이다(Group 29·30·31 안에 Oval·Shape·Rectangle·Circle). 화면 칸은 `Rectangle` 이라 `fill_picture` 로 캡처를 바로 넣을 수 있다 [확인]
 - 크레딧("Design by PresentationGO")을 남기거나 presentationgo.com 링크를 걸어야 한다
+
+### v3 (12/3): 12/3 h 판 화면 + 제주 색
+
+- 캡처를 12/3 다시 짠 h 판(공지 홈·장학 탭·설정)으로 다시 찍음. 홈에 장학 칸이 없어져 7컷 그림은 장학 탭 첫 화면(`shots3.py`).
+- 9컷 시연 순서: 공지 홈(이번 주 마감) → 장학 탭(내 조건·내 해당) → 내 조건 바꾸기 → 글 상세 → 원문 → 시간표·학식.
+- 색을 사이트(web/src/jeju.css 다크 모드)에 맞춤: 바탕 현무암 그러데이션(#1E2124 → #141615), 칸 #2D322F, 강조 감귤 #F39A4C(한 장 한 곳), 보조 글씨 #CDD2CC, 흐림 #9AA39C. 남색 바탕·테마 색은 빌드 끝에서 바꾼다(`build3.py` "제주 색").
+- 12컷의 "기본 판" 캡처는 비교용이라 예전 남색 그대로.
+- 결과 `work/…_발표_v3.pptx`, check.py 문제 0, LibreOffice 렌더링으로 15장 확인. v2 는 그대로 둠.
