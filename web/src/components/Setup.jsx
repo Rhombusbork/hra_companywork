@@ -6,6 +6,7 @@ import { deptMatch, clone } from "../lib/util.js";
 import { defaultsFor, recommendedBy, applyDefaults } from "../lib/logic.js";
 import { blankPrefs, upgrade } from "../lib/prefs.js";
 import { CategoryCards, RestaurantCards, TileCards } from "./Cards.jsx";
+import { currentTheme, setTheme } from "../lib/theme.js";
 import { AgeSelect, GpaSelect } from "./Pickers.jsx";
 
 function DeptPicker({ which }) {
@@ -227,10 +228,16 @@ const SECS = [
   { id: "dept", t: "학과", lead: "학과를 바꾸면 추천 분류도 다시 맞춰져요. 비워 둬도 돼요." },
   { id: "me", t: "나의 조건", lead: "넣으면 장학·모집 공지 중 내게 해당하는 것을 골라 보여 줘요. 모두 선택이에요." },
   { id: "cats", t: "볼 것", lead: "오른쪽 위 ✓ 로 넣고 빼요. ‘미리보기’로 요즘 올라오는 글을 볼 수 있어요." },
-  { id: "home", t: "홈 화면", lead: "홈에 둘 칸과 글에 붙일 표시를 골라요." },
+  { id: "home", t: "표시·화면", lead: "글에 붙일 표시와 화면 밝기를 골라요." },
   { id: "kw", t: "키워드", lead: "제목에 이 말이 있으면 따로 모으거나 숨겨요." },
-  { id: "move", t: "다른 기기로 옮기기", lead: "로그인이 없어서, 코드를 복사해 다른 기기에 붙여 넣어요. 홈 칸 순서도 같이 옮겨져요." },
+  { id: "move", t: "다른 기기로 옮기기", lead: "로그인이 없어서, 코드를 복사해 다른 기기에 붙여 넣어요." },
 ];
+
+// 12/3: 일반·다크는 옛 홈 편집에 있던 것을 여기로 (홈이 공지 목록 하나가 돼서 홈 편집이 없어짐)
+function ThemeField() {
+  const [t, setT] = useState(currentTheme);
+  return <div className="field"><div className="row"><div className="k">화면 밝기</div><Seg options={["일반", "다크"]} value={t === "dark" ? "다크" : "일반"} onPick={(v) => { const m = v === "다크" ? "dark" : "light"; setTheme(m); setT(m); }} /></div></div>;
+}
 
 export function SetupView() {
   const { D, draft, setDraft, saveSetup, resetAll, ui, setUi } = useApp();
@@ -263,7 +270,7 @@ export function SetupView() {
   </>;
   else if (sec.id === "me") body = <EligFields />;
   else if (sec.id === "cats") body = <Step2 />;
-  else if (sec.id === "home") body = <><TileCards /><h3 className="pick-h">표시</h3><Step3 /></>;
+  else if (sec.id === "home") body = <><ThemeField /><Step3 /></>;
   else if (sec.id === "kw") body = <>
     <KwField field="kwIn" label="모아 볼 키워드" ph="예: 근로, 튜터링" />
     <KwField field="kwOut" label="숨길 키워드" ph="예: 대학원" />

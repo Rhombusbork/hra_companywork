@@ -1,10 +1,11 @@
 // 화면 테두리: 머리(제목·북마크·검색·설정), 분류 탭, 바닥
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "./ctx.js";
 import { md, srcLabel } from "../lib/util.js";
 import { shareSite } from "../lib/share.js";
 import { APP_VERSION, GC_CODE } from "../lib/metrics.js";
-import { Star, Search, Gear } from "./icons.jsx";
+import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
@@ -22,46 +23,54 @@ export function Header({ title }) {
         <a className="icon-btn sq" href="#search" aria-label="검색" title="검색"><Search /></a>
         <a className="icon-btn sq" href="#setup" aria-label="설정" title="설정"><Gear /></a>
       </div>
+      <TabNav />
     </header>
   );
 }
 
-// 분류 탭. PC 에서는 옆으로 넘기기 어려워서: 좌우 화살표 버튼, 마우스 휠로 옆 이동, 끌어서 넘기기, 지금 탭은 늘 보이게.
-export function Catbar({ current }) {
+// 12/3 (친구 피드백: 탭 칩 15개가 다섯 줄로 쌓여 정신없음): 분류 탭 줄 대신
+// 휴대폰은 화면 아래 고정 탭 다섯 개(공지·장학·일정·학식·전체), PC 는 머리 아래 한 줄.
+// 나머지 분류(국제교류·도서관 등)는 '전체'를 누르면 한 화면에 모아 보여 준다.
+const MAIN = [["home", "공지", Bell], ["c-scholar", "장학", Cap], ["schedule", "일정", Cal], ["c-meal", "학식", Bowl]];
+// 화면마다 Catbar 를 부르던 자리는 그대로 두고(아무것도 안 그림), 메뉴는 머리(Header)가 한 번만 그린다
+export const Catbar = () => null;
+export function TabNav() {
+  const current = (location.hash || "#home").slice(1) || "home";
   const { D, P } = useApp();
-  const ref = useRef(null);
-  const [edge, setEdge] = useState({ l: false, r: false });
-  const tabs = [["home", "홈"], ["schedule", "일정"], ["c-dept", "내 학과"]];
-  if (P.kwIn.length) tabs.push(["c-kw", "내 키워드"]);
-  D.cfg.categories.forEach((c) => { if (P.cats.includes(c.id)) tabs.push(["c-" + c.id, c.label]); });
-  tabs.push(["c-meal", "학식"]);
-  const measure = () => { const el = ref.current; if (!el) return; setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const cur = el.querySelector("[aria-current='page']");
-    if (cur) el.scrollLeft = Math.max(0, cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2);
-    measure();
-    // 세로 휠을 옆 이동으로 (트랙패드 가로 스크롤은 그대로)
-    const wheel = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { el.scrollLeft += e.deltaY; e.preventDefault(); } };
-    el.addEventListener("wheel", wheel, { passive: false });
-    const ro = new ResizeObserver(measure); ro.observe(el);
-    return () => { el.removeEventListener("wheel", wheel); ro.disconnect(); };
-  }, [current, tabs.length]);
-  // 마우스로 끌어서 넘기기 (끌었으면 클릭은 무시)
-  const drag = useRef(null);
-  const down = (e) => { if (e.pointerType !== "mouse") return; drag.current = { x: e.clientX, s: ref.current.scrollLeft, moved: false }; };
-  const move = (e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.moved = true; if (d.moved) ref.current.scrollLeft = d.s - dx; };
-  const up = () => { setTimeout(() => { drag.current = null; }, 0); };
-  const click = (e) => { if (drag.current && drag.current.moved) { e.preventDefault(); e.stopPropagation(); } };
-  const by = (dir) => ref.current && ref.current.scrollBy({ left: dir * ref.current.clientWidth * 0.7, behavior: "smooth" });
+    if (!open) return;
+    const k = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [open]);
+  if (current === "setup" || current === "dept") return null;   // 설정·학과 고르기는 아래 '저장' 줄이 있어서 메뉴를 감춘다
+  const inMain = MAIN.some(([h]) => h === current);
+  const more = [["c-dept", "내 학과"]];
+  if (P.kwIn.length) more.push(["c-kw", "내 키워드"]);
+  D.cfg.categories.forEach((c) => { if (c.id !== "scholar") more.push(["c-" + c.id, c.label]); });
   return (
-    <div className={"catbar-wrap" + (edge.l ? " can-l" : "") + (edge.r ? " can-r" : "")}>
-      <button className="cat-arrow l" aria-label="탭 왼쪽으로" tabIndex={-1} onClick={() => by(-1)} hidden={!edge.l}>‹</button>
-      <nav className="catbar" aria-label="분류" ref={ref} onScroll={measure} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onClickCapture={click}>
-        {tabs.map(([h, l]) => <a key={h} className="chip" href={"#" + h} aria-current={h === current ? "page" : undefined} draggable={false}>{l}</a>)}
+    <>
+      <nav className="tabnav" aria-label="메뉴">
+        {MAIN.map(([h, l, Ic]) => (
+          <a key={h} href={"#" + h} className="tn" aria-current={h === current ? "page" : undefined}><Ic /><span>{l}</span></a>
+        ))}
+        <button className="tn" aria-expanded={open} aria-current={!inMain && current !== "search" ? "page" : undefined} onClick={() => setOpen(true)}><Menu /><span>전체</span></button>
       </nav>
-      <button className="cat-arrow r" aria-label="탭 오른쪽으로" tabIndex={-1} onClick={() => by(1)} hidden={!edge.r}>›</button>
-    </div>
+      {open && createPortal(
+        <div className="menu-scrim" onClick={() => setOpen(false)}>
+          <div className="menu-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴" onClick={(e) => e.stopPropagation()}>
+            <div className="ms-head"><b>전체 메뉴</b><button className="x" aria-label="닫기" onClick={() => setOpen(false)}>×</button></div>
+            <ul className="ms-list">
+              {more.map(([h, l]) => (
+                <li key={h}><a href={"#" + h} aria-current={h === current ? "page" : undefined} onClick={() => setOpen(false)}>{l}</a></li>
+              ))}
+            </ul>
+            <a className="ms-set" href="#setup" onClick={() => setOpen(false)}><Gear /> 설정 <small>학과·나의 조건·볼 분류</small></a>
+          </div>
+        </div>, document.body
+      )}
+    </>
   );
 }
 

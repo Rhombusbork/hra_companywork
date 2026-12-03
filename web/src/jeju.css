@@ -1,0 +1,144 @@
+/* 12/3 h 판 다시 칠하기 (친구 피드백: "클로드 티가 너무 남", "색깔이 애초에 구분이 안 가니까 더 정신없게 느껴짐").
+   - 남색 바탕 + 하늘색 칩(생성형 화면의 흔한 꼴)을 버리고, 제주에서 색을 가져온다:
+     현무암(글자·고른 것), 바다(학과·링크), 감귤(이름 옆 점 하나와 고른 탭 밑줄), 학교는 파랑.
+   - 색은 "어디 글인지"(학교·학과·제주·대외)와 "마감이 급한지"(빨강)에만 쓴다. 꾸밈 색은 없다.
+   - 고정폭(mono) 글꼴은 빼고 Pretendard 하나로. 숫자는 tabular-nums. */
+
+:root {
+  --bg: #f3f4f2;
+  --surface: #ffffff;
+  --surface-2: #f0f1ee;
+  --line: #e5e7e2;
+  --line-2: #d2d6cf;
+  --fg: #1e2124;
+  --fg-2: #3a3f44;
+  --muted: #646d66;
+  --ink: #1e2124;            /* 현무암: 고른 것, 주 단추 */
+  --accent: #0b7465;         /* 바다: 링크·숫자 */
+  --fill: #cf3a2f;           /* 급한 마감 칸 */
+  --on-accent: #ffffff;
+  --sky: #f07b22; --sky-soft: #fdeede;
+  --accent-soft: #e3f2ef;
+  --due: #c2352b; --due-soft: #fbe7e4; --due-dot: #e0483c;
+  --gyul: #f07b22;           /* 감귤: 이름 점·고른 탭 밑줄에만 */
+  --k-school: #2453c2; --k-dept: #0b7465; --k-out: #a8560b;
+  --mono: var(--font);
+  --r: 16px; --r-s: 10px;
+  --scrim: rgba(20, 22, 21, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141615; --surface: #1d201e; --surface-2: #262a27; --line: #2d322f; --line-2: #3b413d;
+    --fg: #eceee9; --fg-2: #cdd2cc; --muted: #9aa39c;
+    --ink: #eceee9; --accent: #52c2b0; --fill: #e0574c; --on-accent: #ffffff; --sky: #f39a4c; --sky-soft: #3a2a1b; --accent-soft: #17302b;
+    --due: #ff8a80; --due-soft: #3b201d; --due-dot: #ff6d62;
+    --k-school: #8eb1ff; --k-dept: #52c2b0; --k-out: #f2a65a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141615; --surface: #1d201e; --surface-2: #262a27; --line: #2d322f; --line-2: #3b413d;
+  --fg: #eceee9; --fg-2: #cdd2cc; --muted: #9aa39c;
+  --ink: #eceee9; --accent: #52c2b0; --fill: #e0574c; --on-accent: #ffffff; --sky: #f39a4c; --sky-soft: #3a2a1b; --accent-soft: #17302b;
+  --due: #ff8a80; --due-soft: #3b201d; --due-dot: #ff6d62;
+  --k-school: #8eb1ff; --k-dept: #52c2b0; --k-out: #f2a65a;
+}
+
+body { font-variant-numeric: tabular-nums; }
+.mono { letter-spacing: 0; }
+.brand h1::after { background: var(--gyul); width: 7px; height: 7px; }
+.when b { font-family: var(--font); font-weight: 700; letter-spacing: -0.03em; }
+.when.due { background: var(--surface-2); color: var(--fg-2); }
+.when.due small { color: var(--muted); }
+.when.posted { background: transparent; }
+.badge.new { background: transparent; color: var(--accent); padding: 0; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* ---------- 메뉴: 휴대폰은 아래 고정, 넓은 화면은 머리 아래 한 줄 ---------- */
+.tabnav { display: flex; }
+.tn {
+  appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: var(--muted); text-decoration: none; font-weight: 600;
+}
+.tn[aria-current="page"] { color: var(--fg); }
+.tn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+@media (max-width: 899px) {
+  #app.jeju { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .tabnav {
+    position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .tn { flex-direction: column; gap: 3px; min-height: 52px; font-size: 11.5px; }
+  .tn svg { width: 24px; height: 24px; }
+  .tn[aria-current="page"] svg { stroke-width: 2.3; }
+}
+@media (min-width: 900px) {
+  .top { flex-wrap: wrap; }
+  .tabnav { order: 3; flex-basis: 100%; gap: 4px; margin-top: 14px; border-bottom: 1px solid var(--line); }
+  .tn { padding: 10px 14px 12px; font-size: 15px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tn svg { width: 18px; height: 18px; }
+  .tn[aria-current="page"] { border-bottom-color: var(--gyul); }
+}
+
+/* 전체 메뉴 */
+.menu-scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
+.menu-sheet {
+  width: min(560px, 100%); max-height: 82vh; overflow: auto; background: var(--surface);
+  border-radius: 20px 20px 0 0; padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 900px) { .menu-scrim { align-items: center; } .menu-sheet { border-radius: 20px; } }
+.ms-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ms-head b { font-size: 18px; }
+.ms-head .x { appearance: none; border: 0; background: var(--surface-2); color: var(--fg-2); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+.ms-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.ms-list a { display: block; padding: 14px 4px; color: var(--fg); text-decoration: none; font-size: 15.5px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.ms-list a[aria-current="page"] { color: var(--accent); }
+.ms-set { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); color: var(--fg); text-decoration: none; font-weight: 700; }
+.ms-set small { color: var(--muted); font-weight: 500; margin-left: auto; }
+
+/* ---------- 홈: 고르기 줄 + 공지 목록 ---------- */
+.feed-tabs {
+  position: sticky; top: 0; z-index: 20; display: flex; gap: 2px; margin: 4px 0 12px;
+  background: var(--bg); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line);
+  overflow-x: auto; scrollbar-width: none;
+}
+.feed-tabs::-webkit-scrollbar { display: none; }
+.ft {
+  appearance: none; border: 0; background: none; font: inherit; cursor: pointer; flex: none;
+  padding: 12px 12px 11px; font-size: 16px; font-weight: 700; color: var(--muted);
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.ft[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--gyul); }
+.ft-n { margin-left: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ft:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+
+.dept-nudge {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: var(--surface); border-radius: var(--r); padding: 14px 16px; margin-bottom: 12px; font-size: 14.5px; color: var(--fg-2);
+}
+.dept-nudge b { color: var(--fg); }
+
+.soon, .feed { background: var(--surface); border-radius: var(--r); padding: 6px 16px 10px; margin-bottom: 12px; }
+.soon h2, .feed-h { font-size: 15px; font-weight: 800; margin: 12px 0 2px; color: var(--fg); }
+.more-btn { display: block; width: 100%; margin: 6px 0 4px; background: var(--surface-2); border-color: transparent; }
+
+/* 어디 글인지: 색 점 + 글자 (색만으로 알리지 않게 글자를 같이) */
+.kind { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.kind::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.kind.k-school { color: var(--k-school); }
+.kind.k-dept { color: var(--k-dept); }
+.kind.k-out { color: var(--k-out); }
+
+/* 홈에서 안 쓰게 된 것 */
+#app.jeju .dept-banner { display: none; }
+
+/* 목록 줄을 가볍게: 게시일은 테두리 없는 글자만, '마감일은 첨부 공고문에'는 글 상세 창에서만 (줄마다 되풀이 X) */
+#app.jeju .when.posted { background: transparent; box-shadow: none; border: 0; color: var(--muted); }
+#app.jeju .when.posted b { color: var(--fg-2); font-size: 15px; }
+.feed .src.due-att, .soon .src.due-att { display: none; }
+
+/* 넓은 화면: 목록 화면은 머리·메뉴·본문 모두 같은 폭(880px)으로 가운데 */
+#app.wide.jeju.narrow { max-width: min(880px, 100%); }

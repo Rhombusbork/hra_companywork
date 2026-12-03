@@ -9,7 +9,6 @@ import { itemConds } from "./lib/elig.js";
 import { Home } from "./components/Home.jsx";
 import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx";
 import { DeptPick, SetupView } from "./components/Setup.jsx";
-import { Onboarding } from "./components/Onboarding.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
 import { track, view as trackView } from "./lib/metrics.js";
 import { applyHText } from "./lib/htext.js";
@@ -68,17 +67,18 @@ export default function App() {
         const data = { cfg, deps, items: items.items, meals, academic, meta: items };
         let p = loadPrefs();
         p = p ? upgrade(p) : null;
-        // 처음 온 사람은 세 단계(나 → 볼 것 → 홈 화면)를 묻는다. 다시 오면 저장된 값으로 바로 홈.
-        // ?dept= 링크로 온 사람은 묻지 않고 바로 홈 (학과가 정해져 있으니까)
+        // 12/3 (친구 피드백 '처음 설정이 정신없다'): 처음 온 사람에게 아무것도 묻지 않고 바로 공지 홈.
+        // 학과·나의 조건은 나중에 설정(톱니)이나 홈의 '학과 넣기'에서 넣는다
         const qd = urlDept(data);
-        if (!p) p = qd ? quickPrefs(data) : applyDefaults(data, blankPrefs());
+        if (!p) p = quickPrefs(data);
+        p.done = true;
         if (qd) {
           p.depts = [qd].concat(p.depts.filter((x) => x !== qd)); fitDepts(data, p); p.done = true;
           try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
         }
         savePrefs(p);
         setD(data); setP(p); setDraft(clone(p));
-        trackView(p.done ? route() : "onboarding");
+        trackView(route());
         // 다음에 올 때 '새 글' 표시를 위해 이번 데이터 시각을 기억한다
         window.addEventListener("pagehide", () => markVisit(items.generated_at));
       })
@@ -109,7 +109,7 @@ export default function App() {
   // 일정 탭만 넓게 (달력 + 옆 목록)
   // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차).
   // 12/3: 머리·탭 줄은 모든 화면에서 같은 너비·같은 자리(책 P14). 목록 화면은 본문만 좁게(narrow, h.css), 왼쪽 줄은 머리와 같게
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide" + (r === "schedule" || r === "home" || r === "" || r === "setup" ? "" : " narrow"); }, [r]);
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju" + (r === "schedule" || r === "setup" ? "" : " narrow"); }, [r]);   // 12/3: 홈도 공지 목록 하나라 좁게
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 
@@ -134,7 +134,7 @@ export default function App() {
       const home = _imported && d.home ? d.home : { ...P.home, hidden: (d.home && d.home.hidden) || P.home.hidden };
       const p = { ...d, done: true, home }; savePrefs(p); setP(p); go("home");
     },
-    resetAll: () => { clearPrefs(); const p = applyDefaults(D, blankPrefs()); setP(p); setDraft(clone(p)); setUi({ obStep: 0 }); go("home"); },
+    resetAll: () => { clearPrefs(); const p = quickPrefs(D); setP(p); setDraft(clone(p)); setUi({ obStep: 0 }); go("home"); },
     finishOnboarding: () => { track("onb-finish"); if (draft.depts.length) track("dept-set"); const p = { ...clone(draft), done: true }; fitDepts(D, p); p.cats = draft.cats.slice(); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
     skipOnboarding: () => { track("onb-skip-" + ((ui.obStep || 0) + 1)); const p = quickPrefs(D); p.depts = draft.depts.slice(); if (p.depts.length) fitDepts(D, p); savePrefs(p); setP(p); setDraft(clone(p)); go("home"); },
   };
@@ -143,8 +143,7 @@ export default function App() {
   if (!D || !P || !L) return <p className="loading">불러오는 중…</p>;
 
   let view;
-  if (!P.done) view = <Onboarding />;
-  else if (r === "setup") view = <SetupView />;
+  if (r === "setup") view = <SetupView />;
   else if (r === "dept") view = <DeptPick />;
   else if (r === "c-meal") view = <MealView />;
   else if (r === "schedule") view = <Schedule />;

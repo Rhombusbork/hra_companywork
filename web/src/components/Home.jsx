@@ -7,6 +7,7 @@ import { useApp } from "./ctx.js";
 import { catalog, orderOf } from "../lib/layout.js";
 import { HCard, More, CalCard, DueCard, MealCard, ScholCard, DeptBlock, CatBlock, scholGroups, deptBoardsName } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
+import { ItemRow } from "./ItemRow.jsx";
 import { Grid as GridIcon, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
@@ -169,7 +170,77 @@ function useWide() {
   return w;
 }
 
+// 12/3 홈: 칸 여러 개 대신 공지 목록 하나 (친구 피드백 "학교 공지, 과 공지, 제주 공지 이렇게 되니까").
+// 위에 고르기 줄(전체·학교·내 학과·제주·대외), 아래는 새 글부터. 칸 홈(HomeCards)은 남겨 두지만 쓰지 않는다.
+const SCHOOL_SRC = ["jnu", "intl", "library", "clip", "jedaero", "dormitory"];
+const OUT_SRC = ["youth", "jiles", "ontong", "wevity"];
+export const KIND = { school: "학교", dept: "학과", out: "제주·대외" };
+const FEEDS = [["all", "전체"], ["school", "학교"], ["dept", "내 학과"], ["out", "제주·대외"]];
+const PAGE = 20;
+const byNew = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.first_seen || "").localeCompare(a.first_seen || "");
+
+function useFeed() {
+  const { D, P, L } = useApp();
+  return useMemo(() => {
+    const school = D.items.filter((it) => SCHOOL_SRC.includes(it.source) && (it.source !== "dormitory" || P.dorm) && L.visible(it));
+    const out = D.items.filter((it) => OUT_SRC.includes(it.source) && L.visible(it));
+    const dept = L.deptItems();
+    school.forEach((it) => (it._kind = "school")); out.forEach((it) => (it._kind = "out")); dept.forEach((it) => (it._kind = "dept"));
+    const all = [...dept, ...school, ...out];
+    return { all: all.sort(byNew), school: school.sort(byNew), dept: dept.slice().sort(byNew), out: out.sort(byNew) };
+  }, [D, P, L]);
+}
+
 export function Home() {
+  const { P, L, ui, setUi } = useApp();
+  const feed = useFeed();
+  const tab = ui.feed || "all";
+  const [n, setN] = useState(PAGE);
+  useEffect(() => setN(PAGE), [tab]);
+  const list = feed[tab];
+  const soon = tab === "all" ? L.soonList().slice(0, 3) : [];
+  const noDept = !P.depts.length;
+  return (
+    <>
+      <Header />
+      <StaleNote />
+      <div className="feed-tabs" role="tablist" aria-label="공지 고르기">
+        {FEEDS.map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={"ft k-" + k} data-feed={k} onClick={() => setUi({ feed: k })}>
+            {l}{k !== "all" && !(k === "dept" && noDept) && <span className="ft-n">{feed[k].length}</span>}
+          </button>
+        ))}
+      </div>
+      <NewSince />
+      {noDept && (tab === "all" || tab === "dept") && (
+        <div className="dept-nudge">
+          <span><b>내 학과를 넣으면</b> 학과 게시판 글도 여기에 같이 떠요</span>
+          <a className="btn primary" href="#dept">학과 넣기</a>
+        </div>
+      )}
+      {soon.length > 0 && (
+        <section className="soon" aria-labelledby="soon-h">
+          <h2 id="soon-h">이번 주 마감</h2>
+          <ul className="items">{soon.map((it) => <ItemRow key={it.id} it={it} showKind />)}</ul>
+        </section>
+      )}
+      <section className="feed" aria-label={FEEDS.find(([k]) => k === tab)[1] + " 공지"}>
+        {tab !== "all" || soon.length > 0 ? <h2 className="feed-h">새로 올라온 글</h2> : null}
+        {list.length ? (
+          <ul className="items">{list.slice(0, n).map((it) => <ItemRow key={it.id} it={it} showKind={tab === "all"} />)}</ul>
+        ) : (
+          <p className="empty">{tab === "dept" ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "아직 올라온 글이 없어요."}</p>
+        )}
+        {list.length > n && <button className="btn more-btn" data-act="feed-more" onClick={() => setN((x) => x + PAGE)}>{Math.min(PAGE, list.length - n)}건 더 보기</button>}
+      </section>
+      <KeepStrip />
+      <AskRecommend />
+      <Footer />
+    </>
+  );
+}
+
+function HomeCards() {
   const { D, P, L, update, setUi } = useApp();
   const [editing, setEditing] = useState(false);
   const [theme, setThemeState] = useState(currentTheme);

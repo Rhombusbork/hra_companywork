@@ -20,3 +20,10 @@ export const Dots = () => <S size={18} sw={2.4}><path d="M6 12h.01M12 12h.01M18 
 export const Minus = () => <S size={14} sw={2.6}><path d="M6 12h12" /></S>;
 export const Plus = () => <S size={16} sw={2.2}><path d="M12 6v12M6 12h12" /></S>;
 export const Move = () => <S size={14} sw={2}><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" /></S>;
+
+// 12/3 아래 탭 줄 아이콘
+export const Bell = () => <S size={22}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></S>;
+export const Cap = () => <S size={22}><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.5" /></S>;
+export const Cal = () => <S size={22}><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></S>;
+export const Bowl = () => <S size={22}><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" /><path d="M9 4.5c-.8 1 .8 2 0 3M13 4.5c-.8 1 .8 2 0 3" /></S>;
+export const Menu = () => <S size={22}><path d="M4.5 7h15M4.5 12h15M4.5 17h15" /></S>;

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./app.css";
 import "./home.css";
 import "./h.css";
+import "./jeju.css";
 import App from "./App.jsx";
 import { initMetrics } from "./lib/metrics.js";
 

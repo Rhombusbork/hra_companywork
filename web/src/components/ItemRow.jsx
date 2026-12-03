@@ -2,6 +2,8 @@ import { useApp } from "./ctx.js";
 import { diffDays, md, cleanTitle, srcLabel } from "../lib/util.js";
 import { Star, Clip } from "./icons.jsx";
 
+const KIND_L = { school: "학교", dept: "학과", out: "제주·대외" };   // 12/3 홈 '전체'에서 어디 글인지 색 글자로
+
 // 장학 조건 맞추기에 쓰는 내 조건을 하나라도 넣었는지
 export const hasMyCond = (me) => !!me && ["income", "gpa", "year", "status", "age", "jeju", "gender", "intl"].some((k) => me[k] != null);
 
@@ -19,7 +21,7 @@ export function EligBadge({ it }) {
 // 글 한 줄: [언제 칸] 제목 2줄 / 출처. 마감이 있으면 D-day, 없으면 게시일.
 // h (12/2): 새 글은 초록 점 대신 "새 글" 글자(F17, 색만으로 알리지 않기). 같은 뜻 배지는 한 번만(F10):
 //   noElig — 묶음 제목이 이미 "내 해당"·"조건 확인"이면 배지를 빼고, ctxTag — 고른 칩과 같은 꼬리표는 빼고.
-export function ItemRow({ it, catId, why: whyIn, noElig, ctxTag }) {
+export function ItemRow({ it, catId, why: whyIn, noElig, ctxTag, showKind }) {
   const { D, P, L, openItem, toggleBm } = useApp();
   // 장학 화면에선 글마다 소득·평점·학년·학적 조건을 ✓✗? 로
   // 12/3: 내 조건을 하나도 안 넣었으면 줄마다 "? …"만 되풀이돼서(책 P7·P10) 줄을 빼고, 위 묶음 설명에서 한 번만 말한다
@@ -59,6 +61,7 @@ export function ItemRow({ it, catId, why: whyIn, noElig, ctxTag }) {
           {!noElig && <EligBadge it={it} />}
           {multi && <span className="badge tag">{it._who}</span>}
           {tag && <span className="badge tag">{tag.label}</span>}
+          {showKind && it._kind && <span className={"kind k-" + it._kind}>{KIND_L[it._kind]}</span>}
           <span className="src">{src}</span>
           {it._note && <span className="src note">{it._note}</span>}
           {!it.deadline && it.attachments && it.attachments.length > 0 && P.marks.dueOn && !marksOff && it.source !== "library" && <span className="src due-att" title="제목·게시판 칸에 마감일이 없어요. 대개 첨부 공고문에 있어요">마감일은 첨부 공고문에</span>}
