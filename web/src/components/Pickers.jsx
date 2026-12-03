@@ -8,7 +8,7 @@ function Sel({ id, label, value, list, show, onPick }) {
   const opts = value != null && !list.includes(value) ? [value, ...list] : list;
   return (
     <select id={id} aria-label={label} value={value == null ? "" : String(value)} onChange={(e) => onPick(e.target.value === "" ? null : +e.target.value)}>
-      <option value="">모름</option>
+      <option value="">고르기</option>
       {opts.map((v) => <option key={v} value={String(v)}>{show(v)}</option>)}
     </select>
   );

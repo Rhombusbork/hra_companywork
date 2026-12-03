@@ -122,15 +122,15 @@ export function MyCondInputs() {
   const seg = (k, opts, toVal, label) => (
     <div className="cf-row"><span className="cf-k">{label}</span>
       <span className="seg-chips" role="group" aria-label={label}>
-        {["모름", ...opts].map((o) => { const v = o === "모름" ? null : toVal(o); const on = (me[k] ?? null) === v;
-          return <button key={o} className={"chip sm" + (on ? " on" : "")} aria-pressed={on} onClick={() => setMe(k, v)}>{o}</button>; })}
+        {opts.map((o) => { const v = toVal(o); const on = (me[k] ?? null) === v;   // 12/3: '모름' 단추 뺌, 고른 것을 다시 누르면 풀림
+          return <button key={o} className={"chip sm" + (on ? " on" : "")} aria-pressed={on} onClick={() => setMe(k, on ? null : v)}>{o}</button>; })}
       </span></div>
   );
   return (
     <div className="cond-form">
       <label className="cf-row"><span className="cf-k">소득분위</span>
         <select aria-label="소득분위" value={me.income == null ? "" : String(me.income)} onChange={(e) => setMe("income", e.target.value === "" ? null : +e.target.value)}>
-          <option value="">모름</option><option value="0">기초·차상위</option>
+          <option value="">고르기</option><option value="0">기초·차상위</option>
           {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
         </select></label>
       <label className="cf-row"><span className="cf-k">직전 학기 평점</span>

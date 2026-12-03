@@ -188,6 +188,11 @@ def main():
         res.append(("F16 설정이 여섯 부분, 한 번에 하나만", pg.locator(".sn-item").count() == 6 and pg.locator(".set-body").count() == 1))
         pg.click("[data-act=sec-next]"); pg.wait_for_timeout(200)
         res.append(("F16 '다음'으로 나의 조건", pg.inner_text(".set-body h2") == "나의 조건"))
+        res.append(("12/3 나의 조건에 '모름' 단추·선택지 없음", "모름" not in pg.inner_text(".set-body") and pg.evaluate("() => ![...document.querySelectorAll('.set-body option')].some((o) => o.textContent === '모름')")))
+        yr = ".set-body .row:has-text('학년') .seg button:has-text('3')"
+        pg.click(yr); pg.wait_for_timeout(100); on1 = pg.get_attribute(yr, "aria-pressed")
+        pg.click(yr); pg.wait_for_timeout(100); on2 = pg.get_attribute(yr, "aria-pressed")
+        res.append((f"12/3 고른 단추를 다시 누르면 풀림 ({on1} → {on2})", on1 == "true" and on2 == "false"))
         bd = pg.evaluate("() => getComputedStyle(document.querySelector('#me-age')).borderTopColor")
         r = min(ratio(pg, bd, "rgb(255, 255, 255)"), ratio(pg, bd, pb))
         res.append((f"F12 설정 입력 칸(만 나이) 테두리 대비 {r:.2f}:1 ≥ 3", r >= 3))

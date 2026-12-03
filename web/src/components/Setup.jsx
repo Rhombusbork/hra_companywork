@@ -103,7 +103,7 @@ export function DeptPick() {
 }
 
 const Seg = ({ options, value, onPick }) => (
-  <div className="seg" role="group">{options.map((o) => <button key={o} className={o === value ? "on" : ""} onClick={() => onPick(o)}>{o}</button>)}</div>
+  <div className="seg" role="group">{options.map((o) => <button key={o} className={o === value ? "on" : ""} aria-pressed={o === value} onClick={() => onPick(o)}>{o}</button>)}</div>
 );
 
 export function Step1() {
@@ -185,12 +185,12 @@ function copyText(text, el, setMsg) {
 }
 
 // 나의 조건 (선택): 공지의 대상 조건(학년·학적·성별·유학생·소득분위·평점)과 맞춰 '내 해당'만 보여 준다.
-// 안 넣은 칸은 '모름'으로 두고, 그 조건이 걸린 글은 숨기지 않고 '조건 확인'으로 표시한다.
+// 안 넣은 칸은 아무것도 안 고른 채로 두고(12/3: '모름' 단추는 뺌, 고른 것을 다시 누르면 풀림), 그 조건이 걸린 글은 숨기지 않고 '조건 확인'으로 표시한다.
 export function EligFields({ compact }) {
   const { draft, setDraft, L } = useApp();
   const me = draft.me || {};
   const set = (k, v) => setDraft((dr) => ({ ...dr, me: { ...(dr.me || {}), [k]: v } }));
-  const opt = (k, options, toVal) => <Seg options={["모름", ...options]} value={me[k] == null ? "모름" : options.find((o) => toVal(o) === me[k])} onPick={(o) => set(k, o === "모름" ? null : toVal(o))} />;
+  const opt = (k, options, toVal) => <Seg options={options} value={me[k] == null ? null : options.find((o) => toVal(o) === me[k])} onPick={(o) => set(k, me[k] === toVal(o) ? null : toVal(o))} />;
   // 12/3: 라벨은 모두 낱말(학년·학적처럼), 설명은 해요체 한 문장. 나이·평점은 직접 쓰지 않고 고르기로 (책 P47)
   // 처음 설정(compact)에서는 장학 조건에 자주 걸리는 네 가지만 펼치고, 나머지 넷은 접어 둔다 (펼치면 길다는 점검, 책 P48)
   const core = <>
@@ -198,7 +198,7 @@ export function EligFields({ compact }) {
     <div className="row"><div className="k">학적</div>{opt("status", ["재학", "휴학", "졸업예정"], (o) => o)}</div>
     <div className="row"><div className="k">소득분위<small>한국장학재단 학자금 지원구간이에요</small></div>
       <select id="me-income" value={me.income == null ? "" : String(me.income)} onChange={(e) => set("income", e.target.value === "" ? null : +e.target.value)}>
-        <option value="">모름</option><option value="0">기초·차상위</option>
+        <option value="">고르기</option><option value="0">기초·차상위</option>
         {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}구간</option>)}
       </select></div>
     <div className="row"><div className="k">직전 학기 평점<small>4.5 만점이에요</small></div>
@@ -226,7 +226,7 @@ export function EligFields({ compact }) {
 // PC 는 왼쪽 목차 + 오른쪽 한 부분, 휴대폰은 위 목차 줄 + 한 부분 + 아래 이전·다음. 저장 단추는 늘 같은 자리 (책 G4·P17·P40)
 const SECS = [
   { id: "dept", t: "학과", lead: "학과를 바꾸면 추천 분류도 다시 맞춰져요. 비워 둬도 돼요." },
-  { id: "me", t: "나의 조건", lead: "넣으면 장학·모집 공지 중 내게 해당하는 것을 골라 보여 줘요. 모두 선택이에요." },
+  { id: "me", t: "나의 조건", lead: "넣으면 장학·모집 공지 중 내게 해당하는 것을 골라 보여 줘요. 모두 선택이고, 고른 단추를 다시 누르면 풀려요." },
   { id: "cats", t: "볼 것", lead: "오른쪽 위 ✓ 로 넣고 빼요. ‘미리보기’로 요즘 올라오는 글을 볼 수 있어요." },
   { id: "home", t: "표시·화면", lead: "글에 붙일 표시와 화면 밝기를 골라요." },
   { id: "kw", t: "키워드", lead: "제목에 이 말이 있으면 따로 모으거나 숨겨요." },
