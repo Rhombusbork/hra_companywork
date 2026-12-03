@@ -5,7 +5,7 @@ import { useApp } from "./ctx.js";
 import { md, srcLabel } from "../lib/util.js";
 import { shareSite } from "../lib/share.js";
 import { APP_VERSION, GC_CODE } from "../lib/metrics.js";
-import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu } from "./icons.jsx";
+import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
@@ -15,8 +15,10 @@ export function Header({ title }) {
   const n = Object.keys(P.bm || {}).length;
   return (
     <header className="top">
-      <div className="brand"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></div>
+      <a className="brand" href="#home" aria-label="제주대 모아보기 홈으로"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></a>
       <div className="top-btns">
+        {/* 12/3 친구 피드백 "학교 포털 로그인 링크를 눈에 잘 보이는 곳에" */}
+        <a className="icon-btn portal" href="https://portal.jejunu.ac.kr/" target="_blank" rel="noopener" data-act="portal" title="제주대 포털 (새 창)"><Key /><span>포털<span className="lbl-sm"> 로그인</span></span></a>
         <button className="icon-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
           <Star on={false} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
         </button>
@@ -46,7 +48,7 @@ export function TabNav() {
   }, [open]);
   if (current === "setup" || current === "dept") return null;   // 설정·학과 고르기는 아래 '저장' 줄이 있어서 메뉴를 감춘다
   const inMain = MAIN.some(([h]) => h === current);
-  const more = [["c-dept", "내 학과"]];
+  const more = [["timetable", "시간표"], ["c-dept", "내 학과"]];
   if (P.kwIn.length) more.push(["c-kw", "내 키워드"]);
   D.cfg.categories.forEach((c) => { if (c.id !== "scholar") more.push(["c-" + c.id, c.label]); });
   return (

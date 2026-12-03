@@ -10,6 +10,7 @@ import { Home } from "./components/Home.jsx";
 import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx";
 import { DeptPick, SetupView } from "./components/Setup.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
+import { Timetable } from "./components/Timetable.jsx";
 import { track, view as trackView } from "./lib/metrics.js";
 import { applyHText } from "./lib/htext.js";
 
@@ -147,6 +148,7 @@ export default function App() {
   else if (r === "dept") view = <DeptPick />;
   else if (r === "c-meal") view = <MealView />;
   else if (r === "schedule") view = <Schedule />;
+  else if (r === "timetable") view = <Timetable />;
   else if (r === "search") view = <SearchView />;
   else if (r.startsWith("c-")) view = <ListView id={r.slice(2)} />;
   else view = <Home />;

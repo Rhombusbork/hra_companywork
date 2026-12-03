@@ -27,3 +27,4 @@ export const Cap = () => <S size={22}><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" /><
 export const Cal = () => <S size={22}><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></S>;
 export const Bowl = () => <S size={22}><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" /><path d="M9 4.5c-.8 1 .8 2 0 3M13 4.5c-.8 1 .8 2 0 3" /></S>;
 export const Menu = () => <S size={22}><path d="M4.5 7h15M4.5 12h15M4.5 17h15" /></S>;
+export const Key = () => <S size={17}><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2" /></S>;

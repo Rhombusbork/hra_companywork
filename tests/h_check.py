@@ -11,11 +11,13 @@ from playwright.sync_api import sync_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent)
 WIDTHS = [360, 390, 600, 768, 1024, 1280]
-PAGES = ["home", "c-scholar", "c-program", "c-haksa", "c-dept", "setup", "schedule", "c-meal"]
+PAGES = ["home", "c-scholar", "c-program", "c-haksa", "c-dept", "setup", "schedule", "c-meal", "timetable"]
 
 PREFS = """() => { const k = "jnu-moa-prefs-v1"; const p = JSON.parse(localStorage.getItem(k));
   p.depts = ["pharmacy-1"]; p.rest = ["baekdu","six","one","sara"]; p.cats = [...new Set([...(p.cats||[]), "program", "haksa", "scholar"])];
   p.me = { ...(p.me||{}), income: 9, gpa: 3.2, year: 2, status: "재학" }; p.done = true; p.home = { order: null, hidden: [] };
+  const wd = new Date().getDay(); p.tt = [{ id: "t1", name: "경제원론", day: 1, s: "09:00", e: "10:15", place: "사회과학대 201", hue: 0 },
+    { id: "t2", name: "미시경제학", day: 3, s: "10:30", e: "12:00", place: "", hue: 1 }, { id: "t3", name: "통계학", day: wd >= 1 && wd <= 6 ? wd : 2, s: "13:30", e: "15:00", place: "경상대 105", hue: 2 }];
   localStorage.setItem(k, JSON.stringify(p)); localStorage.setItem("jnu-moa-keep-v1", "1"); }"""
 LUM = """(c) => { const m = c.match(/\\d+(\\.\\d+)?/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
   return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }"""
@@ -196,6 +198,28 @@ def main():
         res.append(("12/3 일반·다크는 설정 '표시·화면'에서 (홈 편집이 없어져서)", pg.evaluate("() => document.documentElement.dataset.theme") == "dark"))
         pg.click(".set-body .seg button:has-text('일반')")
         res.append(("12/3 설정 화면엔 아래 탭을 감춤 (저장 줄과 안 겹치게)", pg.locator(".tabnav").count() == 0))
+        # 12/3 두 번째 피드백: 이름 눌러 홈, 포털 로그인 링크, 시간표
+        pg.goto(H + "#c-haksa"); pg.wait_for_timeout(600); pg.click(".brand"); pg.wait_for_timeout(400)
+        res.append(("12/3 왼쪽 '제주대 모아보기'를 누르면 홈", pg.evaluate("() => location.hash") == "#home" and pg.locator(".feed-tabs").count() == 1))
+        pt = pg.evaluate("() => { const a = document.querySelector('header.top a.portal'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.href, blank: a.target, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0, text: a.textContent }; }")
+        res.append((f"12/3 머리에 학교 포털 로그인 링크 ({pt and pt['text']})", bool(pt) and pt["href"].startswith("https://portal.jejunu.ac.kr") and pt["blank"] == "_blank" and pt["inside"]))
+        wd = pg.evaluate("() => new Date().getDay()")
+        if 1 <= wd <= 6:
+            res.append(("12/3 오늘 수업이 있으면 홈 맨 위에 한 줄", pg.locator(".tt-today").count() == 1 and "통계학" in pg.inner_text(".tt-today")))
+        pg.goto(H + "#timetable"); pg.wait_for_timeout(700)
+        res.append(("12/3 시간표: 넣어 둔 수업 세 개가 칸에", pg.locator(".tt-c").count() == 3))
+        res.append(("12/3 시간표는 '전체' 메뉴 맨 앞", (pg.click(".tabnav .tn >> nth=4"), pg.wait_for_timeout(200), pg.evaluate("() => document.querySelector('.ms-list a').getAttribute('href')"))[2] == "#timetable"))
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+        pg.click("[data-act=tt-new]"); pg.fill("#tt-name", "영어회화"); pg.click(".tt-form .seg button:has-text('금')")
+        pg.select_option("#tt-s", "15:00"); pg.select_option("#tt-e", "16:30"); pg.fill("#tt-place", "인문대"); pg.click("[data-act=tt-save]"); pg.wait_for_timeout(300)
+        pg.reload(); pg.wait_for_timeout(900)
+        fri = pg.evaluate("() => [...document.querySelectorAll('.tt-c')].map((b) => b.getAttribute('aria-label')).filter((l) => l.includes('영어회화'))")
+        res.append((f"12/3 시간표: 넣은 수업이 새로 고쳐도 남음 {fri}", len(fri) == 1 and fri[0].startswith("금 15:00~16:30")))
+        pg.click("[data-act=tt-new]"); pg.fill("#tt-name", "잘못"); pg.select_option("#tt-s", "14:00"); pg.select_option("#tt-e", "13:00"); pg.wait_for_timeout(150)
+        res.append(("12/3 시간표: 끝이 시작보다 앞이면 넣기 단추가 꺼짐", pg.is_disabled("[data-act=tt-save]")))
+        pg.reload(); pg.wait_for_timeout(900)
+        pg.click(".tt-c[data-tt=t1]"); pg.wait_for_timeout(200); pg.click("[data-act=tt-del]"); pg.wait_for_timeout(300)
+        res.append(("12/3 시간표: 수업을 눌러 지울 수 있음", pg.locator(".tt-c[data-tt=t1]").count() == 0))
         res.append(("JS 오류 없음 (390)", not errs))
         ctx.close()
 

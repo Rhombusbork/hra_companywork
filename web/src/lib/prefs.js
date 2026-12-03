@@ -20,6 +20,7 @@ export function blankPrefs() {
     mealFav: null,   // 자주 가는 학식 식당 (홈 학식 칸에 뜸)
     // 홈 화면 꾸미기 (h 판): 칸 순서, 숨긴 칸. 기본 판의 격자 배치(layouts)·색(look)은 h 에선 안 쓴다
     home: { order: null, hidden: ["count"] },  // "count" 는 기본 판의 칸 이름 (같은 저장 공간을 쓰는 기본 판이 처음 상태 그대로 보이게)
+    tt: [],          // 12/3 시간표 (Timetable.jsx)
     touched: false, done: false,
   };
 }
@@ -32,5 +33,6 @@ export function upgrade(p) {
   if (out.cats.some((c) => c === "jedaero" || c === "event")) out.cats = [...new Set(out.cats.filter((c) => c !== "jedaero" && c !== "event").concat("program"))];
   // 다른 판(기본 판 등)과 같은 저장 공간이라 그 판의 값(layouts·look)은 지우지 않고 둔다. h 는 order·hidden 만 쓴다
   out.home = { ...out.home, order: out.home.order || null, hidden: out.home.hidden || [] };
+  out.tt = Array.isArray(p.tt) ? p.tt : [];
   return out;
 }

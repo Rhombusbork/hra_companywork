@@ -8,6 +8,7 @@ import { catalog, orderOf } from "../lib/layout.js";
 import { HCard, More, CalCard, DueCard, MealCard, ScholCard, DeptBlock, CatBlock, scholGroups, deptBoardsName } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
 import { ItemRow } from "./ItemRow.jsx";
+import { TodayClasses } from "./Timetable.jsx";
 import { Grid as GridIcon, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
@@ -206,6 +207,7 @@ export function Home() {
     <>
       <Header />
       <StaleNote />
+      <TodayClasses />
       <div className="feed-tabs" role="tablist" aria-label="공지 고르기">
         {FEEDS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={"ft k-" + k} data-feed={k} onClick={() => setUi({ feed: k })}>
