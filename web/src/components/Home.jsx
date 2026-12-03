@@ -197,8 +197,10 @@ export function Home() {
   const tab = ui.feed || "all";
   const [n, setN] = useState(PAGE);
   useEffect(() => setN(PAGE), [tab]);
-  const list = feed[tab];
   const soon = tab === "all" ? L.soonList().slice(0, 3) : [];
+  // 위 '이번 주 마감'에 나온 글은 아래 목록에서 뺀다 (F22: 홈에 같은 글 두 번 X)
+  const soonIds = new Set(soon.map((it) => it.id));
+  const list = feed[tab].filter((it) => !soonIds.has(it.id));
   const noDept = !P.depts.length;
   return (
     <>
