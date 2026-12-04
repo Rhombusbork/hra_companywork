@@ -58,6 +58,8 @@ export COLLECTOR_BY=pc
 [ "$AI" = "--ai" ] && export AI_QUEUE=ai_queue
 "$VPY" collector/collect.py
 st=$?
+# 순환버스 시간표 (12/4): 하루 한 번, 요청 하나. 못 받아도 수집 결과에는 영향 없음
+"$VPY" collector/bus.py || true
 
 n=$(ls ai_queue/*.txt 2>/dev/null | wc -l)
 if [ "$AI" = "--ai" ] && [ "$n" -gt 0 ]; then
