@@ -118,6 +118,7 @@ def main():
         nt = pg.evaluate("() => [...document.querySelectorAll('.bs-grid .bt')].map((a) => [a.querySelector('.bt-l').textContent, a.getAttribute('href')])")
         res.append((f"공지 안 큰 칸 {[t[0] for t in nt]}", [t[0] for t in nt] == ["학교", "내 학과", "제주·대외", "마감 임박", "내 맞춤", "북마크"]))
         res.append(("공지 화면도 파란 바탕, '‹ 처음'으로 돌아감", pg.evaluate("() => getComputedStyle(document.body).backgroundColor") == "rgb(37, 99, 235)" and pg.get_attribute(".tr-back", "href") == "#home"))
+        res.append(("추천 질문 없음 (사용자 12/4 \"없애줘도 될 거 같아\")", pg.evaluate("() => { localStorage.setItem('jnu-moa-m-v1', JSON.stringify({ days: 9 })); return true; }") and (pg.reload(), pg.wait_for_timeout(800), pg.locator(".ask").count())[2] == 0))
         pg.click("[data-tile=school]"); pg.wait_for_timeout(600)
         cats = pg.evaluate("() => [...document.querySelectorAll('.bs-grid .bt-l')].map((l) => l.textContent)")
         res.append((f"학교 공지 안 분류 칸 {len(cats)}개 {cats[:4]}…", len(cats) >= 6 and cats[0] == "학교 전체" and "장학" not in cats))
