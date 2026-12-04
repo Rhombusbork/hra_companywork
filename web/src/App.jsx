@@ -8,6 +8,7 @@ import { clone } from "./lib/util.js";
 import { itemConds } from "./lib/elig.js";
 import { Home, NoticeView } from "./components/Home.jsx";
 import { BusView, CollegeView } from "./components/Extra.jsx";
+import { Home as HubHome, NoticeHub, SchoolHub, NoticeList } from "./components/Hub.jsx";
 import { Schedule, ListView, MealView, SearchView } from "./components/Views.jsx";
 import { DeptPick, SetupView } from "./components/Setup.jsx";
 import { DetailSheet, BmDrawer } from "./components/Sheets.jsx";
@@ -114,7 +115,9 @@ export default function App() {
   // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차).
   // 12/3: 머리·탭 줄은 모든 화면에서 같은 너비·같은 자리(책 P14). 목록 화면은 본문만 좁게(narrow, h.css), 왼쪽 줄은 머리와 같게
   // 12/4 파란 디자인: 머리는 모든 화면 같은 너비(1200). 홈·분류 목록은 카드 그리드(3·2·1열)라 넓게, 학식·시간표·검색·학과 고르기만 본문을 좁게(blue.css)
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju blue" + (["home", "", "c-meal", "timetable", "search", "dept", "bus", "college"].includes(r) ? " narrow" : ""); }, [r]);
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju blue" + (["home", "", "c-meal", "timetable", "search", "dept", "bus", "college", "notice"].includes(r) || r.startsWith("n/") ? " narrow" : "");
+    // 12/4 c2: 큰 칸 화면(첫 화면·공지·학교 공지)은 바탕 전체가 파랑
+    document.body.classList.toggle("hub-bg", ["home", "", "notice", "n/school"].includes(r)); }, [r]);
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 
@@ -154,11 +157,13 @@ export default function App() {
   else if (r === "schedule") view = <Schedule />;
   else if (r === "timetable") view = <Timetable />;
   else if (r === "search") view = <SearchView />;
-  else if (r === "notice") view = <NoticeView />;
+  else if (r === "notice") view = <NoticeHub />;
+  else if (r === "n/school") view = <SchoolHub />;
+  else if (r.startsWith("n/")) view = <NoticeList k={r.slice(2)} />;
   else if (r === "bus") view = <BusView />;
   else if (r === "college") view = <CollegeView />;
   else if (r.startsWith("c-")) view = <ListView id={r.slice(2)} />;
-  else view = <Home />;
+  else view = <HubHome />;
 
   return (
     <Ctx.Provider value={{ D, P, L, draft, setDraft, ui, setUi, ...actions }}>

@@ -39,7 +39,7 @@ const standalone = () => { try { return matchMedia("(display-mode: standalone)")
 // PC(마우스 + 넓은 화면)에선 '홈 화면에 추가' 띠를 띄우지 않는다. 휴대폰에선 한 줄로 작게 (12/2 밤: 첫 화면 1/4을 차지)
 const bigScreen = () => { try { return matchMedia("(min-width: 900px) and (pointer: fine)").matches; } catch (e) { return false; } };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-function KeepStrip() {
+export function KeepStrip() {
   const { D, P } = useApp();
   const [gone, setGone] = useState(() => { try { return !!localStorage.getItem(KEEP_KEY); } catch (e) { return false; } });
   const [how, setHow] = useState(false);
@@ -80,7 +80,7 @@ const BLOCKS = [
   ["enough", "에타·학교 앱으로 충분해요"], ["setup", "설정이 번거로워요"], ["many", "글이 너무 많아요"],
   ["meal", "학식 정보가 부족해요"], ["trust", "공식이 아니라 믿기 어려워요"],
 ];
-function AskRecommend() {
+export function AskRecommend() {
   const m = me();
   const [step, setStep] = useState(m.days >= 3 && !m.asked ? 0 : -1);
   const [ans, setAns] = useState(null);
@@ -175,14 +175,14 @@ function useWide() {
 
 // 12/3 홈: 칸 여러 개 대신 공지 목록 하나 (친구 피드백 "학교 공지, 과 공지, 제주 공지 이렇게 되니까").
 // 위에 고르기 줄(전체·학교·내 학과·제주·대외), 아래는 새 글부터. 칸 홈(HomeCards)은 남겨 두지만 쓰지 않는다.
-const SCHOOL_SRC = ["jnu", "intl", "library", "clip", "jedaero", "dormitory"];
+export const SCHOOL_SRC = ["jnu", "intl", "library", "clip", "jedaero", "dormitory"];
 const OUT_SRC = ["youth", "jiles", "ontong", "wevity"];
 export const KIND = { school: "학교", dept: "학과", out: "제주·대외" };
 const FEEDS = [["all", "전체"], ["school", "학교"], ["dept", "내 학과"], ["out", "제주·대외"]];
 const PAGE = 20;
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.first_seen || "").localeCompare(a.first_seen || "");
 
-function useFeed() {
+export function useFeed() {
   const { D, P, L } = useApp();
   return useMemo(() => {
     const school = D.items.filter((it) => SCHOOL_SRC.includes(it.source) && (it.source !== "dormitory" || P.dorm) && L.visible(it));
@@ -199,7 +199,7 @@ function useFeed() {
 // 12/4 파란 디자인: 보기 탭 (전체 / 내 맞춤만 / 마감임박). 아래 고르기 칩(학교·내 학과·제주·대외)과 같이 걸린다
 //   내 맞춤 = 내 학과 글 + 대상 조건이 다 맞는 글(내 해당), 마감임박 = 7일 안에 마감 (모집 끝난 글 뺌)
 const VIEWS = [["all", "전체"], ["mine", "내 맞춤만"], ["soon", "마감임박"]];
-function viewFilter(L, v) {
+export function viewFilter(L, v) {
   if (v === "mine") return (it) => it._kind === "dept" || L.elig(it).state === "yes";
   if (v === "soon") return (it) => { if (it._closed || !it.deadline) return false; const d = diffDays(it.deadline, L.TODAY); return d >= 0 && d <= 7; };
   return () => true;

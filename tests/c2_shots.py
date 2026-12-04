@@ -39,11 +39,11 @@ with sync_playwright() as p:
     for w in widths:
         ctx = b.new_context(viewport={"width": w, "height": 860 if w > 600 else 800}); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "#home"); pg.wait_for_selector("header.top"); pg.evaluate(PREFS); pg.reload(); pg.wait_for_selector("header.top")
+        pg.goto(base + "#home"); pg.wait_for_selector(".toprow"); pg.evaluate(PREFS); pg.reload(); pg.wait_for_selector(".toprow")
         if mode == "pages":
             for name in pages:
                 pg.goto(base + "#" + name); pg.wait_for_timeout(450)
-                pg.screenshot(path=f"{out}/{name}-{w}.png", full_page=True)
+                pg.screenshot(path=f"{out}/{name.replace('/', '_')}-{w}.png", full_page=True)
         else:
             pg.wait_for_selector(".feed")
             for v in ("mine", "soon"):

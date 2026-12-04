@@ -4,6 +4,7 @@ import { Header, Catbar, Footer } from "./Chrome.jsx";
 import { ItemRow, AcadRow, hasMyCond } from "./ItemRow.jsx";
 import { DeptBlock, CatBlock, CatChips, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
+import { TodayClasses } from "./Timetable.jsx";
 import { WD, md, mdw } from "../lib/util.js";
 
 const KIND = { due: "마감", acad: "학사", bm: "북마크" };
@@ -42,6 +43,8 @@ export function Schedule() {
       <Header />
       <Catbar current="schedule" />
       <PageHead title="일정" desc="고른 분류의 마감, 학사일정, 북마크한 글을 달력으로 모았어요" />
+      {/* 12/4 c2: 첫 화면에서 빠진 오늘 수업 줄과 시간표 가는 길을 여기로 */}
+      <div className="sched-top"><TodayClasses /><a className="tt-link" href="#timetable">시간표 ›</a></div>
       <div className="sched">
         <section className="card cal">
           <div className="cal-head">

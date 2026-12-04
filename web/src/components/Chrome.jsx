@@ -9,47 +9,26 @@ import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key, HomeI } from "./ic
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
-// 머리 (12/4 파란 디자인): 왼쪽 로고 · 가운데 내 맞춤 조건 요약 칩 + 수정 (넓은 화면만) · 오른쪽 포털·북마크·검색·설정
-function CondChips() {
-  const { P, L } = useApp();
-  const b = L.myBoards();
-  const me = P.me || {};
-  const chips = [
-    b.length ? (b[0].college && b[0].college !== b[0].label ? b[0].college : b[0].label) + (b.length > 1 ? ` 외 ${b.length - 1}` : "") : "학과 없음",
-    me.year != null ? (me.year >= 5 ? "5학년+" : me.year + "학년") : "학년 없음",
-    P.kwIn && P.kwIn.length ? P.kwIn[0] + (P.kwIn.length > 1 ? ` 외 ${P.kwIn.length - 1}` : "") : `관심 분류 ${(P.cats || []).length}`,
-  ];
+// 12/4 c2 판 다시 짬: 위 바(로고·탭 줄)를 없앰 (사용자 "위에 막 홈 공지 장학 일정 이런 바도 없고").
+// 모든 화면 맨 위는 바탕 위 글자·아이콘 한 줄: 왼쪽 '‹ 뒤로', 오른쪽 포털·검색·설정 작은 아이콘 (책: 늘 돌아갈 길이 보이게)
+export function TopRow({ back, light }) {
   return (
-    <a className="cond-chips" href="#setup" aria-label={"내 맞춤 조건: " + chips.join(", ") + ". 수정하기"}>
-      {chips.map((c, i) => <span key={i} className="cc">{c}</span>)}
-      <span className="cc-edit">수정</span>
-    </a>
+    <div className={"toprow" + (light ? " light" : "")}>
+      {back ? <a className="tr-back" href={"#" + back.href} data-act="back"><span aria-hidden="true">‹</span> {back.label}</a> : <span />}
+      <span className="tr-r">
+        <a className="tr-ic" href="https://portal.jejunu.ac.kr/" target="_blank" rel="noopener" data-act="portal" title="제주대 포털 (새 창)" aria-label="제주대 포털 (새 창)"><Key /></a>
+        <a className="tr-ic" href="#search" aria-label="검색" title="검색"><Search /></a>
+        <a className="tr-ic" href="#setup" aria-label="설정" title="설정"><Gear /></a>
+      </span>
+    </div>
   );
 }
-
-export function Header({ title }) {
-  const { D, P, openBm } = useApp();
-  const g = D.meta.generated_at;
-  const n = Object.keys(P.bm || {}).length;
-  return (
-    <header className="top">
-      <a className="brand" href="#home" aria-label="제주대 모아보기 홈으로">
-        <span className="logo-mark" aria-hidden="true"><Cap /></span>
-        <span className="brand-tt"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></span>
-      </a>
-      <CondChips />
-      <div className="top-btns">
-        {/* 12/3 친구 피드백 "학교 포털 로그인 링크를 눈에 잘 보이는 곳에" */}
-        <a className="icon-btn portal" href="https://portal.jejunu.ac.kr/" target="_blank" rel="noopener" data-act="portal" title="제주대 포털 (새 창)"><Key /><span>포털<span className="lbl-sm"> 로그인</span></span></a>
-        <button className="icon-btn bm-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
-          <Star on={n > 0} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
-        </button>
-        <a className="icon-btn sq" href="#search" aria-label="검색" title="검색"><Search /></a>
-        <a className="icon-btn sq" href="#setup" aria-label="설정" title="설정"><Gear /></a>
-      </div>
-      <TabNav />
-    </header>
-  );
+// 화면마다 '뒤로'가 갈 곳
+const PARENT = { timetable: ["schedule", "일정"] };
+export function Header() {
+  const r = (location.hash || "#home").slice(1) || "home";
+  const [href, label] = PARENT[r] || (r.startsWith("c-") && r !== "c-scholar" && r !== "c-meal" ? ["n/school", "학교 공지"] : ["home", "처음"]);
+  return <TopRow back={{ href, label }} light />;
 }
 
 // 12/3 (친구 피드백: 탭 칩 15개가 다섯 줄로 쌓여 정신없음): 분류 탭 줄 대신
@@ -60,6 +39,9 @@ const MAIN = [["home", "홈", HomeI], ["notice", "공지", Bell], ["c-scholar", 
 // 화면마다 Catbar 를 부르던 자리는 그대로 두고(아무것도 안 그림), 메뉴는 머리(Header)가 한 번만 그린다
 export const Catbar = () => null;
 export function TabNav() {
+  return null;   // 12/4 c2: 탭 줄 없앰
+}
+function OldTabNav() {
   const current = (location.hash || "#home").slice(1) || "home";
   const { D, P } = useApp();
   const [open, setOpen] = useState(false);
@@ -134,4 +116,5 @@ export function Footer() {
   );
 }
 
-export const Back = ({ children }) => <div className="view-head"><a className="back" href="#home">← 홈</a>{children}</div>;
+// 12/4 c2: '← 홈'은 맨 위 TopRow 의 '‹ 처음'과 겹쳐서 뺌 (안에 넣은 것만 그림)
+export const Back = ({ children }) => (children ? <div className="view-head">{children}</div> : null);
