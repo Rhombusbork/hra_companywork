@@ -82,3 +82,12 @@ export function libraryLinks(ua) {
   if (p === "android") return [and, web];
   return [web, ios, and];
 }
+
+// 단과대 화면 목록 (12/4 조원 피드백: "내 단과대 맨위, 모든 단과대가 나오게").
+// 내 단과대(학과 넣은 순서)를 맨 위에 mine: true 로, 그 아래 나머지 단과대를 COLLEGES 순서로.
+//  [{ college, home, notice, council: {name, url} | null, mine }]
+export function collegeDirectory(D, P) {
+  const mine = myColleges(D, P);
+  const rest = Object.keys(COLLEGES).filter((c) => !mine.includes(c));
+  return [...mine.map((c) => ({ ...collegeLinks(D, c), mine: true })), ...rest.map((c) => ({ ...collegeLinks(D, c), mine: false }))];
+}
