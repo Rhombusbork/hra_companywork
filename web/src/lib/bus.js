@@ -95,3 +95,33 @@ export function stopTimetable(bus, stop = "정문", now = null) {
   }
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }
+
+// ---------- 시간표로 짐작한 버스 위치 (12/4 사용자: "시간표 바탕으로 좀 보수적으로 모션 잡아서") ----------
+// 실시간 위치(학교 사이트 /api/location)는 학교 서버가 다른 사이트에서 읽는 것을 허락하지 않아(CORS 머리 없음, 12/4 확인)
+// 우리 화면에서 직접 못 받는다. 그래서 시간표로 '지금쯤 여기'를 짐작한다. 실제 버스가 아니라는 표시를 꼭 같이 둔다.
+// 보수적으로 = 시간표보다 LEAD 분 앞서 가게 그린다: 짐작이 틀려도 타는 사람이 늦지 않게 (버스가 늦으면 기다리면 되고,
+// 일찍 오면 놓치므로). 정류장 사이는 1분 (학교 사이트 계산과 같음).
+export const LEAD = 1;
+
+// 지금 다니는 버스들. [{ course, depart: "10:25", pos: 3.4, from: "본관", to: "학생회관", frac: 0.4, stopIdx }]
+//  pos = 정류장 순번(소수, 0 = 정문 출발 ~ 14 = 정문 도착). frac = from→to 사이 몇 %(0~1). 그림은 이걸로 움직이면 된다
+//  (1초마다 다시 부르면 부드럽게 움직임). 평일 아니면 빈 목록
+export function busPositions(bus, now = null, lead = LEAD) {
+  const tables = (bus && bus.tables) || FALLBACK.tables;
+  const { term } = busTerm(bus, now);
+  const t = new Date((now ? now.getTime() : Date.now()) + 9 * 3600e3);
+  const wd = t.getUTCDay();
+  if (wd < 1 || wd > 5) return [];
+  const minF = t.getUTCHours() * 60 + t.getUTCMinutes() + t.getUTCSeconds() / 60 + lead;
+  const out = [];
+  for (const course of ["A", "B"]) {
+    const stops = STOPS[course], last = stops.length - 1;
+    for (const dep of tables[course + "_" + term] || []) {
+      const pos = minF - toMin(dep);
+      if (pos < 0 || pos >= last) continue;
+      const i = Math.floor(pos);
+      out.push({ course, depart: dep, pos, stopIdx: i, from: stops[i], to: stops[i + 1], frac: pos - i });
+    }
+  }
+  return out;
+}

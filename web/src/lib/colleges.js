@@ -19,7 +19,7 @@ export const COLLEGES = {
   "미래융합대학":   { council: null, url: null },   // 조원 12/4: 학교 홈페이지
   "수의과대학":     { council: null, url: null },   // 12/4: 없음
   "의과대학":       { council: null, url: null },   // 12/4: 없음
-  "간호대학":       { council: null, url: null },   // 12/4 아직 못 받음
+  "간호대학":       { council: "간직 (간호대 학생회)", url: "https://linktr.ee/jnu_Ganjik2026" },
 };
 
 const origin = (u) => { try { return new URL(u).origin + "/"; } catch (e) { return null; } };
