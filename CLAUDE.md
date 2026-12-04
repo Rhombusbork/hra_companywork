@@ -21,6 +21,16 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
   12/3 부터 조원 PC 도 모은다: 이 저장소에서 Claude Code 를 열면 SessionStart 훅이 3시간 넘게 안 모였을 때 뒤에서 `pc_collect.sh --if-due` (`collector/session_collect.sh`, 웹 세션은 제외).
   `verify=False` 는 쓰지 않는다 (중간 인증서 번들, 07 5절).
 
+## 디자인 기준 교재 (늘 참고)
+
+화면을 새로 짜거나 고칠 때는 **사용자가 준 교재를 기준으로 삼고, 그 원칙 번호를 커밋·문서에 적는다** (사용자 12/4: "모범적인 웹사이트 디자인하는 교재 … 늘 참고하게").
+
+- 교재: Ben Shneiderman 『Designing the User Interface』 4판. 원본 PDF 는 사용자 PC `C:\Users\user\Downloads\Book - Ben Shneiderman-Designing the User Interface-4th Edition.pdf`
+  (WSL `/mnt/c/Users/user/Downloads/…`). 저작권 때문에 저장소에 올리지 않는다.
+- 쪽수까지 정리한 원칙: `~/hra/working_system/피드백_모음.md` (황금률 여덟 가지, 화면 배치·묶음, 낱말·라벨, 메뉴·탭, 설정 화면, 작은 화면, 색·대비, 검색·필터, 움직임, 처음 안내, 검토 방법 → 원칙 P1~P81·G1~G8, 피드백과 맞대기 표).
+- 이 저장소에서 쓰는 점검표: [22_g판_계획.md](제주_웹서비스_MVP/22_g판_계획.md) 1절 B1~B26, [23_h판_계획.md](제주_웹서비스_MVP/23_h판_계획.md).
+- 화면을 바꾼 뒤엔 여러 너비(360·390·768·1024·1280)로 직접 찍어 겹침·가림·잘림을 보고, 시험(tests/*_check.py)을 돌린다.
+
 ## git
 
 - 여러 사람이 웹 Claude Code 로 번갈아 작업한다. **작업이 끝날 때마다 커밋하고 `main` 에 push** 해서 갈라지지 않게 한다.
