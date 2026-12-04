@@ -54,11 +54,12 @@ export function allColleges(D) { return Object.keys(COLLEGES).map((c) => college
 
 // ---------- 도서관 ----------
 // 아이폰: App Store '제주대학교 모바일 도서관' (id1314803073, 모바일 이용증·좌석) [확인 12/4]
-// 안드로이드: Play 스토어 주소를 아직 못 찾음 [12/4 검색] → Play 스토어 검색으로. 주소를 받으면 ANDROID 에 넣는다
+// 안드로이드: Play 스토어 mmm.slpck.jjnu (아이폰 앱 정보의 bundleId 와 같음, 개발사 wiseneosco/ido-it) [확인 12/4]
+// 링크로 앱을 바로 여는 주소: 도서관 사이트에 유니버설 링크·앱 링크 설정이 없음 [확인 12/4]. 앱이 따로 등록한 주소(스킴)는 아직 모름
 export const LIBRARY = {
   web: "https://lib.jejunu.ac.kr/",
   ios: "https://apps.apple.com/kr/app/id1314803073",
-  android: null,
+  android: "https://play.google.com/store/apps/details?id=mmm.slpck.jjnu",
   androidSearch: "https://play.google.com/store/search?q=" + encodeURIComponent("제주대학교 모바일 도서관") + "&c=apps",
   appName: "제주대학교 모바일 도서관",
 };
