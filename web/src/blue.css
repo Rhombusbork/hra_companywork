@@ -698,3 +698,22 @@ body.hub-bg, body.hub-bg::before { background: #2563eb; }
 .sched-top { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 14px; }
 .sched-top .tt-today { flex: 1 1 260px; margin: 0; }
 .tt-link { font-size: 14px; font-weight: 700; color: var(--pri-text); text-decoration: none; padding: 8px 4px; }
+
+/* 12/4 사용자: "컴퓨터용으론 좀 더 아이콘들이 컸으면" — 넓은 화면만 칸·그림·글자를 키움 (휴대폰은 그대로) */
+@media (min-width: 1024px) {
+  .bs-head { margin: 56px 0 48px; }
+  .bs-head h1 { font-size: 42px; }
+  .bs-head p { font-size: 18px; }
+  .bt { width: 200px; height: 200px; border-radius: 32px; }
+  .bt-l { top: 20px; left: 22px; font-size: 21px; }
+  .bt-a { right: 18px; bottom: 18px; width: 92px; height: 92px; }
+  .bs-track, .bs-row { gap: 20px; }
+  .bs-row.r0 { transform: translateX(-110px); }
+  .bs-row.r1 { transform: translateX(110px); }
+  .bs-grid { max-width: 760px; gap: 20px; }
+  .bs-grid .bt { width: auto; height: auto; }
+  .bs-grid .bt-a { width: 88px; height: 88px; }
+  .bs-grid.many { max-width: 960px; }
+  .bs-grid.many .bt-l { font-size: 19px; }
+  .bs-grid.many .bt-a { width: 78px; height: 78px; }
+}
