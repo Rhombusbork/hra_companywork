@@ -215,7 +215,7 @@ function Hero({ soonN }) {
     <section className="hero" aria-labelledby="hero-h">
       <div className="hero-text">
         <p className="hero-eyebrow">제주대 공지·장학·행사를 한곳에</p>
-        <h2 id="hero-h">내 조건에 맞는 글만<br />골라서 봐요</h2>
+        <h2 id="hero-h">내 조건에 맞는 글만{" "}<br />골라서 봐요</h2>
         <p className="hero-desc">학교·학과·제주 공지를 모아 두고, 학과와 조건을 넣으면 나에게 해당하는 글을 먼저 보여 줘요.</p>
         <div className="hero-cta">
           <a className="btn hero-btn" href="#setup" data-act="hero-setup">내 맞춤 조건 설정</a>
