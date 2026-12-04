@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""h 판(기본 판 + 12/2 피드백 전부 + 책 원칙 다시, 23 문서)을 피드백 번호(F)별로 확인한다.
+"""i 판(12/4: h 판 + 파란 디자인 형식까지, 26 문서. 시험은 h_check 에서 갈라 나옴)을 피드백 번호(F)별로 확인한다.
 12/3 다시 짠 화면(처음 설정 없음, 공지 목록 홈, 아래 탭 다섯 개, 제주 색)에 맞춰 홈·탭 확인을 바꿨다 (06 문서 12/3).
 여섯 너비(360·390·600·768·1024·1280) × 여덟 화면에서 가로 넘침·글자 잘림·칸 겹침·칸 밖으로 튀어나옴(사용자 12/2: g 의 아쉬운 점)도 잰다.
 
-    python tests/h_check.py [사이트를 서빙할 폴더]   # 기본: 저장소 맨 위 (site/h 와 site/data 가 있어야 함)
+    python tests/i_check.py [사이트를 서빙할 폴더]   # 기본: 저장소 맨 위 (site/i 와 site/data 가 있어야 함)
 """
 import sys, threading, functools, http.server, socketserver
 from pathlib import Path
@@ -85,7 +85,7 @@ def ratio(pg, a, b):
 
 def main():
     base = serve(ROOT)
-    H = base + "h/"
+    H = base + "i/"
     res, notes = [], []
     with sync_playwright() as p:
         b = p.chromium.launch()
