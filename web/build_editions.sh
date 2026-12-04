@@ -10,7 +10,7 @@
 #   site/h/        h 판      ← 브랜치 ed-h   (기본 판 + 12/2 피드백 전부 + 책 원칙 다시, g 없이, 23 문서. 12/4 색만 파란 계열)
 #   site/c2/       c2 판     ← 브랜치 ed-c2  (i 판 + 첫 화면 큰 칸 여섯 개, 27 문서. 링크 ?v=c)
 #   site/i/        i 판      ← 브랜치 ed-i   (h 판 + 12/4 파란 디자인 형식까지: 히어로·마감 세 칸·카드 그리드·보기 탭, 26 문서)
-# 링크 (12/4~): ?v=a → h/, ?v=c → c2/, ?v=b 와 그냥 주소 → i/ (맨 위 index.html 의 작은 넘김 스크립트). 다른 판은 폴더만 남음.
+# 링크 (12/4 저녁~): 그냥 주소·?v=c·그 밖 → c2/ (기본), ?v=a → h/, ?v=b → i/ (맨 위 index.html 의 작은 넘김 스크립트). 다른 판은 폴더만 남음.
 # data·아이콘·sw.js·onb-schol.jpg 는 맨 위 것을 모든 판이 같이 쓴다.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,10 +28,10 @@ rm -rf "$REPO/site/assets"; cp -r "$WT/ed-orig/site/assets" "$REPO/site/assets"
 python3 - "$WT/ed-orig/site/index.html" "$REPO/site/index.html" <<'PY'
 import sys
 s = open(sys.argv[1], encoding="utf-8").read()
-# 12/4 사용자: 링크는 ?v=a → h 판(색만), ?v=b → i 판(형식까지), ?v=c → c2 판(첫 화면 큰 칸 여섯 개). 그 밖(그냥 주소·옛 ?v=d~g)은 모두 b.
+# 12/4 사용자: c 판(c2, 파란 큰 칸)이 기본. 그냥 주소와 a·b 를 뺀 모든 ?v= 는 c2. ?v=a → h 판(색만), ?v=b → i 판(형식까지).
 # 다른 판 폴더(site/m1·c·d·e·f·g)와 브랜치는 남겨 둠 (링크만 끊음. 되돌리려면 git 기록에서 12/4 전 넘김 줄을 다시 씀).
 redirect = ('<script>(function(){var v="";try{v=(new URLSearchParams(location.search).get("v")||"").toLowerCase();}catch(e){}'
-            'location.replace((v==="a"?"h/":v==="c"?"c2/":"i/")+location.search+location.hash);})();</script>')
+            'location.replace((v==="a"?"h/":v==="b"?"i/":"c2/")+location.search+location.hash);})();</script>')
 s = s.replace("<head>", "<head>\n" + redirect, 1)
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
