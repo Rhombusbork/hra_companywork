@@ -28,3 +28,16 @@ export const Cal = () => <S size={22}><rect x="4" y="5.5" width="16" height="14.
 export const Bowl = () => <S size={22}><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" /><path d="M9 4.5c-.8 1 .8 2 0 3M13 4.5c-.8 1 .8 2 0 3" /></S>;
 export const Menu = () => <S size={22}><path d="M4.5 7h15M4.5 12h15M4.5 17h15" /></S>;
 export const Key = () => <S size={17}><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2" /></S>;
+
+// 12/4 c2 판 첫 화면 큰 아이콘
+export const HomeI = () => <S size={22}><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5.5h4V20" /></S>;
+export const BusI = ({ size = 22 }) => <S size={size}><rect x="4.5" y="3.5" width="15" height="14" rx="3" /><path d="M4.5 11h15M8 3.5v7.5M16 3.5v7.5" /><circle cx="8" cy="14.5" r="1" /><circle cx="16" cy="14.5" r="1" /><path d="M7 17.5V20M17 17.5V20" /></S>;
+export const BuildingI = ({ size = 22 }) => <S size={size}><path d="M3 20.5h18" /><path d="M5 20.5V9l7-4.5L19 9v11.5" /><path d="M9 20.5v-4.5h6v4.5" /><path d="M8.5 12h1M14.5 12h1" /></S>;
+export const BigI = ({ k }) => {   // 첫 화면 큰 칸 안쪽 그림 (선 굵게, 크게)
+  const p = { size: 34 };
+  return k === "notice" ? <S size={34} sw={1.9}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></S>
+    : k === "scholar" ? <S size={34} sw={1.9}><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" /><path d="M6.5 11.5V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.5" /></S>
+    : k === "schedule" ? <S size={34} sw={1.9}><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path d="M8 14h2M12 14h2M8 17h2" /></S>
+    : k === "meal" ? <S size={34} sw={1.9}><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" /><path d="M9 4.5c-.8 1 .8 2 0 3M13 4.5c-.8 1 .8 2 0 3" /></S>
+    : k === "bus" ? <BusI {...p} /> : <BuildingI {...p} />;
+};

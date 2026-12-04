@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""i 판 화면 사진 찍기 (12/4 파란 디자인 점검용). 눈으로 겹침·가려짐을 확인할 때 쓴다.
+"""c2 판 화면 사진 찍기 (12/4 파란 디자인 점검용). 눈으로 겹침·가려짐을 확인할 때 쓴다.
 
-    python tests/i_shots.py <출력 폴더> [pages|states] [화면들(쉼표)] [너비들(쉼표)]
+    python tests/c2_shots.py <출력 폴더> [pages|states] [화면들(쉼표)] [너비들(쉼표)]
       pages : 화면마다 전체 길이 사진 (기본 아홉 화면 × 360·768·1024·1280)
       states: 보기 탭·고르기 칩·호버·상세 창·북마크 창·전체 메뉴·맨 아래·다크 (390·1280)
-저장소 맨 위를 서빙한다 (site/i 와 site/data 가 있어야 함). 학과·조건·시간표는 i_check 의 PREFS 를 쓴다.
+저장소 맨 위를 서빙한다 (site/c2 와 site/data 가 있어야 함). 학과·조건·시간표는 c2_check 의 PREFS 를 쓴다.
 """
 import sys, os, threading, functools, http.server, socketserver
 from pathlib import Path
@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = str(Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from i_check import PREFS
+from c2_check import PREFS
 
 out = sys.argv[1]
 mode = sys.argv[2] if len(sys.argv) > 2 else "pages"
@@ -27,7 +27,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-base = f"http://127.0.0.1:{srv.server_address[1]}/site/i/"
+base = f"http://127.0.0.1:{srv.server_address[1]}/site/c2/"
 
 
 def feed_top(pg):

@@ -519,3 +519,80 @@ a.brand { flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
   #app.blue .item.icard { gap: 5px; padding: 11px 13px; }
   .ic-foot { padding-top: 2px; border-top: 0; }
 }
+
+/* ======================================================================
+   12/4 c2 판 첫 화면: 큰 칸 여섯 개 (3 × 2). 사용자: "아이폰 앱처럼 큰 네모 아이콘 … 6개로 한줄에 3개씩 두줄".
+   책: 묶음 6~15개를 상자·정렬로(P11·P12), 크고 누르기 쉬운 목표(작은 화면 Box 7.4), 같은 모양·같은 자리(황금률 1).
+   아이콘 바탕은 칸마다 다른 진한 색(흰 그림과 대비 3:1 이상)으로 한눈에 구분되게. 나머지 색은 푸른 계열 그대로.
+   ====================================================================== */
+.launcher ul { list-style: none; margin: 12px auto 20px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.launcher li { display: flex; min-width: 0; }
+.lt {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 18px 6px 14px; border-radius: 22px; background: var(--surface); border: 1px solid var(--card-line); box-shadow: var(--shadow);
+  color: var(--fg); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.lt:hover { transform: translateY(-2px); border-color: var(--b300); box-shadow: var(--shadow-hi); }
+.lt:active { transform: scale(.98); }
+.lt:focus-visible { outline: 2px solid var(--pri-2); outline-offset: 3px; }
+.lt-ic { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; color: #fff; margin-bottom: 4px; box-shadow: 0 10px 18px -10px rgba(15, 23, 42, .55); }
+.lt-ic svg { width: 32px; height: 32px; }
+.lt-notice .lt-ic { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+.lt-scholar .lt-ic { background: linear-gradient(135deg, #4338ca, #6d28d9); }
+.lt-schedule .lt-ic { background: linear-gradient(135deg, #0369a1, #0284c7); }
+.lt-meal .lt-ic { background: linear-gradient(135deg, #c2410c, #ea580c); }
+.lt-bus .lt-ic { background: linear-gradient(135deg, #047857, #059669); }
+.lt-college .lt-ic { background: linear-gradient(135deg, #334155, #475569); }
+.lt-l { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+.lt-s { max-width: 100%; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+@media (min-width: 600px) {
+  .launcher ul { gap: 16px; margin-top: 20px; }
+  .lt { padding: 24px 8px 20px; min-height: 168px; }
+  .lt-ic { width: 68px; height: 68px; border-radius: 20px; }
+  .lt-ic svg { width: 36px; height: 36px; }
+  .lt-l { font-size: 17px; }
+  .lt-s { font-size: 13px; }
+}
+@media (max-width: 374px) {
+  .launcher ul { gap: 10px; }
+  .lt { padding: 14px 4px 12px; border-radius: 18px; }
+  .lt-ic { width: 52px; height: 52px; border-radius: 16px; }
+  .lt-ic svg { width: 28px; height: 28px; }
+  .lt-l { font-size: 15px; }
+  .lt-s { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .lt:hover, .lt:active { transform: none; } }
+
+/* 첫 화면 아래: 오늘 수업 한 줄 + 이번 주 마감 세 건(한 줄씩). 큰 칸과 같은 폭 */
+.home-below { margin: 0; }
+/* '모두 보기' 링크에는 마감 줄(ol 안 a) 모양이 걸리지 않게 */
+#app.blue .due-band .db-head .db-all { flex: none; display: inline; margin-left: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#app.blue .home-below .due-band { text-align: left; margin: 0 0 16px; padding: 14px 16px 6px; border-radius: 20px; }
+.db-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#app.blue .home-below .due-band h2 { font-size: 16px; margin: 0 0 2px; }
+.db-head .n { font-size: 14px; font-weight: 700; color: var(--pri-text); margin-left: 2px; font-variant-numeric: tabular-nums; }
+.db-all { font-size: 13.5px; font-weight: 700; color: var(--pri-text); text-decoration: none; white-space: nowrap; }
+.db-all:hover { text-decoration: underline; }
+#app.blue .home-below .due-band ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+#app.blue .home-below .due-band li + li { border-top: 1px solid var(--line); }
+#app.blue .home-below .due-band ol a {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 1px; column-gap: 10px; align-items: center;
+  padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left;
+}
+#app.blue .home-below .due-band ol a:hover { transform: none; box-shadow: none; }
+#app.blue .home-below .db-d { grid-row: 1 / 3; min-width: 0; margin: 0; padding: 0; background: none; box-shadow: none; color: var(--pri-text); text-align: left; font-size: 32px; }
+#app.blue .home-below .db-t { font-size: 15px; }
+#app.blue .home-below .db-s { -webkit-line-clamp: 1; font-size: 12.5px; }
+
+/* 버스: 학교 실시간 화면을 그대로 */
+.bus-frame { border: 1px solid var(--card-line); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+.bus-frame iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 480px; border: 0; }
+.bus-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 2px 0; font-size: 13.5px; color: var(--muted); }
+.bus-foot .btn { text-decoration: none; }
+
+/* 단과대: 자리만 */
+.college-card { background: var(--surface); border: 1px solid var(--card-line); border-radius: 20px; box-shadow: var(--shadow); padding: 28px 24px; text-align: center; }
+.cc-k { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cc-name { margin: 4px 0 10px; font-size: 24px; font-weight: 700; color: var(--fg); }
+.cc-soon { margin: 0 0 4px; font-size: 15px; color: var(--fg-2); }
+.college-card .btn { display: inline-flex; margin-top: 12px; text-decoration: none; }

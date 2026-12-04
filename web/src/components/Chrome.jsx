@@ -5,7 +5,7 @@ import { useApp } from "./ctx.js";
 import { md, srcLabel } from "../lib/util.js";
 import { shareSite } from "../lib/share.js";
 import { APP_VERSION, GC_CODE } from "../lib/metrics.js";
-import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key } from "./icons.jsx";
+import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key, HomeI } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
@@ -55,7 +55,8 @@ export function Header({ title }) {
 // 12/3 (친구 피드백: 탭 칩 15개가 다섯 줄로 쌓여 정신없음): 분류 탭 줄 대신
 // 휴대폰은 화면 아래 고정 탭 다섯 개(공지·장학·일정·학식·전체), PC 는 머리 아래 한 줄.
 // 나머지 분류(국제교류·도서관 등)는 '전체'를 누르면 한 화면에 모아 보여 준다.
-const MAIN = [["home", "공지", Bell], ["c-scholar", "장학", Cap], ["schedule", "일정", Cal], ["c-meal", "학식", Bowl]];
+// 12/4 c2 판: 첫 화면이 큰 칸 여섯 개라 아래 탭 맨 앞은 홈. 학식·버스·단과대는 첫 화면 칸과 전체 메뉴에서
+const MAIN = [["home", "홈", HomeI], ["notice", "공지", Bell], ["c-scholar", "장학", Cap], ["schedule", "일정", Cal]];
 // 화면마다 Catbar 를 부르던 자리는 그대로 두고(아무것도 안 그림), 메뉴는 머리(Header)가 한 번만 그린다
 export const Catbar = () => null;
 export function TabNav() {
@@ -70,7 +71,7 @@ export function TabNav() {
   }, [open]);
   if (current === "setup" || current === "dept") return null;   // 설정·학과 고르기는 아래 '저장' 줄이 있어서 메뉴를 감춘다
   const inMain = MAIN.some(([h]) => h === current);
-  const more = [["timetable", "시간표"], ["c-dept", "내 학과"]];
+  const more = [["timetable", "시간표"], ["c-meal", "학식"], ["bus", "버스"], ["college", "단과대"], ["c-dept", "내 학과"]];
   if (P.kwIn.length) more.push(["c-kw", "내 키워드"]);
   D.cfg.categories.forEach((c) => { if (c.id !== "scholar") more.push(["c-" + c.id, c.label]); });
   return (

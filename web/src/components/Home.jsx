@@ -10,7 +10,8 @@ import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
 import { ItemRow } from "./ItemRow.jsx";
 import { diffDays, cleanTitle, md } from "../lib/util.js";
 import { TodayClasses } from "./Timetable.jsx";
-import { Grid as GridIcon, Minus, Plus, Star } from "./icons.jsx";
+import { Grid as GridIcon, Minus, Plus, Star, BigI } from "./icons.jsx";
+import { PageHead } from "./Views.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
 import { track, variant, me, setMe } from "../lib/metrics.js";
@@ -204,55 +205,91 @@ function viewFilter(L, v) {
   return () => true;
 }
 
-// 맨 위: 왼쪽 글(제목·한 줄 설명·'내 맞춤 조건 설정') + 오른쪽 내 맞춤 요약 카드. 휴대폰은 위아래로 쌓인다
-function Hero({ soonN }) {
-  const { P, L, openBm } = useApp();
-  const boards = L.myBoards();
-  const cond = condSummary(P.me);
-  const sch = L.scholItems(false).filter((it) => L.elig(it).state === "yes").length;
-  const nBm = Object.keys(P.bm || {}).length;
-  return (
-    <section className="hero" aria-labelledby="hero-h">
-      <div className="hero-text">
-        <p className="hero-eyebrow">제주대 공지·장학·행사를 한곳에</p>
-        <h2 id="hero-h">내 조건에 맞는 글만{" "}<br />골라서 봐요</h2>
-        <p className="hero-desc">학교·학과·제주 공지를 모아 두고, 학과와 조건을 넣으면 나에게 해당하는 글을 먼저 보여 줘요.</p>
-        <div className="hero-cta">
-          <a className="btn hero-btn" href="#setup" data-act="hero-setup">내 맞춤 조건 설정</a>
-          <a className="hero-link" href="#c-scholar">내 장학 보기 <span aria-hidden="true">›</span></a>
-        </div>
-      </div>
-      <div className="hero-card" aria-label="내 맞춤 요약">
-        <div className="hc2-head"><b>내 맞춤 요약</b><a href="#setup" className="hc2-edit">수정</a></div>
-        <dl className="hc2-rows">
-          <div className={"hc2-row" + (boards.length ? "" : " dept-nudge")}>
-            <dt>내 학과</dt>
-            <dd>{boards.length ? boards.map((b) => b.label).join(" · ") : <a href="#dept" className="hc2-add">학과 넣기</a>}</dd>
-          </div>
-          <div className="hc2-row"><dt>내 조건</dt><dd>{cond || <a href="#setup" className="hc2-add">조건 넣기</a>}</dd></div>
-        </dl>
-        <div className="hc2-stats">
-          <a href="#c-scholar" className="hc2-stat"><b>{sch}</b><span>내 해당 장학</span></a>
-          <a href="#home" className="hc2-stat" onClick={(e) => { e.preventDefault(); const el = document.getElementById("soon-h"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }}><b>{soonN}</b><span>이번 주 마감</span></a>
-          <button type="button" className="hc2-stat" onClick={openBm}><b>{nBm}</b><span>북마크</span></button>
-        </div>
-      </div>
-    </section>
-  );
+// 12/4 c2 판 첫 화면 (사용자: "공지 장학 일정 학식 이런 대 메뉴가 큰 네모 아이콘 마치 아이폰 앱처럼 … 버스 그리고 단과대 … 6개로 한줄에 3개씩 두줄").
+// 큰 칸 여섯 개(3 × 2)를 맨 위에, 그 아래 오늘 수업 한 줄과 이번 주 마감 세 건만. 자세한 정보는 칸을 눌러 들어간 화면에서.
+// 책: 묶음 6~15개를 상자·정렬로(P11·P12), 크게 누르기 쉬운 목표(Fitts, 작은 화면 Box 7.4), 같은 자리·같은 모양(황금률 1 일관성)
+function useTiles() {
+  const { D, P, L } = useApp();
+  return useMemo(() => {
+    const fresh = countFresh(D, L);
+    const sch = L.scholItems(false).filter((it) => L.elig(it).state === "yes").length;
+    const soonN = L.soonList().length;
+    const meals = L.todayMeals().filter((x) => x.state !== "none").length;
+    const b = L.myBoards()[0];
+    return [
+      { k: "notice", href: "#notice", label: "공지", sub: fresh ? `새 글 ${fresh}` : "학교·학과·제주" },
+      { k: "scholar", href: "#c-scholar", label: "장학", sub: sch ? `내 해당 ${sch}` : "장학 공지" },
+      { k: "schedule", href: "#schedule", label: "일정", sub: soonN ? `이번 주 마감 ${soonN}` : "마감·학사일정" },
+      { k: "meal", href: "#c-meal", label: "학식", sub: meals ? `오늘 ${meals}곳` : "식단" },
+      { k: "bus", href: "#bus", label: "버스", sub: "실시간 위치" },
+      { k: "college", href: "#college", label: "단과대", sub: b ? b.college || b.label : "학과 넣기" },
+    ];
+  }, [D, P, L]);
+}
+// 공지 칸의 '새 글' 수: 지난번 들어온 뒤 올라온 글 (처음이면 하루 안)
+function countFresh(D, L) {
+  return D.items.filter((it) => L.visible(it) && !it._dup && L.isNew(it)).length;
 }
 
 export function Home() {
+  const { L, openItem, setUi } = useApp();
+  const tiles = useTiles();
+  const soonAll = L.soonList();
+  const soon = soonAll.slice(0, 3);
+  return (
+    <>
+      <Header />
+      <StaleNote />
+      <nav className="launcher" aria-label="메뉴">
+        <ul>
+          {tiles.map((t) => (
+            <li key={t.k}>
+              <a className={"lt lt-" + t.k} href={t.href} data-tile={t.k}>
+                <span className="lt-ic" aria-hidden="true"><BigI k={t.k} /></span>
+                <span className="lt-l">{t.label}</span>
+                <span className="lt-s">{t.sub}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="home-below">
+        <TodayClasses />
+        {soon.length > 0 && (
+          <section className="soon due-band" aria-labelledby="soon-h" style={{ "--n": soon.length }}>
+            <div className="db-head"><h2 id="soon-h">이번 주 마감 <span className="n">{soonAll.length}</span></h2><a className="db-all" href="#notice" onClick={() => setUi({ feed: "all", feedView: "soon" })}>모두 보기 ›</a></div>
+            <ol>
+              {soon.map((it) => {
+                const d = diffDays(it.deadline, L.TODAY);
+                return (
+                  <li key={it.id}>
+                    <a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
+                      <span className="db-d">{d === 0 ? "오늘" : "D-" + d}</span>
+                      <span className="db-t">{cleanTitle(it.title)}</span>
+                      <span className="db-s">{KIND[it._kind] || ""}{it._kind ? " · " : ""}{L.srcOf(it)}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+        <KeepStrip />
+        <AskRecommend />
+      </div>
+      <Footer />
+    </>
+  );
+}
+
+export function NoticeView() {
   const { P, L, ui, setUi, openItem, openBm } = useApp();
   const feed = useFeed();
   const tab = ui.feed || "all";
   const view = ui.feedView || "all";
   const [n, setN] = useState(PAGE);
   useEffect(() => setN(PAGE), [tab, view]);
-  const soonAll = L.soonList();
-  const soon = soonAll.slice(0, 3);   // 이번 주 마감: 고르기 줄 위, 늘 보임
-  // 위 '이번 주 마감'에 나온 글은 아래 목록에서 뺀다 (F22: 홈에 같은 글 두 번 X)
-  const soonIds = new Set(soon.map((it) => it.id));
-  const base = feed[tab].filter((it) => !soonIds.has(it.id));
+  const base = feed[tab];
   const vCount = Object.fromEntries(VIEWS.map(([k]) => [k, base.filter(viewFilter(L, k)).length]));
   const list = base.filter(viewFilter(L, view));
   if (view === "soon") list.sort((a, b) => a.deadline.localeCompare(b.deadline));   // 마감임박은 마감이 가까운 순
@@ -262,38 +299,7 @@ export function Home() {
     <>
       <Header />
       <StaleNote />
-      <Hero soonN={soonAll.length} />
-      <TodayClasses />
-      {soon.length > 0 && (
-        // 가운데 정렬 띠: 제목·한 줄 설명 가운데, 아래 마감 글 세 개를 같은 너비 세 칸으로
-        <section className="soon due-band" aria-labelledby="soon-h" style={{ "--n": soon.length }}>
-          <p className="sec-eyebrow">마감 임박</p>
-          <h2 id="soon-h">이번 주 마감</h2>
-          <p className="db-lead">7일 안에 마감되는 글 {soonAll.length}건 중 가장 가까운 {soon.length}건이에요</p>
-          <ol>
-            {soon.map((it) => {
-              const d = diffDays(it.deadline, L.TODAY);
-              return (
-                <li key={it.id}>
-                  <a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
-                    <span className="db-d">{d === 0 ? "오늘" : "D-" + d}</span>
-                    <span className="db-t">{cleanTitle(it.title)}</span>
-                    <span className="db-s">{KIND[it._kind] || ""}{it._kind ? " · " : ""}{L.srcOf(it)}</span>
-                    <span className="db-date">{md(it.deadline)} 마감</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
-      <div className="feed-head">
-        <div className="fh-tt">
-          <h2>공지 모아보기</h2>
-          <p>새로 올라온 글부터 보여 줘요</p>
-        </div>
-        <button className="fh-bm" data-act="bm-open-feed" onClick={openBm}><Star on={nBm > 0} /> 북마크 <b>{nBm}</b></button>
-      </div>
+      <PageHead title="공지" desc="학교·내 학과·제주·대외 공지를 새 글부터 모았어요" />
       <div className="feed-filter">
         <span className="seg view-tabs" role="group" aria-label="보기">
           {VIEWS.map(([k, l]) => (
@@ -314,13 +320,11 @@ export function Home() {
           <ul className="items">{list.slice(0, n).map((it) => <ItemRow key={it.id} it={it} showKind={tab === "all"} />)}</ul>
         ) : (
           <p className="empty">{view === "mine" ? (noDept ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "내 학과 글이나 조건이 맞는 글이 아직 없어요.")
-            : view === "soon" ? "7일 안에 마감되는 글이 더는 없어요. 위 ‘이번 주 마감’을 봐 주세요."
+            : view === "soon" ? "7일 안에 마감되는 글이 없어요."
             : tab === "dept" ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "아직 올라온 글이 없어요."}</p>
         )}
         {list.length > n && <button className="btn more-btn" data-act="feed-more" onClick={() => setN((x) => x + PAGE)}>{Math.min(PAGE, list.length - n)}건 더 보기</button>}
       </section>
-      <KeepStrip />
-      <AskRecommend />
       <Footer />
     </>
   );

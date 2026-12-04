@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""i 판(12/4: h 판 + 파란 디자인 형식까지, 26 문서. 시험은 h_check 에서 갈라 나옴)을 피드백 번호(F)별로 확인한다.
+"""c2 판(링크 ?v=c, 12/4: i 판 + 첫 화면 큰 칸 여섯 개, 27 문서. 시험은 i_check 에서 갈라 나옴)을 피드백 번호(F)별로 확인한다.
 12/3 다시 짠 화면(처음 설정 없음, 공지 목록 홈, 아래 탭 다섯 개, 제주 색)에 맞춰 홈·탭 확인을 바꿨다 (06 문서 12/3).
 여섯 너비(360·390·600·768·1024·1280) × 여덟 화면에서 가로 넘침·글자 잘림·칸 겹침·칸 밖으로 튀어나옴(사용자 12/2: g 의 아쉬운 점)도 잰다.
 
-    python tests/i_check.py [사이트를 서빙할 폴더]   # 기본: 저장소 맨 위 (site/i 와 site/data 가 있어야 함)
+    python tests/c2_check.py [사이트를 서빙할 폴더]   # 기본: 저장소 맨 위 (site/c2 와 site/data 가 있어야 함)
 """
 import sys, threading, functools, http.server, socketserver
 from pathlib import Path
@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent)
 WIDTHS = [360, 390, 600, 768, 1024, 1280]
-PAGES = ["home", "c-scholar", "c-program", "c-haksa", "c-dept", "setup", "schedule", "c-meal", "timetable"]
+PAGES = ["home", "notice", "bus", "college", "c-scholar", "c-program", "c-haksa", "c-dept", "setup", "schedule", "c-meal", "timetable"]
 
 PREFS = """() => { const k = "jnu-moa-prefs-v1"; const p = JSON.parse(localStorage.getItem(k));
   p.depts = ["pharmacy-1"]; p.rest = ["baekdu","six","one","sara"]; p.cats = [...new Set([...(p.cats||[]), "program", "haksa", "scholar"])];
@@ -43,14 +43,14 @@ LAYOUT = r"""() => {
   }
   // 2) 칸끼리 겹침 + 3) 칸 밖으로 튀어나옴
   // 12/4 파란 디자인: 히어로·요약 카드·섹션 머리·거르기 줄·글 카드·마감 세 칸·머리 안 로고/조건 칩/단추도 잰다
-  const boxes = [...document.querySelectorAll('.hcard, .link-card, .page-head, .filter-bar, .cond-line, .list-card, .feed, .soon, .feed-tabs, .dept-nudge, header.top, .set-body, .set-nav, .card, .hero, .hero-text, .hero-card, .tt-today, .stale-note, .feed-head, .feed-filter, .view-tabs, .icard, .due-band li, .brand, .cond-chips, .top-btns')].filter(vis);
+  const boxes = [...document.querySelectorAll('.hcard, .link-card, .page-head, .filter-bar, .cond-line, .list-card, .feed, .soon, .feed-tabs, .dept-nudge, header.top, .set-body, .set-nav, .card, .launcher, .lt, .home-below, .college-card, .bus-frame, .hero, .hero-text, .hero-card, .tt-today, .stale-note, .feed-head, .feed-filter, .view-tabs, .icard, .due-band li, .brand, .cond-chips, .top-btns')].filter(vis);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];
     if (a.contains(b) || b.contains(a)) continue;
     const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
     if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.overlap.push(name(a) + '×' + name(b));
   }
-  for (const card of document.querySelectorAll('.hcard, .link-card, .set-body, .list-card, .cond-line, .feed, .soon, .dept-nudge, .hero, .hero-card, .icard, .due-band li, .feed-head, .feed-filter, .tt-today')) {
+  for (const card of document.querySelectorAll('.hcard, .link-card, .set-body, .list-card, .cond-line, .feed, .soon, .dept-nudge, .hero, .hero-card, .icard, .due-band li, .feed-head, .feed-filter, .tt-today, .lt, .college-card')) {
     if (!vis(card)) continue;
     const c = card.getBoundingClientRect();
     for (const el of card.querySelectorAll('*')) {
@@ -60,7 +60,7 @@ LAYOUT = r"""() => {
     }
   }
   // 4) 탭·설정 목차·칩이 화면이나 칸 밖으로 나가 잘리지 않음
-  for (const c of document.querySelectorAll('.tabnav .tn, .feed-tabs .ft, .sn-item, .tagrow .chip, .fb-row .chip, .seg button, .ic-more, .icard .star, .hc2-stat, .hero-btn, .fh-bm, .cond-chips, .top-btns > *')) {
+  for (const c of document.querySelectorAll('.tabnav .tn, .launcher .lt, .feed-tabs .ft, .sn-item, .tagrow .chip, .fb-row .chip, .seg button, .ic-more, .icard .star, .hc2-stat, .hero-btn, .fh-bm, .cond-chips, .top-btns > *')) {
     if (!vis(c)) continue;
     const r = c.getBoundingClientRect(), box = (c.closest('.hcard, .list-card, .cond-line, .set-body, .icard, .hero-card') || document.documentElement).getBoundingClientRect();
     if (r.right > Math.min(W, box.right) + 1 || r.left < Math.max(0, box.left) - 1) out.poke.push('잘린 단추 ' + (c.textContent || '').trim().slice(0, 16));
@@ -85,18 +85,29 @@ def ratio(pg, a, b):
 
 def main():
     base = serve(ROOT)
-    H = base + "i/"
+    H = base + "c2/"
     res, notes = [], []
     with sync_playwright() as p:
         b = p.chromium.launch()
         # 12/3: 처음 온 사람은 처음 설정 없이 바로 공지 홈 (친구 피드백 "개인설정 다 하고 나면 너무 정신없음")
         ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page()
         errs = []
-        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("pageerror", lambda e: None if "bus.jejunu.ac.kr" in (e.stack or "") else errs.append(str(e)))   # 버스 화면 안 학교 페이지 오류는 우리 것이 아님
         pg.goto(H); pg.wait_for_timeout(1500)
-        res.append(("12/3 처음 온 사람: 처음 설정 없이 바로 공지 홈", pg.locator(".onb").count() == 0 and pg.locator(".feed-tabs").count() == 1))
-        res.append(("12/3 학과가 없으면 '학과 넣기' 한 줄", pg.locator(".dept-nudge a[href='#dept']").count() == 1))
+        tiles = pg.evaluate("() => [...document.querySelectorAll('.launcher .lt')].map((a) => [a.querySelector('.lt-l').textContent, a.getAttribute('href')])")
+        res.append((f"12/4 c2 처음 온 사람: 첫 화면은 큰 칸 여섯 개 {[t[0] for t in tiles]}", pg.locator(".onb").count() == 0 and tiles == [["공지", "#notice"], ["장학", "#c-scholar"], ["일정", "#schedule"], ["학식", "#c-meal"], ["버스", "#bus"], ["단과대", "#college"]]))
+        res.append(("12/4 c2 학과가 없으면 단과대 칸에 '학과 넣기', 단과대 화면에 학과 넣기 단추", "학과 넣기" in pg.inner_text(".lt-college") and (pg.goto(H + "#college"), pg.wait_for_timeout(400), pg.locator(".college-card a[href='#dept']").count())[2] == 1))
         pg.evaluate(PREFS); pg.goto(H + "#home"); pg.reload(); pg.wait_for_timeout(1500)
+        res.append(("12/4 c2 학과를 넣으면 단과대 칸·화면에 내 단과대 하나만", "약학대학" in pg.inner_text(".lt-college") and (pg.goto(H + "#college"), pg.wait_for_timeout(400), pg.inner_text(".college-card"))[2].count("대학") == 1))
+        pg.goto(H + "#home"); pg.wait_for_timeout(600)
+        res.append(("12/4 c2 첫 화면 이번 주 마감: 큰 D-day 숫자(32px 이상), '모두 보기'는 오른쪽 끝", pg.evaluate("() => { const b = document.querySelector('.home-below .due-band'); if (!b) return true; const a = b.querySelector('.db-all').getBoundingClientRect(), r = b.getBoundingClientRect(); return parseFloat(getComputedStyle(b.querySelector('.db-d')).fontSize) >= 32 && r.right - a.right < 24; }")))
+        if pg.locator(".db-all").count():
+            pg.click(".db-all"); pg.wait_for_timeout(500)
+            res.append(("12/4 c2 '모두 보기'를 누르면 공지 화면이 마감임박 보기로", pg.evaluate("() => location.hash") == "#notice" and pg.get_attribute("[data-view=soon]", "aria-pressed") == "true"))
+            pg.click("[data-view=all]")
+        pg.goto(H + "#bus"); pg.wait_for_timeout(500)
+        res.append(("12/4 c2 버스 화면: 학교 실시간 화면(bus.jejunu.ac.kr)을 안에 띄우고 새 창 링크", pg.locator(".bus-frame iframe[src='https://bus.jejunu.ac.kr/']").count() == 1 and pg.locator(".bus-foot a[target=_blank]").count() == 1))
+        pg.goto(H + "#notice"); pg.wait_for_timeout(800)
         body = lambda: pg.inner_text("body")
         t = body()
         tabs = pg.evaluate("() => [...document.querySelectorAll('.feed-tabs .ft')].map((b) => b.firstChild.textContent)")
@@ -124,10 +135,11 @@ def main():
             if v == "mine":
                 res.append(("12/4 '내 맞춤만'은 학과 글이거나 '내 해당' 글만", pg.evaluate("() => [...document.querySelectorAll('.feed .icard')].every((c) => c.querySelector('.kind.k-dept, .badge.el-yes'))")))
         res.append((f"12/4 보기 탭마다 같은 글 두 번 없음 {dupv}", not any(dupv.values())))
-        res.append(("12/3 aura: 마감 띠는 고르기 줄 위(대표 장면), 큰 D-day 숫자", pg.evaluate("() => { const b = document.querySelector('.due-band'), t = document.querySelector('.feed-tabs'); return !b || (b.compareDocumentPosition(t) & 4) && parseFloat(getComputedStyle(b.querySelector('.db-d')).fontSize) >= 32; }")))
+        res.append(("12/4 c2 공지 화면엔 마감 띠 없이 제목 '공지' → 고르기 줄 → 목록", pg.inner_text(".page-head h2") == "공지" and pg.locator(".due-band").count() == 0))
+        res.append(("(i 판에서) 마감 띠는 고르기 줄 위, 큰 D-day 숫자 — 공지 화면엔 띠가 없어 해당 없음", pg.evaluate("() => { const b = document.querySelector('.due-band'), t = document.querySelector('.feed-tabs'); return !b || (b.compareDocumentPosition(t) & 4) && parseFloat(getComputedStyle(b.querySelector('.db-d')).fontSize) >= 32; }")))
         res.append(("12/3 분류 칩 탭 줄(.catbar) 없음", pg.locator(".catbar, .catbar-wrap").count() == 0))
         nav = pg.evaluate("() => { const n = document.querySelector('.tabnav'); const r = n.getBoundingClientRect(); return { n: n.querySelectorAll('.tn').length, bottom: Math.round(r.bottom), h: innerHeight, labels: [...n.querySelectorAll('.tn span')].map((s) => s.textContent) }; }")
-        res.append((f"12/3 휴대폰: 화면 아래 고정 탭 {nav['labels']}", nav["n"] == 5 and abs(nav["bottom"] - nav["h"]) <= 1 and nav["labels"] == ["공지", "장학", "일정", "학식", "전체"]))
+        res.append((f"12/3 휴대폰: 화면 아래 고정 탭 {nav['labels']}", nav["n"] == 5 and abs(nav["bottom"] - nav["h"]) <= 1 and nav["labels"] == ["홈", "공지", "장학", "일정", "전체"]))
         pg.click(".tabnav .tn >> nth=4"); pg.wait_for_timeout(250)
         res.append(("12/3 '전체'를 누르면 나머지 분류와 설정이 한 창에", pg.locator(".menu-sheet .ms-list a").count() >= 10 and pg.locator(".menu-sheet a[href='#setup']").count() == 1))
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
@@ -194,7 +206,7 @@ def main():
         res.append((f"F12 검색 화면 입력 칸 테두리 대비 {r:.2f}:1 ≥ 3", r >= 3))
         pg.goto(H + "#c-meal"); pg.wait_for_timeout(700)
         res.append(("F2 학식 화면에 '열려요' 없음", "열려요" not in body()))
-        pg.goto(H + "#home"); pg.wait_for_timeout(800); pg.click(".feed [data-open] >> nth=0"); pg.wait_for_timeout(500)
+        pg.goto(H + "#notice"); pg.wait_for_timeout(800); pg.click(".feed [data-open] >> nth=0"); pg.wait_for_timeout(500)
         res.append(("P7 상세 창에 '다음 단계 기능' 같은 개발 메모 없음", "다음 단계 기능" not in pg.inner_text(".sheet")))
         res.append(("상세 창 '원문 열기'가 화면 안에 보임", pg.evaluate("() => { const a = [...document.querySelectorAll('.sheet a.btn.primary')][0]; const r = a && a.getBoundingClientRect(); return !!r && r.bottom <= innerHeight && r.top >= 0; }")))
         pg.keyboard.press("Escape")
@@ -220,12 +232,12 @@ def main():
         res.append(("12/3 설정 화면엔 아래 탭을 감춤 (저장 줄과 안 겹치게)", pg.locator(".tabnav").count() == 0))
         # 12/3 두 번째 피드백: 이름 눌러 홈, 포털 로그인 링크, 시간표
         pg.goto(H + "#c-haksa"); pg.wait_for_timeout(600); pg.click(".brand"); pg.wait_for_timeout(400)
-        res.append(("12/3 왼쪽 '제주대 모아보기'를 누르면 홈", pg.evaluate("() => location.hash") == "#home" and pg.locator(".feed-tabs").count() == 1))
+        res.append(("12/3 왼쪽 '제주대 모아보기'를 누르면 홈", pg.evaluate("() => location.hash") == "#home" and pg.locator(".launcher .lt").count() == 6))
         pt = pg.evaluate("() => { const a = document.querySelector('header.top a.portal'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.href, blank: a.target, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0, text: a.textContent }; }")
         res.append((f"12/3 머리에 학교 포털 로그인 링크 ({pt and pt['text']})", bool(pt) and pt["href"].startswith("https://portal.jejunu.ac.kr") and pt["blank"] == "_blank" and pt["inside"]))
         wd = pg.evaluate("() => new Date().getDay()")
         if 1 <= wd <= 6:
-            res.append(("12/3 오늘 수업이 있으면 홈 맨 위에 한 줄", pg.locator(".tt-today").count() == 1 and "통계학" in pg.inner_text(".tt-today")))
+            res.append(("12/3 오늘 수업이 있으면 홈 맨 위에 한 줄", pg.locator(".tt-today").count() == 1 and ("통계학" in pg.inner_text(".tt-today") or "끝났어요" in pg.inner_text(".tt-today"))))   # 15시 넘으면 "오늘 수업은 끝났어요"
         pg.goto(H + "#timetable"); pg.wait_for_timeout(700)
         res.append(("12/3 시간표: 넣어 둔 수업 세 개가 칸에", pg.locator(".tt-c").count() == 3))
         res.append(("12/3 시간표는 '전체' 메뉴 맨 앞", (pg.click(".tabnav .tn >> nth=4"), pg.wait_for_timeout(200), pg.evaluate("() => document.querySelector('.ms-list a').getAttribute('href')"))[2] == "#timetable"))
@@ -246,18 +258,26 @@ def main():
         # 12/4 카드 그리드: 1280 은 3열, 768 은 2열, 390 은 1열. 같은 줄 카드는 높이·아래 줄(ic-foot) 위치가 같다
         for w, cols in [(1280, 3), (768, 2), (390, 1)]:
             ctx = b.new_context(viewport={"width": w, "height": 900}); pg = ctx.new_page()
-            pg.goto(H); pg.wait_for_timeout(1000); pg.evaluate(PREFS); pg.goto(H + "#home"); pg.reload(); pg.wait_for_timeout(1200)
+            pg.goto(H); pg.wait_for_timeout(1000); pg.evaluate(PREFS); pg.goto(H + "#notice"); pg.reload(); pg.wait_for_timeout(1200)
             g = pg.evaluate("""() => { const rows = {}; for (const c of document.querySelectorAll('.feed .icard')) { const r = c.getBoundingClientRect(); const k = Math.round(r.top);
                 (rows[k] = rows[k] || []).push([Math.round(r.height), Math.round(c.querySelector('.ic-foot').getBoundingClientRect().top - r.top)]); }
               const v = Object.values(rows); return { cols: Math.max(...v.map((x) => x.length)), bad: v.filter((x) => new Set(x.map((y) => y[0])).size > 1 || new Set(x.map((y) => y[1])).size > 1).length }; }""")
             res.append((f"12/4 {w}px 카드 {g['cols']}열, 같은 줄 높이·아래 줄 맞음 (어긋난 줄 {g['bad']})", g["cols"] == cols and g["bad"] == 0))
             ctx.close()
 
+        # 12/4 c2 첫 화면: 모든 너비에서 큰 칸 3열 × 2줄, 칸 크기 같고 화면 안
+        for w in WIDTHS:
+            ctx = b.new_context(viewport={"width": w, "height": 900}); pg = ctx.new_page()
+            pg.goto(H); pg.wait_for_timeout(1000); pg.evaluate(PREFS); pg.reload(); pg.wait_for_timeout(1000)
+            g = pg.evaluate("() => { const r = [...document.querySelectorAll('.launcher .lt')].map((a) => a.getBoundingClientRect()); const rows = new Set(r.map((q) => Math.round(q.top))); return { n: r.length, rows: rows.size, perRow: r.filter((q) => Math.round(q.top) === Math.round(r[0].top)).length, sizes: new Set(r.map((q) => Math.round(q.width) + 'x' + Math.round(q.height))).size, inside: r.every((q) => q.left >= 0 && q.right <= innerWidth) }; }")
+            res.append((f"12/4 c2 {w}px 첫 화면 큰 칸 {g['perRow']}열 × {g['rows']}줄, 같은 크기, 화면 안", g["n"] == 6 and g["rows"] == 2 and g["perRow"] == 3 and g["sizes"] == 1 and g["inside"]))
+            ctx.close()
+
         # 여섯 너비 × 여덟 화면
         bad = []
         for w in WIDTHS:
             ctx = b.new_context(viewport={"width": w, "height": 900}); pg = ctx.new_page(); errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("pageerror", lambda e: None if "bus.jejunu.ac.kr" in (e.stack or "") else errs.append(str(e)))   # 버스 화면 안 학교 페이지 오류는 우리 것이 아님
             pg.goto(H); pg.wait_for_timeout(1200); pg.evaluate(PREFS)
             for name in PAGES:
                 pg.goto(H + "#" + name); pg.reload(); pg.wait_for_timeout(1100)
