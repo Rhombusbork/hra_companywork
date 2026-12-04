@@ -15,3 +15,6 @@ ai_queue/
 
 # 제출 최종본 모음 (hwpx 표지에 실명이 들어감, 공개 저장소에 올리지 않음)
 제주_웹서비스_MVP/결과물들/
+
+# 화면 빌드 도구 (web/ 소스는 archive/1212-full·ed-* 브랜치에, 로컬 node_modules 만 남김)
+web/node_modules/
