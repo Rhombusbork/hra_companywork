@@ -847,3 +847,15 @@ body.hub-bg, body.hub-bg::before { background: #2563eb; }
 .fold .more-btn { margin-top: 12px; }
 .fold .more-btn small { font-weight: 500; opacity: .7; margin-left: 4px; }
 .fold .keep { margin-top: 14px; }
+
+/* 12/4 사용자: "1호관 인스타 메뉴판 그거 누르는 버튼 좀 더 크게" — 학식 칸 아래 '메뉴판 보기'·'인스타' 를 큰 단추로 (c·d 같이) */
+.mb-later { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mb-later .mb-board, .mb-later a {
+  flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; margin: 0; padding: 0 18px; border-radius: 14px; font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.mb-later .mb-board { background: var(--pri); color: #fff; border: 0; }
+.mb-later .mb-board:hover { background: var(--pri-2); }
+.mb-later a { background: var(--surface); color: var(--pri-text); border: 1.5px solid var(--b200); }
+.mb-later a:hover { background: var(--b50); }
+.mb-later .mb-board:focus-visible, .mb-later a:focus-visible { outline: 2px solid var(--pri-2); outline-offset: 2px; }
