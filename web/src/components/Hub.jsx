@@ -7,7 +7,7 @@ import { useMemo, useState, useEffect } from "react";
 import { useApp } from "./ctx.js";
 import { Art } from "./Art.jsx";
 import { StaleNote, Footer, TopRow } from "./Chrome.jsx";
-import { useFeed, KeepStrip, AskRecommend, KIND, SCHOOL_SRC, viewFilter } from "./Home.jsx";
+import { useFeed, KeepStrip, KIND, SCHOOL_SRC, viewFilter } from "./Home.jsx";
 import { diffDays, md, cleanTitle } from "../lib/util.js";
 
 // 큰 칸 하나: 흰 네모, 이름은 왼쪽 위, 그림은 오른쪽 아래 (레퍼런스 1)
@@ -78,7 +78,6 @@ export function NoticeHub() {
       <div className="bs-below">
         <StaleNote />
         <KeepStrip />
-        <AskRecommend />
       </div>
     </BlueScreen>
   );
