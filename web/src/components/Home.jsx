@@ -15,10 +15,10 @@ import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
 import { track, variant, me, setMe } from "../lib/metrics.js";
 
-const LIMIT = { dept: 5, due: 5, kw: 4, cat: 4 };
+export const LIMIT = { dept: 5, due: 5, kw: 4, cat: 4 };
 
 // 다시 왔을 때: 지난번 들어온 뒤 새로 올라온 글 (있을 때만, F7: 없다는 말은 뺌)
-function NewSince() {
+export function NewSince() {
   const { L, openItem } = useApp();
   if (!L.visitedBefore) return null;
   const fresh = L.sortItems(L.myItems().filter((it) => L.isNew(it)));
@@ -38,7 +38,7 @@ const standalone = () => { try { return matchMedia("(display-mode: standalone)")
 // PC(마우스 + 넓은 화면)에선 '홈 화면에 추가' 띠를 띄우지 않는다. 휴대폰에선 한 줄로 작게 (12/2 밤: 첫 화면 1/4을 차지)
 const bigScreen = () => { try { return matchMedia("(min-width: 900px) and (pointer: fine)").matches; } catch (e) { return false; } };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-function KeepStrip() {
+export function KeepStrip() {
   const { D, P } = useApp();
   const [gone, setGone] = useState(() => { try { return !!localStorage.getItem(KEEP_KEY); } catch (e) { return false; } });
   const [how, setHow] = useState(false);
@@ -79,7 +79,7 @@ const BLOCKS = [
   ["enough", "에타·학교 앱으로 충분해요"], ["setup", "설정이 번거로워요"], ["many", "글이 너무 많아요"],
   ["meal", "학식 정보가 부족해요"], ["trust", "공식이 아니라 믿기 어려워요"],
 ];
-function AskRecommend() {
+export function AskRecommend() {
   const m = me();
   const [step, setStep] = useState(m.days >= 3 && !m.asked ? 0 : -1);
   const [ans, setAns] = useState(null);
@@ -114,7 +114,7 @@ function AskRecommend() {
 }
 
 // 칸마다 보여 줄 글을 위에서부터 정한다 (위 칸에 나온 글은 아래 칸에서 빠짐)
-function useHomeLists(order, byId) {
+export function useHomeLists(order, byId) {
   const { L, P } = useApp();
   return useMemo(() => {
     const used = new Set(), out = {};
@@ -139,7 +139,7 @@ function useHomeLists(order, byId) {
   }, [L, P, order, byId]);
 }
 
-function Card({ w, lists }) {
+export function Card({ w, lists }) {
   const { D, L, P } = useApp();
   switch (w.id) {
     case "meal": return <MealCard />;
@@ -177,11 +177,11 @@ function useWide() {
 const SCHOOL_SRC = ["jnu", "intl", "library", "clip", "jedaero", "dormitory"];
 const OUT_SRC = ["youth", "jiles", "ontong", "wevity"];
 export const KIND = { school: "학교", dept: "학과", out: "제주·대외" };
-const FEEDS = [["all", "전체"], ["school", "학교"], ["dept", "내 학과"], ["out", "제주·대외"]];
-const PAGE = 20;
+export const FEEDS = [["all", "전체"], ["school", "학교"], ["dept", "내 학과"], ["out", "제주·대외"]];
+export const PAGE = 20;
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.first_seen || "").localeCompare(a.first_seen || "");
 
-function useFeed() {
+export function useFeed() {
   const { D, P, L } = useApp();
   return useMemo(() => {
     const school = D.items.filter((it) => SCHOOL_SRC.includes(it.source) && (it.source !== "dormitory" || P.dorm) && L.visible(it));
@@ -197,8 +197,8 @@ function useFeed() {
 
 // 12/4 파란 디자인: 보기 탭 (전체 / 내 맞춤만 / 마감임박). 아래 고르기 칩(학교·내 학과·제주·대외)과 같이 걸린다
 //   내 맞춤 = 내 학과 글 + 대상 조건이 다 맞는 글(내 해당), 마감임박 = 7일 안에 마감 (모집 끝난 글 뺌)
-const VIEWS = [["all", "전체"], ["mine", "내 맞춤만"], ["soon", "마감임박"]];
-function viewFilter(L, v) {
+export const VIEWS = [["all", "전체"], ["mine", "내 맞춤만"], ["soon", "마감임박"]];
+export function viewFilter(L, v) {
   if (v === "mine") return (it) => it._kind === "dept" || L.elig(it).state === "yes";
   if (v === "soon") return (it) => { if (it._closed || !it.deadline) return false; const d = diffDays(it.deadline, L.TODAY); return d >= 0 && d <= 7; };
   return () => true;
