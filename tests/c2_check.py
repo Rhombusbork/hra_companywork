@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent.parent)
 WIDTHS = [360, 390, 600, 768, 1024, 1280]
-PAGES = ["home", "notice", "n/school", "n/school/haksa", "n/dept", "n/out", "n/soon", "n/mine", "n/bm", "c-scholar", "schedule", "c-meal", "bus", "college", "timetable", "setup", "search"]
+PAGES = ["home", "notice", "n/school", "n/school/haksa", "n/dept", "n/out", "n/soon", "n/mine", "n/bm", "n/school/library", "c-scholar", "schedule", "c-meal", "bus", "college", "home-edit", "timetable", "setup", "search"]
 
 PREFS = """() => { const k = "jnu-moa-prefs-v1"; const p = JSON.parse(localStorage.getItem(k));
   p.depts = ["pharmacy-1"]; p.rest = ["baekdu","six","one","sara"]; p.cats = [...new Set([...(p.cats||[]), "program", "haksa", "scholar"])];
@@ -39,7 +39,7 @@ LAYOUT = r"""() => {
     if (s.textOverflow === 'ellipsis') continue;
     if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) out.clip.push(name(el) + ' ' + (el.textContent || '').trim().slice(0, 24));
   }
-  const boxes = [...document.querySelectorAll('.toprow, .bs-head, .bt, .bs-note, .bs-below, .leaf-head, .nl, .page-head, .filter-bar, .cond-line, .list-card, .card, .set-body, .set-nav, .stale-note, .bus-frame, .college-card, .sched-top, .link-card, .icard')].filter(vis);
+  const boxes = [...document.querySelectorAll('.toprow, .bs-head, .bt, .bs-note, .bs-below, .leaf-head, .nl, .page-head, .filter-bar, .cond-line, .list-card, .card, .set-body, .set-nav, .stale-note, .bus-frame, .college-card, .sched-top, .link-card, .icard, .bus-card, .col-list, .lib-card, .he-card, .my-sched')].filter(vis);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];
     if (a.contains(b) || b.contains(a)) continue;
@@ -154,6 +154,31 @@ def main():
         pg.click("[data-sec=home]"); pg.wait_for_timeout(200); pg.click(".set-body .seg button:has-text('다크')"); pg.wait_for_timeout(200)
         res.append(("다크 바꾸기 됨", pg.evaluate("() => document.documentElement.dataset.theme") == "dark"))
         pg.click(".set-body .seg button:has-text('일반')")
+        # ---- 기능 세션 lib 을 붙인 것 (12/4) ----
+        pg.goto(H + "#n/soon"); pg.wait_for_timeout(600)
+        res.append(("조원 피드백: 7일 안 마감 날짜 칸은 붉은색", pg.evaluate("() => { const e = document.querySelector('.nl .nr-when.hot'); return !e || getComputedStyle(e).backgroundColor === 'rgb(220, 38, 38)'; }")))
+        pg.goto(H + "#bus"); pg.wait_for_timeout(600)
+        bl = pg.inner_text(".bus-line")
+        res.append((f"버스: 다음 차 한 줄 ('{bl}') + 정류장 고르기 + '시간표로 짐작' 표시", bool(bl) and pg.locator(".bus-stop select option").count() >= 10 and "짐작" in pg.inner_text(".bus-guess")))
+        pg.select_option(".bus-stop select", "학생회관"); pg.wait_for_timeout(300)
+        res.append(("버스: 정류장을 바꾸면 시간표 제목도 그 정류장", "학생회관" in pg.inner_text(".bus-table summary")))
+        pg.goto(H + "#college"); pg.wait_for_timeout(500)
+        res.append(("조원 피드백: 단과대 — 내 단과대 맨 위 + 모든 단과대 목록(링크)", pg.locator(".college-card.mine").count() == 1 and pg.locator(".col-list li").count() >= 12 and pg.locator(".col-list a[target=_blank]").count() >= 20))
+        pg.goto(H + "#n/school/library"); pg.wait_for_timeout(500)
+        res.append(("도서관 목록 위에 앱·홈페이지 단추 (App Store·Play)", pg.locator(".lib-card a[href*='apps.apple.com']").count() == 1 and pg.locator(".lib-card a[href*='play.google.com']").count() == 1))
+        pg.goto(H + "#schedule"); pg.wait_for_timeout(600)
+        pg.click("[data-act=mine-open]"); pg.fill("#mine-title", "팀플 회의"); pg.fill("#mine-time", "19:00"); pg.click("[data-act=mine-add]"); pg.wait_for_timeout(300)
+        res.append(("내 일정: 넣으면 목록과 오늘 칸에 뜨고, 구글 캘린더 링크", "팀플 회의" in pg.inner_text(".my-sched") and pg.locator(".my-sched a[href*='calendar.google.com']").count() == 1 and pg.locator(".cd.sel .dot.mine, .cd.today .dot.mine").count() >= 1))
+        pg.reload(); pg.wait_for_timeout(900)
+        res.append(("내 일정: 새로 고쳐도 남음", "팀플 회의" in pg.inner_text(".my-sched")))
+        pg.goto(H + "#home-edit"); pg.wait_for_timeout(500)
+        pg.click(".he-list li:has-text('버스') input"); pg.click("[data-act=he-save]"); pg.wait_for_timeout(300)
+        pg.goto(H + "#home"); pg.wait_for_timeout(500)
+        res.append(("첫 화면 맞추기: 칸을 숨기면 첫 화면에서 빠짐 (이 기기 크기만)", pg.locator(".bs-rows .bt").count() == 5 and pg.locator(".bs-rows [data-tile=bus]").count() == 0))
+        pg.goto(H + "#home-edit"); pg.wait_for_timeout(400); pg.select_option(".he-card select", "notice"); pg.click("[data-act=he-save]"); pg.wait_for_timeout(300)
+        pg.goto(H); pg.reload(); pg.wait_for_timeout(1200)
+        res.append(("들어올 때 열 화면을 '공지'로 정하면 그냥 주소가 공지로", pg.evaluate("() => location.hash") == "#notice"))
+        pg.goto(H + "#home-edit"); pg.wait_for_timeout(400); pg.click(".he-acts .btn:has-text('처음대로')"); pg.wait_for_timeout(300)
         res.append(("JS 오류 없음 (390)", not errs))
         ctx.close()
 

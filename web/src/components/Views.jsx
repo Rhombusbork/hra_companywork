@@ -5,9 +5,11 @@ import { ItemRow, AcadRow, hasMyCond } from "./ItemRow.jsx";
 import { DeptBlock, CatBlock, CatChips, PortalLinks, CondLine, NoMatch, scholPick, deptBoardsName, Legend } from "./Tiles.jsx";
 import { MealPage } from "./Meal.jsx";
 import { TodayClasses } from "./Timetable.jsx";
+import { useRef, useState } from "react";
+import { checkMine, addMine, removeMine, mineAsEvents, mineBetween, downloadIcs, googleCalUrl, parseIcs, importMine } from "../lib/mysched.js";
 import { WD, md, mdw } from "../lib/util.js";
 
-const KIND = { due: "마감", acad: "학사", bm: "북마크" };
+const KIND = { due: "마감", acad: "학사", bm: "북마크", mine: "내 일정" };
 
 function Dots({ kinds }) {
   return <span className="dots">{kinds.map((k) => k === "bm" ? <i key={k} className="dot bm">★</i> : <i key={k} className={"dot " + k} />)}</span>;
@@ -18,11 +20,13 @@ function EvRow({ e, showDate }) {
     <li className="ev">
       {showDate && <span className="ev-date">{md(e.date)}{e.end && e.end !== e.date ? "~" + md(e.end) : ""}</span>}
       <span className={"badge k-" + e.kind}>{KIND[e.kind]}</span>{e.ai && <span className="badge ai">AI 추정</span>}
-      <a href={e.url} target="_blank" rel="noopener">{e.title}</a><span className="ev-src">{e.src}</span>
+      {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.title}</a> : <span className="ev-t">{e.title}</span>}<span className="ev-src">{e.src}</span>
     </li>
   );
 }
 
+// 내 일정을 학교 일정과 같은 모양으로 (기능 세션 mysched.js 의 mineAsEvents → 달력 점·목록)
+const mineEv = (P) => mineAsEvents(P).map((e) => ({ date: e.start, end: e.end !== e.start ? e.end : null, kind: "mine", title: e.title, url: null, src: [e.time, e.place].filter(Boolean).join(" · ") }));
 export function Schedule() {
   const { L, P, ui, setUi, openBm } = useApp();
   const today = L.T;
@@ -32,8 +36,10 @@ export function Schedule() {
   const lead = new Date(`${ym}-01T12:00:00Z`).getUTCDay();
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7), next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
-  const evs = L.events();
-  const selEvs = L.eventsOn(sel);
+  const myEvs = mineEv(P);
+  const onDay = (iso) => myEvs.filter((e) => e.date <= iso && (e.end || e.date) >= iso);
+  const evs = L.events().concat(myEvs);
+  const selEvs = L.eventsOn(sel).concat(onDay(sel));
   const meals = sel === today ? L.todayMeals().filter((x) => x.state !== "none") : [];
   const monthEvs = evs.filter((e) => e.date.slice(0, 7) === ym || (e.end && e.date.slice(0, 7) < ym && e.end.slice(0, 7) >= ym))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : L.kindOrder[a.kind] - L.kindOrder[b.kind]));
@@ -56,11 +62,11 @@ export function Schedule() {
           <div className="cal-grid">
             {Array.from({ length: lead }, (_, i) => <span key={"p" + i} className="cd pad" />)}
             {Array.from({ length: days }, (_, i) => {
-              const iso = `${ym}-${String(i + 1).padStart(2, "0")}`, es = L.eventsOn(iso), wd = (lead + i) % 7;
+              const iso = `${ym}-${String(i + 1).padStart(2, "0")}`, es = L.eventsOn(iso).concat(onDay(iso)), wd = (lead + i) % 7;
               return (
                 <button key={iso} className={"cd" + (iso === today ? " today" : "") + (iso === sel ? " sel" : "") + (wd === 0 ? " sun" : wd === 6 ? " sat" : "")}
                   data-day={iso} aria-label={`${mdw(iso)} 일정 ${es.length}개`} aria-current={iso === sel ? "date" : undefined} onClick={() => pickDay(iso)}>
-                  <span className="dn">{i + 1}</span><Dots kinds={L.dotKinds(es, iso)} />
+                  <span className="dn">{i + 1}</span><Dots kinds={L.dotKinds(es, iso).concat(onDay(iso).length ? ["mine"] : [])} />
                 </button>
               );
             })}
@@ -76,6 +82,7 @@ export function Schedule() {
             </ul>
             {!selEvs.length && <p className="empty">이날은 마감·학사일정·북마크가 없어요.</p>}
           </section>
+          <MySched />
           <section className="card">
             <div className="card-head"><h2>{m}월 안내</h2><span className="sub">{monthEvs.length}건</span></div>
             {monthEvs.length ? <ul className="evs">{monthEvs.map((e, i) => <EvRow key={i} e={e} showDate />)}</ul> : <p className="empty">이달 일정이 없어요.</p>}
@@ -88,6 +95,47 @@ export function Schedule() {
       </div>
       <Footer />
     </>
+  );
+}
+
+// 내 일정 (기능 세션 mysched.js: 이 브라우저에만, .ics 로 캘린더와 주고받기, 일정 하나는 구글 캘린더로)
+function MySched() {
+  const { L, P, update } = useApp();
+  const [f, setF] = useState({ title: "", date: L.T, time: "", place: "" });
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState("");
+  const fileRef = useRef(null);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const bad = checkMine({ ...f, time: f.time || null });
+  const up = mineBetween(P, L.T, "9999-12-31").slice(0, 8);
+  const add = () => { if (bad) return; update((p) => { p.mine = addMine(p, { ...f, time: f.time || null, place: f.place || null }).mine; }); setF({ title: "", date: f.date, time: "", place: "" }); setOpen(false); setMsg("넣었어요"); };
+  const onFile = (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; file.text().then((t) => { let added = 0; update((p) => { const r = importMine(p, parseIcs(t, L.T)); p.mine = r.P.mine; added = r.added; }); setMsg(`.ics 에서 일정을 들여왔어요`); }); e.target.value = ""; };
+  return (
+    <section className="card my-sched">
+      <div className="card-head"><h2>내 일정 <span className="sub">{(P.mine || []).length}</span></h2>{!open && <button className="btn" data-act="mine-open" onClick={() => { setOpen(true); setMsg(""); }}>+ 넣기</button>}</div>
+      {open && (
+        <div className="ms-form">
+          <input type="text" id="mine-title" placeholder="무엇 (예: 팀플 회의)" value={f.title} onChange={(e) => set("title", e.target.value)} />
+          <span className="ms-row"><input type="date" id="mine-date" value={f.date} onChange={(e) => set("date", e.target.value)} aria-label="날짜" /><input type="time" id="mine-time" value={f.time} onChange={(e) => set("time", e.target.value)} aria-label="시간 (선택)" /></span>
+          <input type="text" id="mine-place" placeholder="어디 (선택)" value={f.place} onChange={(e) => set("place", e.target.value)} />
+          <span className="ms-acts"><button className="btn" onClick={() => setOpen(false)}>닫기</button><button className="btn primary" data-act="mine-add" disabled={!!bad} onClick={add}>넣기</button></span>
+          {bad && f.title && <p className="hint">{bad}</p>}
+        </div>
+      )}
+      {up.length > 0 ? (
+        <ul className="ms-list-my">{up.map((e) => (
+          <li key={e.id}><span className="msd">{md(e.date)}{e.time ? " " + e.time : ""}</span><span className="mst">{e.title}{e.place ? <small> · {e.place}</small> : null}</span>
+            <a href={googleCalUrl(e)} target="_blank" rel="noopener" title="구글 캘린더에 넣기" aria-label={e.title + " 구글 캘린더에 넣기"}>G</a>
+            <button className="x" aria-label={e.title + " 지우기"} onClick={() => update((p) => { p.mine = removeMine(p, e.id).mine; })}>×</button></li>
+        ))}</ul>
+      ) : !open && <p className="why">팀플·약속처럼 학교 일정에 없는 것을 넣으면 달력에 같이 떠요.</p>}
+      <p className="ms-io">
+        <button className="btn link inline" disabled={!(P.mine || []).length} onClick={() => downloadIcs(P.mine)}>.ics 로 내보내기</button> ·
+        <button className="btn link inline" onClick={() => fileRef.current && fileRef.current.click()}>.ics 들여오기</button>
+        <input ref={fileRef} type="file" accept=".ics,text/calendar" hidden onChange={onFile} />
+      </p>
+      {msg && <p className="hint" role="status">{msg}</p>}
+    </section>
   );
 }
 

@@ -9,6 +9,8 @@ import { Art } from "./Art.jsx";
 import { StaleNote, Footer, TopRow } from "./Chrome.jsx";
 import { useFeed, KeepStrip, KIND, SCHOOL_SRC, viewFilter } from "./Home.jsx";
 import { diffDays, md, cleanTitle } from "../lib/util.js";
+import { homeFor, deviceKind } from "../lib/device.js";
+import { libraryLinks } from "../lib/colleges.js";
 
 // 큰 칸 하나: 흰 네모, 이름은 왼쪽 위, 그림은 오른쪽 아래 (레퍼런스 1)
 function Tile({ t }) {
@@ -21,12 +23,12 @@ function Tile({ t }) {
 }
 
 // 파란 화면 틀: 가운데 큰 흰 제목 + 연한 설명 + 칸들
-function BlueScreen({ title, desc, back, tiles, stagger, children }) {
+function BlueScreen({ title, desc, back, tiles, stagger, edit, children }) {
   const half = Math.ceil(tiles.length / 2);   // 위 줄 앞 절반, 아래 줄 뒤 절반 (공지·장학·일정 / 학식·버스·단과대)
   const rows = stagger ? [tiles.slice(0, half), tiles.slice(half)] : null;
   return (
     <div className="blue-screen">
-      <TopRow back={back} />
+      <TopRow back={back} edit={edit} />
       <header className="bs-head">
         <h1>{title}</h1>
         {desc && <p>{desc}</p>}
@@ -47,7 +49,7 @@ function BlueScreen({ title, desc, back, tiles, stagger, children }) {
 }
 
 // ---------- 첫 화면 ----------
-const HOME_TILES = [
+export const HOME_TILES = [
   { k: "notice", href: "#notice", label: "공지" },
   { k: "scholar", href: "#c-scholar", label: "장학" },
   { k: "schedule", href: "#schedule", label: "일정" },
@@ -55,9 +57,14 @@ const HOME_TILES = [
   { k: "bus", href: "#bus", label: "버스" },
   { k: "college", href: "#college", label: "단과대" },
 ];
+// 첫 화면: 이 기기(휴대폰/PC)에 맞춘 칸 순서·숨김이 있으면 그대로 (기능 세션 device.js, ✎ 로 바꿈)
 export function Home() {
+  const { P } = useApp();
+  const mine = homeFor(P, deviceKind());
+  const byK = Object.fromEntries(HOME_TILES.map((t) => [t.k, t]));
+  const tiles = mine ? (mine.order || HOME_TILES.map((t) => t.k)).filter((k) => byK[k] && !(mine.hidden || []).includes(k)).map((k) => byK[k]) : HOME_TILES;
   return (
-    <BlueScreen title="제주대 모아보기" desc={<>공지·장학·학식을 한곳에서<br />필요한 것만 골라 보세요</>} tiles={HOME_TILES} stagger>
+    <BlueScreen title="제주대 모아보기" desc={<>공지·장학·학식을 한곳에서<br />필요한 것만 골라 보세요</>} tiles={tiles.length ? tiles : HOME_TILES} stagger edit>
       <p className="bs-note">제주대학교 공식 서비스가 아니에요 · 마감은 원문에서 꼭 확인하세요</p>
     </BlueScreen>
   );
@@ -161,6 +168,13 @@ export function NoticeList({ k }) {
         {desc && <p>{desc}</p>}
       </header>
       <StaleNote />
+      {k === "school/library" && (
+        // 도서관: 이 기기에 맞는 앱·홈페이지 먼저 (기능 세션 colleges.js libraryLinks). 모바일 이용증·좌석 발권은 앱에서
+        <section className="lib-card">
+          <p><b>도서관 앱</b> 모바일 이용증·열람실 좌석 발권은 앱에서 해요</p>
+          <span className="lib-btns">{libraryLinks().map((l, i) => <a key={l.url} className={"btn" + (i === 0 ? " primary" : "")} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</span>
+        </section>
+      )}
       {items.length ? (
         <ul className="nl">{items.slice(0, n).map((it) => <Row key={it.id} it={it} />)}</ul>
       ) : <p className="empty">{empty || "아직 올라온 글이 없어요."}</p>}

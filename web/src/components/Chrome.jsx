@@ -5,17 +5,18 @@ import { useApp } from "./ctx.js";
 import { md, srcLabel } from "../lib/util.js";
 import { shareSite } from "../lib/share.js";
 import { APP_VERSION, GC_CODE } from "../lib/metrics.js";
-import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key, HomeI } from "./icons.jsx";
+import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key, HomeI, Pencil } from "./icons.jsx";
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
 // 12/4 c2 판 다시 짬: 위 바(로고·탭 줄)를 없앰 (사용자 "위에 막 홈 공지 장학 일정 이런 바도 없고").
 // 모든 화면 맨 위는 바탕 위 글자·아이콘 한 줄: 왼쪽 '‹ 뒤로', 오른쪽 포털·검색·설정 작은 아이콘 (책: 늘 돌아갈 길이 보이게)
-export function TopRow({ back, light }) {
+export function TopRow({ back, light, edit }) {
   return (
     <div className={"toprow" + (light ? " light" : "")}>
       {back ? <a className="tr-back" href={"#" + back.href} data-act="back"><span aria-hidden="true">‹</span> {back.label}</a> : <span />}
       <span className="tr-r">
+        {edit && <a className="tr-ic" href="#home-edit" aria-label="첫 화면 맞추기" title="첫 화면 맞추기"><Pencil /></a>}
         <a className="tr-ic" href="https://portal.jejunu.ac.kr/" target="_blank" rel="noopener" data-act="portal" title="제주대 포털 (새 창)" aria-label="제주대 포털 (새 창)"><Key /></a>
         <a className="tr-ic" href="#search" aria-label="검색" title="검색"><Search /></a>
         <a className="tr-ic" href="#setup" aria-label="설정" title="설정"><Gear /></a>

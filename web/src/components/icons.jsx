@@ -41,3 +41,5 @@ export const BigI = ({ k }) => {   // 첫 화면 큰 칸 안쪽 그림 (선 굵�
     : k === "meal" ? <S size={34} sw={1.9}><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z" /><path d="M9 4.5c-.8 1 .8 2 0 3M13 4.5c-.8 1 .8 2 0 3" /></S>
     : k === "bus" ? <BusI {...p} /> : <BuildingI {...p} />;
 };
+
+export const Pencil = () => <S size={20}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></S>;
