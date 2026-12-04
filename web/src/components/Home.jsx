@@ -188,7 +188,9 @@ function useFeed() {
     const out = D.items.filter((it) => OUT_SRC.includes(it.source) && L.visible(it));
     const dept = L.deptItems();
     school.forEach((it) => (it._kind = "school")); out.forEach((it) => (it._kind = "out")); dept.forEach((it) => (it._kind = "dept"));
-    const all = [...dept, ...school, ...out];
+    // 학교 본부 글이 내 학과 목록에도 들 수 있다(졸업요건·어학 등) → '전체'에 두 번 들어가 같은 key 로 화면이 꼬였다 (12/4). 학과 쪽 하나만
+    const seen = new Set();
+    const all = [...dept, ...school, ...out].filter((it) => !seen.has(it.id) && seen.add(it.id));
     return { all: all.sort(byNew), school: school.sort(byNew), dept: dept.slice().sort(byNew), out: out.sort(byNew) };
   }, [D, P, L]);
 }

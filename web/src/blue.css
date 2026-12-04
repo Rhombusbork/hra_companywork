@@ -1,0 +1,100 @@
+/* 12/4 h 판 색만 바꿈 (사용자: "형식보단 컬러 배치 수정을 원했다").
+   구조(목록 줄·고르기 줄·머리·마감 띠 모양)는 aura 판 그대로 두고, 노랑·검정을 푸른 계열로만 바꾼다.
+   - 바탕 아이스 블루 #F6F9FD, 면은 흰색, 선은 #E2E8F0
+   - 포인트 로열 블루 #1D4ED8/#2563EB (노랑·검정이 하던 자리), 하늘 #0EA5E9 는 학과 꼬리표에만
+   - 배지 연한 블루 바탕 + #1E3A8A 글자, 글자 #0F172A / #475569
+   - '이번 주 마감' 띠: 노랑 → 로열 블루 그라데이션 + 흰 글자 (흰 글자 대비 5:1 이상) */
+
+:root {
+  --bg: #f6f9fd; --surface: #ffffff; --surface-2: #eff6ff; --line: #e2e8f0; --line-2: #cbd5e1; --hline: #dbe3ee;
+  --fg: #0f172a; --fg-2: #475569; --muted: #64748b; --field: #64748b;
+  --ink: #1d4ed8; --accent: #2563eb; --accent-soft: #dbeafe; --fill: #2563eb; --on-accent: #ffffff;
+  --sky: #0ea5e9; --sky-soft: #e0f2fe; --star: #2563eb;
+  --due: #1d4ed8; --due-soft: #dbeafe; --gyul: #2563eb; --y: #2563eb; --y-ink: #ffffff;
+  --k-school: #1e3a8a; --k-dept: #075985; --k-out: #334155;
+  --pri: #1d4ed8; --pri-2: #2563eb; --pri-text: #1d4ed8;
+  --b50: #eff6ff; --b100: #dbeafe; --b200: #bfdbfe; --b-ink: #1e3a8a; --s50: #e0f2fe; --s-ink: #075985; --g50: #f1f5f9; --g-ink: #334155;
+  --band: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #2563eb 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --surface: #111a2e; --surface-2: #16213a; --line: #1f2b45; --line-2: #2e3d5e; --hline: #1f2b45;
+    --fg: #e2e8f0; --fg-2: #b6c2d6; --muted: #8fa0bb; --field: #7f90ad;
+    --ink: #93c5fd; --accent: #93c5fd; --accent-soft: #1b2e55; --star: #93c5fd; --k-school: #bfdbfe; --k-dept: #7dd3fc; --k-out: #cbd5e1;
+    --pri: #2563eb; --pri-2: #3b82f6; --pri-text: #93c5fd;
+    --b50: #13213d; --b100: #1b2e55; --b200: #24407a; --b-ink: #bfdbfe; --s50: #0c2a3f; --s-ink: #7dd3fc; --g50: #1a2335; --g-ink: #cbd5e1;
+    --band: linear-gradient(135deg, #172554 0%, #1e3a8a 50%, #1d4ed8 100%);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --surface: #111a2e; --surface-2: #16213a; --line: #1f2b45; --line-2: #2e3d5e; --hline: #1f2b45;
+  --fg: #e2e8f0; --fg-2: #b6c2d6; --muted: #8fa0bb; --field: #7f90ad;
+  --ink: #93c5fd; --accent: #93c5fd; --accent-soft: #1b2e55; --star: #93c5fd; --k-school: #bfdbfe; --k-dept: #7dd3fc; --k-out: #cbd5e1;
+  --pri: #2563eb; --pri-2: #3b82f6; --pri-text: #93c5fd;
+  --b50: #13213d; --b100: #1b2e55; --b200: #24407a; --b-ink: #bfdbfe; --s50: #0c2a3f; --s-ink: #7dd3fc; --g50: #1a2335; --g-ink: #cbd5e1;
+  --band: linear-gradient(135deg, #172554 0%, #1e3a8a 50%, #1d4ed8 100%);
+}
+
+body, body::before { background: var(--bg); }
+
+/* 머리: 포털 단추 검정 → 파랑 */
+.icon-btn.portal { background: var(--pri); color: #fff; }
+.icon-btn.portal:hover { background: var(--pri-2); }
+.icon-btn .num { color: var(--pri-text); }
+.icon-btn:hover { background: var(--b50); }
+
+/* 주 단추·고른 상태: 검정 → 로열 블루 하나 (P56: 분할 단추와 칩이 같은 색) */
+.btn.primary, .sheet .btn.primary { background: var(--pri); border-color: var(--pri); color: #fff; }
+.btn.primary:hover { background: var(--pri-2); border-color: var(--pri-2); }
+.chip.on, .seg button.on { background: var(--pri); border-color: var(--pri); color: #fff; box-shadow: none; }
+.sn-item[aria-current="step"] { background: var(--pri); border-color: var(--pri); color: #fff; }
+
+/* 이번 주 마감 띠: 노랑 → 파란 그라데이션, 흰 글자 */
+.due-band, :root[data-theme="dark"] .due-band { background: var(--band); color: #fff; }
+.due-band h2, .db-d, .due-band a { color: #fff; }
+.db-s { color: rgba(255, 255, 255, .85); }
+.due-band li + li { border-top-color: rgba(255, 255, 255, .2); }
+.due-band a:focus-visible { outline-color: #fff; }
+
+/* 고르기 줄·메뉴: 노란 밑줄 → 파란 밑줄 */
+.ft[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--pri-2); }
+@media (min-width: 900px) { .tn[aria-current="page"] { border-bottom-color: var(--pri-2); color: var(--pri-text); } }
+@media (max-width: 899px) { .tn[aria-current="page"] { color: var(--pri-text); } }
+.ms-list a[aria-current="page"] { color: var(--pri-text); }
+.ms-set { background: var(--b50); }
+
+/* 어디 글인지 꼬리표: 학교 검정·학과 노랑·제주 테두리 → 연파랑·연하늘·연회색 (글자 색이 서로 다름) */
+.kind.k-school { background: var(--b100); color: var(--k-school); }
+.kind.k-dept { background: var(--s50); color: var(--k-dept); }
+.kind.k-out { background: var(--g50); color: var(--k-out); box-shadow: none; }
+
+/* 목록 줄: 급한 마감 칸 검정 → 파랑, 배지 연파랑 */
+.when.hot { background: var(--pri); color: #fff; }
+.when.hot small { color: #fff; }
+.badge.tag { background: var(--b50); color: var(--b-ink); }
+.badge.el-yes { background: var(--b100); color: var(--b-ink); }
+.badge.new { background: var(--s50); color: var(--s-ink); }
+.badge.ai { background: var(--g50); color: var(--g-ink); }
+.ai-line::before { color: var(--pri-text); }
+.star.on, .star:hover { color: var(--star); }
+.more-btn { background: var(--b50); color: var(--pri-text); }
+.item a.t:hover { color: var(--pri-text); }
+
+/* 오늘 수업 줄·시간표: 노랑 → 파랑 */
+.tt-today { box-shadow: inset 4px 0 0 var(--pri-2); }
+.tt-today b { color: var(--b-ink); }
+.tt-dh.on { box-shadow: inset 0 -3px 0 var(--pri-2); color: var(--pri-text); }
+#app .tt-c, :root[data-theme="dark"] #app .tt-c { background: var(--b100); color: var(--b-ink); box-shadow: inset 3px 0 0 var(--pri-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #app .tt-c { background: var(--b100); color: var(--b-ink); } }
+
+/* 안내 띠·내 조건 상자 */
+#app .stale-note { box-shadow: inset 3px 0 0 var(--pri-2); }
+.stale-note a { color: var(--pri-text); }
+.cond-line { background: var(--b50); border-color: var(--b100); }
+.cl-k { color: var(--b-ink); }
+
+/* 일정 달력 */
+.cd.sel { background: var(--pri); color: #fff; }
+.cd.today .dn { color: var(--pri-text); }
+
+.foot a, .foot .btn.link { color: var(--pri-text); }
