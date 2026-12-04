@@ -42,15 +42,14 @@ LAYOUT = r"""() => {
     if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) out.clip.push(name(el) + ' ' + (el.textContent || '').trim().slice(0, 24));
   }
   // 2) 칸끼리 겹침 + 3) 칸 밖으로 튀어나옴
-  // 12/4 파란 디자인: 히어로·요약 카드·섹션 머리·거르기 줄·글 카드·마감 세 칸·머리 안 로고/조건 칩/단추도 잰다
-  const boxes = [...document.querySelectorAll('.hcard, .link-card, .page-head, .filter-bar, .cond-line, .list-card, .feed, .soon, .feed-tabs, .dept-nudge, header.top, .set-body, .set-nav, .card, .hero, .hero-text, .hero-card, .tt-today, .stale-note, .feed-head, .feed-filter, .view-tabs, .icard, .due-band li, .brand, .cond-chips, .top-btns')].filter(vis);
+  const boxes = [...document.querySelectorAll('.hcard, .link-card, .page-head, .filter-bar, .cond-line, .list-card, .feed, .soon, .feed-tabs, .dept-nudge, header.top, .set-body, .set-nav, .card')].filter(vis);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];
     if (a.contains(b) || b.contains(a)) continue;
     const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
     if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.overlap.push(name(a) + '×' + name(b));
   }
-  for (const card of document.querySelectorAll('.hcard, .link-card, .set-body, .list-card, .cond-line, .feed, .soon, .dept-nudge, .hero, .hero-card, .icard, .due-band li, .feed-head, .feed-filter, .tt-today')) {
+  for (const card of document.querySelectorAll('.hcard, .link-card, .set-body, .list-card, .cond-line, .feed, .soon, .dept-nudge')) {
     if (!vis(card)) continue;
     const c = card.getBoundingClientRect();
     for (const el of card.querySelectorAll('*')) {
@@ -60,9 +59,9 @@ LAYOUT = r"""() => {
     }
   }
   // 4) 탭·설정 목차·칩이 화면이나 칸 밖으로 나가 잘리지 않음
-  for (const c of document.querySelectorAll('.tabnav .tn, .feed-tabs .ft, .sn-item, .tagrow .chip, .fb-row .chip, .seg button, .ic-more, .icard .star, .hc2-stat, .hero-btn, .fh-bm, .cond-chips, .top-btns > *')) {
+  for (const c of document.querySelectorAll('.tabnav .tn, .feed-tabs .ft, .sn-item, .tagrow .chip, .fb-row .chip, .seg button')) {
     if (!vis(c)) continue;
-    const r = c.getBoundingClientRect(), box = (c.closest('.hcard, .list-card, .cond-line, .set-body, .icard, .hero-card') || document.documentElement).getBoundingClientRect();
+    const r = c.getBoundingClientRect(), box = (c.closest('.hcard, .list-card, .cond-line, .set-body') || document.documentElement).getBoundingClientRect();
     if (r.right > Math.min(W, box.right) + 1 || r.left < Math.max(0, box.left) - 1) out.poke.push('잘린 단추 ' + (c.textContent || '').trim().slice(0, 16));
   }
   if (out.hscroll < 1) out.hscroll = 0;
@@ -111,19 +110,6 @@ def main():
             n = pg.locator(".feed .item").count()
             res.append((f"12/3 '{word}' 고르면 그 글만 ({n}건, 색 글자 없음)", n > 0 and pg.locator(".feed .kind").count() == 0))
         pg.click("[data-feed=all]"); pg.wait_for_timeout(250)
-        # 12/4 파란 디자인: 보기 탭(전체·내 맞춤만·마감임박)
-        dupv = {}
-        for v in ["mine", "soon", "all"]:
-            pg.click(f"[data-view={v}]"); pg.wait_for_timeout(250)
-            dupv[v] = pg.evaluate("() => { const ids = [...document.querySelectorAll('.feed [data-open]')].map((a) => a.dataset.open); return ids.length - new Set(ids).size; }")
-            if v == "soon":
-                dds = pg.evaluate("() => [...document.querySelectorAll('.feed .icard')].map((c) => (c.querySelector('.ic-dd') || {}).textContent || '')")
-                ok = all(d == "오늘 마감" or (d.startswith("D-") and int(d[2:]) <= 7) for d in dds)
-                nums = [0 if d == "오늘 마감" else int(d[2:]) for d in dds]
-                res.append((f"12/4 '마감임박'은 7일 안 마감 글만, 가까운 순 {dds[:6]}", ok and nums == sorted(nums)))
-            if v == "mine":
-                res.append(("12/4 '내 맞춤만'은 학과 글이거나 '내 해당' 글만", pg.evaluate("() => [...document.querySelectorAll('.feed .icard')].every((c) => c.querySelector('.kind.k-dept, .badge.el-yes'))")))
-        res.append((f"12/4 보기 탭마다 같은 글 두 번 없음 {dupv}", not any(dupv.values())))
         res.append(("12/3 aura: 마감 띠는 고르기 줄 위(대표 장면), 큰 D-day 숫자", pg.evaluate("() => { const b = document.querySelector('.due-band'), t = document.querySelector('.feed-tabs'); return !b || (b.compareDocumentPosition(t) & 4) && parseFloat(getComputedStyle(b.querySelector('.db-d')).fontSize) >= 32; }")))
         res.append(("12/3 분류 칩 탭 줄(.catbar) 없음", pg.locator(".catbar, .catbar-wrap").count() == 0))
         nav = pg.evaluate("() => { const n = document.querySelector('.tabnav'); const r = n.getBoundingClientRect(); return { n: n.querySelectorAll('.tn').length, bottom: Math.round(r.bottom), h: innerHeight, labels: [...n.querySelectorAll('.tn span')].map((s) => s.textContent) }; }")
@@ -242,16 +228,6 @@ def main():
         res.append(("12/3 시간표: 수업을 눌러 지울 수 있음", pg.locator(".tt-c[data-tt=t1]").count() == 0))
         res.append(("JS 오류 없음 (390)", not errs))
         ctx.close()
-
-        # 12/4 카드 그리드: 1280 은 3열, 768 은 2열, 390 은 1열. 같은 줄 카드는 높이·아래 줄(ic-foot) 위치가 같다
-        for w, cols in [(1280, 3), (768, 2), (390, 1)]:
-            ctx = b.new_context(viewport={"width": w, "height": 900}); pg = ctx.new_page()
-            pg.goto(H); pg.wait_for_timeout(1000); pg.evaluate(PREFS); pg.goto(H + "#home"); pg.reload(); pg.wait_for_timeout(1200)
-            g = pg.evaluate("""() => { const rows = {}; for (const c of document.querySelectorAll('.feed .icard')) { const r = c.getBoundingClientRect(); const k = Math.round(r.top);
-                (rows[k] = rows[k] || []).push([Math.round(r.height), Math.round(c.querySelector('.ic-foot').getBoundingClientRect().top - r.top)]); }
-              const v = Object.values(rows); return { cols: Math.max(...v.map((x) => x.length)), bad: v.filter((x) => new Set(x.map((y) => y[0])).size > 1 || new Set(x.map((y) => y[1])).size > 1).length }; }""")
-            res.append((f"12/4 {w}px 카드 {g['cols']}열, 같은 줄 높이·아래 줄 맞음 (어긋난 줄 {g['bad']})", g["cols"] == cols and g["bad"] == 0))
-            ctx.close()
 
         # 여섯 너비 × 여덟 화면
         bad = []

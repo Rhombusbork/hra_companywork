@@ -66,14 +66,13 @@ export function DetailSheet({ id }) {
         {bm && !it.deadline && (
           <label className="bm-date">달력에 넣을 날짜 <input type="date" id={"shd-" + it.id} value={bm.date || ""} onChange={(e) => update((p) => { if (p.bm[it.id]) p.bm[it.id].date = e.target.value || null; })} /></label>
         )}
-        {/* 12/4: 숨기기 링크가 아래 고정 단추 줄 밑에 깔려 가려지던 것 → 단추 줄 위로 */}
-        {it.source !== "dept" && <button className="btn link" data-hide={it.source} onClick={() => hideSource(it.source)}>{it.source_name} 글 숨기기</button>}
         <div className="actions sheet-acts">
           <button className={"btn" + (bm ? " on" : "")} data-bm={it.id} aria-pressed={!!bm} onClick={() => toggleBm(it.id)}>{bm ? "★ 북마크함" : "☆ 북마크"}</button>
           <button className="btn" data-act="share" onClick={() => { track("share-item"); shareLink(it, setShareMsg); }}>공유</button>
           <a className="btn primary" href={it.url} target="_blank" rel="noopener" onClick={() => track("item-original")}>원문 열기 ↗</a>
         </div>
         {shareMsg && <p className="hint share-msg" role="status">{shareMsg}</p>}
+        {it.source !== "dept" && <button className="btn link" data-hide={it.source} onClick={() => hideSource(it.source)}>{it.source_name} 글 숨기기</button>}
       </section>
     </>
   );

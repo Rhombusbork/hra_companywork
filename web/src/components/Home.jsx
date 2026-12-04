@@ -5,12 +5,12 @@
 import { useMemo, useState, useEffect } from "react";
 import { useApp } from "./ctx.js";
 import { catalog, orderOf } from "../lib/layout.js";
-import { HCard, More, CalCard, DueCard, MealCard, ScholCard, DeptBlock, CatBlock, scholGroups, deptBoardsName, condSummary } from "./Tiles.jsx";
+import { HCard, More, CalCard, DueCard, MealCard, ScholCard, DeptBlock, CatBlock, scholGroups, deptBoardsName } from "./Tiles.jsx";
 import { Header, Catbar, StaleNote, Footer } from "./Chrome.jsx";
 import { ItemRow } from "./ItemRow.jsx";
-import { diffDays, cleanTitle, md } from "../lib/util.js";
+import { diffDays, cleanTitle } from "../lib/util.js";
 import { TodayClasses } from "./Timetable.jsx";
-import { Grid as GridIcon, Minus, Plus, Star } from "./icons.jsx";
+import { Grid as GridIcon, Minus, Plus } from "./icons.jsx";
 import { currentTheme, setTheme } from "../lib/theme.js";
 import { shareSite } from "../lib/share.js";
 import { track, variant, me, setMe } from "../lib/metrics.js";
@@ -188,88 +188,31 @@ function useFeed() {
     const out = D.items.filter((it) => OUT_SRC.includes(it.source) && L.visible(it));
     const dept = L.deptItems();
     school.forEach((it) => (it._kind = "school")); out.forEach((it) => (it._kind = "out")); dept.forEach((it) => (it._kind = "dept"));
-    // 학교 본부 글이 내 학과 목록에도 들 수 있다(졸업요건·어학 등) → '전체'에 두 번 들어가 같은 key 로 화면이 꼬였다 (12/4). 학과 쪽 하나만
-    const seen = new Set();
-    const all = [...dept, ...school, ...out].filter((it) => !seen.has(it.id) && seen.add(it.id));
+    const all = [...dept, ...school, ...out];
     return { all: all.sort(byNew), school: school.sort(byNew), dept: dept.slice().sort(byNew), out: out.sort(byNew) };
   }, [D, P, L]);
 }
 
-// 12/4 파란 디자인: 보기 탭 (전체 / 내 맞춤만 / 마감임박). 아래 고르기 칩(학교·내 학과·제주·대외)과 같이 걸린다
-//   내 맞춤 = 내 학과 글 + 대상 조건이 다 맞는 글(내 해당), 마감임박 = 7일 안에 마감 (모집 끝난 글 뺌)
-const VIEWS = [["all", "전체"], ["mine", "내 맞춤만"], ["soon", "마감임박"]];
-function viewFilter(L, v) {
-  if (v === "mine") return (it) => it._kind === "dept" || L.elig(it).state === "yes";
-  if (v === "soon") return (it) => { if (it._closed || !it.deadline) return false; const d = diffDays(it.deadline, L.TODAY); return d >= 0 && d <= 7; };
-  return () => true;
-}
-
-// 맨 위: 왼쪽 글(제목·한 줄 설명·'내 맞춤 조건 설정') + 오른쪽 내 맞춤 요약 카드. 휴대폰은 위아래로 쌓인다
-function Hero({ soonN }) {
-  const { P, L, openBm } = useApp();
-  const boards = L.myBoards();
-  const cond = condSummary(P.me);
-  const sch = L.scholItems(false).filter((it) => L.elig(it).state === "yes").length;
-  const nBm = Object.keys(P.bm || {}).length;
-  return (
-    <section className="hero" aria-labelledby="hero-h">
-      <div className="hero-text">
-        <p className="hero-eyebrow">제주대 공지·장학·행사를 한곳에</p>
-        <h2 id="hero-h">내 조건에 맞는 글만<br />골라서 봐요</h2>
-        <p className="hero-desc">학교·학과·제주 공지를 모아 두고, 학과와 조건을 넣으면 나에게 해당하는 글을 먼저 보여 줘요.</p>
-        <div className="hero-cta">
-          <a className="btn hero-btn" href="#setup" data-act="hero-setup">내 맞춤 조건 설정</a>
-          <a className="hero-link" href="#c-scholar">내 장학 보기 <span aria-hidden="true">›</span></a>
-        </div>
-      </div>
-      <div className="hero-card" aria-label="내 맞춤 요약">
-        <div className="hc2-head"><b>내 맞춤 요약</b><a href="#setup" className="hc2-edit">수정</a></div>
-        <dl className="hc2-rows">
-          <div className={"hc2-row" + (boards.length ? "" : " dept-nudge")}>
-            <dt>내 학과</dt>
-            <dd>{boards.length ? boards.map((b) => b.label).join(" · ") : <a href="#dept" className="hc2-add">학과 넣기</a>}</dd>
-          </div>
-          <div className="hc2-row"><dt>내 조건</dt><dd>{cond || <a href="#setup" className="hc2-add">조건 넣기</a>}</dd></div>
-        </dl>
-        <div className="hc2-stats">
-          <a href="#c-scholar" className="hc2-stat"><b>{sch}</b><span>내 해당 장학</span></a>
-          <a href="#home" className="hc2-stat" onClick={(e) => { e.preventDefault(); const el = document.getElementById("soon-h"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }}><b>{soonN}</b><span>이번 주 마감</span></a>
-          <button type="button" className="hc2-stat" onClick={openBm}><b>{nBm}</b><span>북마크</span></button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Home() {
-  const { P, L, ui, setUi, openItem, openBm } = useApp();
+  const { P, L, ui, setUi, openItem } = useApp();
   const feed = useFeed();
   const tab = ui.feed || "all";
-  const view = ui.feedView || "all";
   const [n, setN] = useState(PAGE);
-  useEffect(() => setN(PAGE), [tab, view]);
-  const soonAll = L.soonList();
-  const soon = soonAll.slice(0, 3);   // 이번 주 마감: 고르기 줄 위, 늘 보임
+  useEffect(() => setN(PAGE), [tab]);
+  const soon = L.soonList().slice(0, 3);   // 12/3 aura: 마감 띠는 고르기 줄 위, 늘 보임
   // 위 '이번 주 마감'에 나온 글은 아래 목록에서 뺀다 (F22: 홈에 같은 글 두 번 X)
   const soonIds = new Set(soon.map((it) => it.id));
-  const base = feed[tab].filter((it) => !soonIds.has(it.id));
-  const vCount = Object.fromEntries(VIEWS.map(([k]) => [k, base.filter(viewFilter(L, k)).length]));
-  const list = base.filter(viewFilter(L, view));
-  if (view === "soon") list.sort((a, b) => a.deadline.localeCompare(b.deadline));   // 마감임박은 마감이 가까운 순
+  const list = feed[tab].filter((it) => !soonIds.has(it.id));
   const noDept = !P.depts.length;
-  const nBm = Object.keys(P.bm || {}).length;
   return (
     <>
       <Header />
       <StaleNote />
-      <Hero soonN={soonAll.length} />
       <TodayClasses />
       {soon.length > 0 && (
-        // 가운데 정렬 띠: 제목·한 줄 설명 가운데, 아래 마감 글 세 개를 같은 너비 세 칸으로
-        <section className="soon due-band" aria-labelledby="soon-h" style={{ "--n": soon.length }}>
-          <p className="sec-eyebrow">마감 임박</p>
+        // 12/3 aura: 홈의 대표 장면. 바다색 띠 위에 마감까지 남은 날을 큰 숫자로 (교통 안내판처럼)
+        <section className="soon due-band" aria-labelledby="soon-h">
           <h2 id="soon-h">이번 주 마감</h2>
-          <p className="db-lead">7일 안에 마감되는 글 {soonAll.length}건 중 가장 가까운 {soon.length}건이에요</p>
           <ol>
             {soon.map((it) => {
               const d = diffDays(it.deadline, L.TODAY);
@@ -278,8 +221,7 @@ export function Home() {
                   <a href={it.url} data-open={it.id} onClick={(e) => { e.preventDefault(); openItem(it.id); }}>
                     <span className="db-d">{d === 0 ? "오늘" : "D-" + d}</span>
                     <span className="db-t">{cleanTitle(it.title)}</span>
-                    <span className="db-s">{KIND[it._kind] || ""}{it._kind ? " · " : ""}{L.srcOf(it)}</span>
-                    <span className="db-date">{md(it.deadline)} 마감</span>
+                    <span className="db-s">{KIND[it._kind] || ""}{it._kind ? " / " : ""}{L.srcOf(it)}</span>
                   </a>
                 </li>
               );
@@ -287,35 +229,25 @@ export function Home() {
           </ol>
         </section>
       )}
-      <div className="feed-head">
-        <div className="fh-tt">
-          <h2>공지 모아보기</h2>
-          <p>새로 올라온 글부터 보여 줘요</p>
-        </div>
-        <button className="fh-bm" data-act="bm-open-feed" onClick={openBm}><Star on={nBm > 0} /> 북마크 <b>{nBm}</b></button>
-      </div>
-      <div className="feed-filter">
-        <span className="seg view-tabs" role="group" aria-label="보기">
-          {VIEWS.map(([k, l]) => (
-            <button key={k} className={view === k ? "on" : ""} aria-pressed={view === k} data-view={k} onClick={() => setUi({ feedView: k })}>{l}<span className="n">{vCount[k]}</span></button>
-          ))}
-        </span>
-        <div className="feed-tabs" role="tablist" aria-label="공지 고르기">
-          {FEEDS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={"ft k-" + k} data-feed={k} onClick={() => setUi({ feed: k })}>
-              {l}{k !== "all" && !(k === "dept" && noDept) && <span className="ft-n">{feed[k].length}</span>}
-            </button>
-          ))}
-        </div>
+      <div className="feed-tabs" role="tablist" aria-label="공지 고르기">
+        {FEEDS.map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={"ft k-" + k} data-feed={k} onClick={() => setUi({ feed: k })}>
+            {l}{k !== "all" && !(k === "dept" && noDept) && <span className="ft-n">{feed[k].length}</span>}
+          </button>
+        ))}
       </div>
       <NewSince />
+      {noDept && (tab === "all" || tab === "dept") && (
+        <div className="dept-nudge">
+          <span><b>내 학과를 넣으면</b> 학과 게시판 글도 여기에 같이 떠요</span>
+          <a className="btn primary" href="#dept">학과 넣기</a>
+        </div>
+      )}
       <section className="feed" aria-label={FEEDS.find(([k]) => k === tab)[1] + " 공지"}>
         {list.length ? (
           <ul className="items">{list.slice(0, n).map((it) => <ItemRow key={it.id} it={it} showKind={tab === "all"} />)}</ul>
         ) : (
-          <p className="empty">{view === "mine" ? (noDept ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "내 학과 글이나 조건이 맞는 글이 아직 없어요.")
-            : view === "soon" ? "7일 안에 마감되는 글이 더는 없어요. 위 ‘이번 주 마감’을 봐 주세요."
-            : tab === "dept" ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "아직 올라온 글이 없어요."}</p>
+          <p className="empty">{tab === "dept" ? "학과를 넣으면 학과 게시판 글이 여기에 모여요." : "아직 올라온 글이 없어요."}</p>
         )}
         {list.length > n && <button className="btn more-btn" data-act="feed-more" onClick={() => setN((x) => x + PAGE)}>{Math.min(PAGE, list.length - n)}건 더 보기</button>}
       </section>
