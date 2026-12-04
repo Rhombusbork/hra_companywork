@@ -117,7 +117,7 @@ export default function App() {
   // 12/4 파란 디자인: 머리는 모든 화면 같은 너비(1200). 홈·분류 목록은 카드 그리드(3·2·1열)라 넓게, 학식·시간표·검색·학과 고르기만 본문을 좁게(blue.css)
   useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju blue" + (["home", "", "c-meal", "timetable", "search", "dept", "bus", "college", "notice", "home-edit"].includes(r) || r.startsWith("n/") ? " narrow" : "");
     // 12/4 c2: 큰 칸 화면(첫 화면·공지·학교 공지)은 바탕 전체가 파랑
-    document.body.classList.toggle("hub-bg", ["home", "", "notice", "n/school"].includes(r)); }, [r]);
+    document.body.classList.toggle("hub-bg", ["home", "", "notice"].includes(r) || r.startsWith("n/")); }, [r]);
 
   // 12/4 주소 없이 들어왔을 때: 이 기기에서 '들어올 때 열 화면'을 정해 뒀으면 그리로 (기능 세션 device.js startRoute, 한 번만)
   const started = useRef(false);
@@ -161,9 +161,7 @@ export default function App() {
   else if (r === "schedule") view = <Schedule />;
   else if (r === "timetable") view = <Timetable />;
   else if (r === "search") view = <SearchView />;
-  else if (r === "notice") view = <NoticeHub />;
-  else if (r === "n/school") view = <SchoolHub />;
-  else if (r.startsWith("n/")) view = <NoticeList k={r.slice(2)} />;
+  else if (r === "notice" || r.startsWith("n/")) view = <HubHome path={r} />;   // 12/4 d 판: 공지는 첫 화면에서 펼침
   else if (r === "bus") view = <BusView />;
   else if (r === "college") view = <CollegeView />;
   else if (r === "home-edit") view = <HomeEdit />;
