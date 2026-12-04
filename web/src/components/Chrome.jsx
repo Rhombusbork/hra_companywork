@@ -9,18 +9,40 @@ import { Star, Search, Gear, Bell, Cap, Cal, Bowl, Menu, Key } from "./icons.jsx
 
 const FEEDBACK_URL = ""; // 의견 받을 구글 폼 주소. 비어 있으면 "의견 보내기" 링크를 숨긴다
 
+// 머리 (12/4 파란 디자인): 왼쪽 로고 · 가운데 내 맞춤 조건 요약 칩 + 수정 (넓은 화면만) · 오른쪽 포털·북마크·검색·설정
+function CondChips() {
+  const { P, L } = useApp();
+  const b = L.myBoards();
+  const me = P.me || {};
+  const chips = [
+    b.length ? (b[0].college && b[0].college !== b[0].label ? b[0].college : b[0].label) + (b.length > 1 ? ` 외 ${b.length - 1}` : "") : "학과 없음",
+    me.year != null ? (me.year >= 5 ? "5학년+" : me.year + "학년") : "학년 없음",
+    P.kwIn && P.kwIn.length ? P.kwIn[0] + (P.kwIn.length > 1 ? ` 외 ${P.kwIn.length - 1}` : "") : `관심 분류 ${(P.cats || []).length}`,
+  ];
+  return (
+    <a className="cond-chips" href="#setup" aria-label={"내 맞춤 조건: " + chips.join(", ") + ". 수정하기"}>
+      {chips.map((c, i) => <span key={i} className="cc">{c}</span>)}
+      <span className="cc-edit">수정</span>
+    </a>
+  );
+}
+
 export function Header({ title }) {
   const { D, P, openBm } = useApp();
   const g = D.meta.generated_at;
   const n = Object.keys(P.bm || {}).length;
   return (
     <header className="top">
-      <a className="brand" href="#home" aria-label="제주대 모아보기 홈으로"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></a>
+      <a className="brand" href="#home" aria-label="제주대 모아보기 홈으로">
+        <span className="logo-mark" aria-hidden="true"><Cap /></span>
+        <span className="brand-tt"><h1>{title || "제주대 모아보기"}</h1><small>마지막 갱신 <span className="mono">{md(g)} {g.slice(11, 16)}</span></small></span>
+      </a>
+      <CondChips />
       <div className="top-btns">
         {/* 12/3 친구 피드백 "학교 포털 로그인 링크를 눈에 잘 보이는 곳에" */}
         <a className="icon-btn portal" href="https://portal.jejunu.ac.kr/" target="_blank" rel="noopener" data-act="portal" title="제주대 포털 (새 창)"><Key /><span>포털<span className="lbl-sm"> 로그인</span></span></a>
-        <button className="icon-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
-          <Star on={false} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
+        <button className="icon-btn bm-btn" data-act="bm-open" aria-haspopup="dialog" aria-label={`북마크 ${n}개`} onClick={openBm}>
+          <Star on={n > 0} /><span className="lbl-sm">북마크</span> <span className="num">{n}</span>
         </button>
         <a className="icon-btn sq" href="#search" aria-label="검색" title="검색"><Search /></a>
         <a className="icon-btn sq" href="#setup" aria-label="설정" title="설정"><Gear /></a>

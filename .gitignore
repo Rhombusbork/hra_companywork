@@ -12,3 +12,4 @@ ppt/work/
 
 # AI 읽기 줄 (공고문 글자, Actions 안에서만)
 ai_queue/
+.shots/

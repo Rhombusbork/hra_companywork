@@ -5,6 +5,7 @@ import "./home.css";
 import "./h.css";
 import "./jeju.css";
 import "./aura.css";
+import "./blue.css";
 import App from "./App.jsx";
 import { initMetrics } from "./lib/metrics.js";
 

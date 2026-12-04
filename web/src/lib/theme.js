@@ -1,7 +1,7 @@
 // 화면 모드: 일반(밝게) / 다크. 고르기 전에는 휴대폰·PC 시스템 설정을 따른다.
 // 고른 값은 브라우저에만 저장하고, <html data-theme> 로 붙인다 (CSS 는 이미 data-theme 를 본다).
 const KEY = "jnu-moa-theme";
-const COLOR = { light: "#ffffff", dark: "#1c1c1f" };
+const COLOR = { light: "#f6f9fd", dark: "#0b1220" };
 
 export function storedTheme() {
   try { const t = localStorage.getItem(KEY); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; }

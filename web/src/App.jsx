@@ -110,7 +110,8 @@ export default function App() {
   // 일정 탭만 넓게 (달력 + 옆 목록)
   // 12/2 기본 판: 홈도 넓게 (사용자 "더 넓어지게"). h: 설정도 넓게(왼쪽 목차).
   // 12/3: 머리·탭 줄은 모든 화면에서 같은 너비·같은 자리(책 P14). 목록 화면은 본문만 좁게(narrow, h.css), 왼쪽 줄은 머리와 같게
-  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju" + (r === "schedule" || r === "setup" ? "" : " narrow"); }, [r]);   // 12/3: 홈도 공지 목록 하나라 좁게
+  // 12/4 파란 디자인: 머리는 모든 화면 같은 너비(1200). 홈·분류 목록은 카드 그리드(3·2·1열)라 넓게, 학식·시간표·검색·학과 고르기만 본문을 좁게(blue.css)
+  useEffect(() => { const a = document.getElementById("app"); if (a) a.className = "wide jeju blue" + (["c-meal", "timetable", "search", "dept"].includes(r) ? " narrow" : ""); }, [r]);
 
   const L = useMemo(() => (D && P ? makeLogic(D, P) : null), [D, P]);
 
