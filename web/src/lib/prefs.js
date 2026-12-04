@@ -1,6 +1,8 @@
 // 사용자 설정. 서버·로그인이 없어서 이 브라우저(localStorage)에만 둔다.
 // 옛 판(v1 app.js)과 같은 키를 써서, 이미 쓰던 사람의 학과·북마크가 그대로 이어진다.
 
+import { blankByDevice, upgradeByDevice } from "./device.js";
+
 const KEY = "jnu-moa-prefs-v1";
 const SEEN_KEY = "jnu-moa-lastvisit";
 
@@ -21,6 +23,9 @@ export function blankPrefs() {
     // 홈 화면 꾸미기 (h 판): 칸 순서, 숨긴 칸. 기본 판의 격자 배치(layouts)·색(look)은 h 에선 안 쓴다
     home: { order: null, hidden: ["count"] },  // "count" 는 기본 판의 칸 이름 (같은 저장 공간을 쓰는 기본 판이 처음 상태 그대로 보이게)
     tt: [],          // 12/3 시간표 (Timetable.jsx)
+    mine: [],        // 12/4 개인 일정 (lib/mysched.js)
+    byDevice: blankByDevice(),  // 12/4 휴대폰·PC 따로 맞춤 첫 화면·들어올 때 화면 (lib/device.js)
+    busStop: "정문", // 12/4 다음 버스를 볼 정류장 (lib/bus.js)
     touched: false, done: false,
   };
 }
@@ -34,5 +39,8 @@ export function upgrade(p) {
   // 다른 판(기본 판 등)과 같은 저장 공간이라 그 판의 값(layouts·look)은 지우지 않고 둔다. h 는 order·hidden 만 쓴다
   out.home = { ...out.home, order: out.home.order || null, hidden: out.home.hidden || [] };
   out.tt = Array.isArray(p.tt) ? p.tt : [];
+  out.mine = Array.isArray(p.mine) ? p.mine : [];
+  out.byDevice = upgradeByDevice(p.byDevice);
+  out.busStop = p.busStop || "정문";
   return out;
 }

@@ -60,13 +60,15 @@ export default function App() {
   useEffect(() => {
     // conditions.json(공고문을 읽고 채운 대상 조건)은 없어도 돈다
     const conds = fetch(ROOT + "data/conditions.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
-    Promise.all(NAMES.map((n) => fetch(`${ROOT}data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds))
-      .then(([cfg, deps, items, meals, academic, condFile]) => {
+    // bus.json(순환버스 시간표, 12/4)도 없어도 돈다 → lib/bus.js 가 넣어 둔 시간표를 씀
+    const bus = fetch(ROOT + "data/bus.json").then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    Promise.all(NAMES.map((n) => fetch(`${ROOT}data/${n}.json`).then((res) => { if (!res.ok) throw new Error(n); return res.json(); })).concat(conds, bus))
+      .then(([cfg, deps, items, meals, academic, condFile, busFile]) => {
         applyHText(cfg);   // h 판 문구 (23 문서 3절)
         items.items.forEach((it) => { it._rc = reclass(cfg, it); it._ai = condFile && condFile.ai ? condFile.ai[it.id] : null; });
         tidyItems(items.items);   // 12/2 밤 점검: 이상한 마감일·'관리자'·모집 끝난 글·같은 글 두 번
         items.items.forEach((it) => { it._cond = itemConds(cfg, deps, condFile, it); });
-        const data = { cfg, deps, items: items.items, meals, academic, meta: items };
+        const data = { cfg, deps, items: items.items, meals, academic, meta: items, bus: busFile };
         let p = loadPrefs();
         p = p ? upgrade(p) : null;
         // 12/3 (친구 피드백 '처음 설정이 정신없다'): 처음 온 사람에게 아무것도 묻지 않고 바로 공지 홈.
