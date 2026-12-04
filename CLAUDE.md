@@ -35,6 +35,7 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
 | `제주_웹서비스_MVP/06_이어하기.md` | 지금 상태와 다음 할 일 |
 | `제주_웹서비스_MVP/07_정보원_종합.md` | 정보원 표·학식·수집 설계·위험·우선순위·정할 것 (**설계의 기준 문서**) |
 | `제주_웹서비스_MVP/08_레퍼런스.md` | 비슷한 앱·사이트와 가져올 것 (선택 화면 설계 참고) |
+| `제주_웹서비스_MVP/26_h판_i판_형식_비교.md` | h(색만)·i(형식까지) 판 비교, i 에서 h 로 가져올 것 (사진 `26_사진/`) |
 | `제주_웹서비스_MVP/09_서비스_요약.md` | 서비스 요약 (다른 아이디어와 같은 양식: 문제·타깃·기능·데이터) |
 | `제주_웹서비스_MVP/정보원_조사/` | 01 본부 · 02 학과(+02-1 전수표) · 03 학식·생활 · 04 학교 밖 · 05 도메인 탐색 원본 보고서 |
 | `ppt/` | 12/12 발표 PPT. 먼저 [ppt/웹_작업지침.md](ppt/웹_작업지침.md) → [ppt/PPT_제작계획.md](ppt/PPT_제작계획.md). 받은 템플릿은 `ppt/templates/`(git 제외) |
@@ -53,7 +54,8 @@ HRA 20기 1조 기업실무 기획과제 **"바이브코딩을 활용한 제주 
 | ?v=e | site/e/ | ed-e | d + 12/2 밤 피드백 (21 문서) |
 | ?v=f | site/f/ | ed-f | a·b + 12/2 밤 피드백 |
 | ?v=g | site/g/ | ed-g | 기본 판 + 12/2 피드백 전부 + 책 원칙 (22 문서) |
-| ?v=h | site/h/ | ed-h | 기본 판 + 12/2 피드백 전부 + 책 원칙 다시, g 없이 새로 (23 문서). 12/4 파란 디자인: 히어로 + 카드 그리드 3/2/1열 (web/src/blue.css) |
+| ?v=h | site/h/ | ed-h | 기본 판 + 12/2 피드백 전부 + 책 원칙 다시, g 없이 새로 (23 문서). 12/4 색만 푸른 계열 (구조는 12/3 그대로, web/src/blue.css) |
+| ?v=i | site/i/ | ed-i | h 판 + 12/4 파란 디자인 형식까지: 히어로·마감 세 칸·카드 그리드 3/2/1열·보기 탭. h 로 가져올 것 비교는 26 문서 |
 
 - main 에서 `npm run build` 는 site/d 만 만든다(맨 위 원래 판을 덮지 않음). 전부는 `web/build_editions.sh`.
-- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(일곱 링크), `tests/feedback_check.py`(e·f 피드백), `tests/g_check.py`(g 판, 피드백 F1~F24), `tests/h_check.py`(h 판, 피드백별 + 여섯 너비 넘침·잘림·겹침), `tests/h_shots.py`(h 판 화면·상태 사진, 눈 점검). 피드백 전 상태는 git 태그 `ckpt-1202-before-feedback-*`.
+- 기능을 고치면 어느 판에 넣을지 정하고 그 브랜치에서 고친 뒤 build_editions.sh. 시험: `tests/ui_check.py`(d·m1), `tests/editions_check.py`(일곱 링크, h·i 는 빠져 있음), `tests/feedback_check.py`(e·f 피드백), `tests/g_check.py`(g 판, 피드백 F1~F24), `tests/h_check.py`(h 판, 피드백별 + 여섯 너비 넘침·잘림·겹침), `tests/i_check.py`(i 판), `tests/i_shots.py`(i 판 화면·상태 사진, 눈 점검). 피드백 전 상태는 git 태그 `ckpt-1202-before-feedback-*`.
