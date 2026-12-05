@@ -554,14 +554,6 @@
        "초코킥"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "지코바치킨, 볶음밥, 곰탕"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgUVjQHj-u1/"
      }
     ],
     "2026-11-30": [
@@ -799,6 +791,14 @@
       ],
       "note": "인스타 글",
       "url": "https://www.instagram.com/p/DgjMVUAAl_t/"
+     },
+     {
+      "meal": "석식",
+      "menu": [
+       "간장계란밥과 제육볶음"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/Dgj3NZhk2mi/"
      }
     ],
     "2026-12-06": [
@@ -985,7 +985,7 @@
      }
     ]
    },
-   "updated": "2026-12-05T17:49:01+09:00",
+   "updated": "2026-12-05T20:10:20+09:00",
    "got": [
     "아침",
     "인스타"
