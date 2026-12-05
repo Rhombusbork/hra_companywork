@@ -1,66 +1,66 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-12-05T09:34:39+09:00",
+ "generated_at": "2026-12-05T09:49:45+09:00",
  "collector": "pc",
- "school_at": "2026-12-05T09:34:39+09:00",
+ "school_at": "2026-12-05T09:49:45+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 56
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 34
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 33
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 578
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 20
   },
   "jiles": {
    "name": "제주평생교육장학진흥원",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 3
   },
   "wevity": {
    "name": "위비티 공모전·대외활동",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 15
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-12-05T09:34:39+09:00",
+   "updated": "2026-12-05T09:49:45+09:00",
    "ok": true,
    "count": 22
   }
@@ -1737,16 +1737,48 @@
    "deadline_ev": "…멘토 클리닉, 발표자료 초안 작성, 21:00 1차 결과물 제출 3일차 2027.1. 29.(금) ― 성과를 완성하고 전공을…"
   },
   {
-   "id": "wevity:112374",
+   "id": "wevity:110179",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
    "category": null,
-   "title": "2027 Sunny Scholar 6기 모집 - Deep Dive into Social Problems",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112374",
+   "title": "7th Da-Ho Award Asian International Short Film Competition(단편영화 공모전)",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=110179",
    "date": "2026-12-01",
-   "dept": "D-2 SPECIAL 2027 Sunny Scholar 6기 모집 - Deep Dive into Social Problems 기획/아이디어, 광고/마케팅, 예체능/미술/음악, 대외활동/서포터즈, 봉사활동",
+   "dept": "D-42 SPECIAL 7th Da-Ho Award Asian International Short Film Competition(단편영화 공모전) 광고/마케팅, 영상/UCC/사진, 웹/모바일/IT, 예체능/미술/음악, 대외활동/서포터즈, 기타",
    "dept_board": null,
-   "deadline": "2026-12-07",
+   "deadline": "2027-01-16",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:111812",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께!",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111812",
+   "date": "2026-12-01",
+   "dept": "D-27 SPECIAL 공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께! 기획/아이디어, 광고/마케팅, 논문/리포트, 문학/글/시나리오, 예체능/미술/음악, 기타",
+   "dept_board": null,
+   "deadline": "2027-01-01",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:109966",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "제14회 한옥디자인 국제 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
+   "date": "2026-12-01",
+   "dept": "D-24 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
+   "dept_board": null,
+   "deadline": "2026-12-29",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -1785,22 +1817,6 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:110179",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "7th Da-Ho Award Asian International Short Film Competition(단편영화 공모전)",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=110179",
-   "date": "2026-12-01",
-   "dept": "D-42 SPECIAL 7th Da-Ho Award Asian International Short Film Competition(단편영화 공모전) 광고/마케팅, 영상/UCC/사진, 웹/모바일/IT, 예체능/미술/음악, 대외활동/서포터즈, 기타",
-   "dept_board": null,
-   "deadline": "2027-01-16",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
    "id": "wevity:111899",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
@@ -1817,32 +1833,16 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:111812",
+   "id": "wevity:112374",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
    "category": null,
-   "title": "공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께!",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111812",
+   "title": "2027 Sunny Scholar 6기 모집 - Deep Dive into Social Problems",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112374",
    "date": "2026-12-01",
-   "dept": "D-27 SPECIAL 공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께! 기획/아이디어, 광고/마케팅, 논문/리포트, 문학/글/시나리오, 예체능/미술/음악, 기타",
+   "dept": "D-2 SPECIAL 2027 Sunny Scholar 6기 모집 - Deep Dive into Social Problems 기획/아이디어, 광고/마케팅, 예체능/미술/음악, 대외활동/서포터즈, 봉사활동",
    "dept_board": null,
-   "deadline": "2027-01-01",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
-   "id": "wevity:109966",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "제14회 한옥디자인 국제 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
-   "date": "2026-12-01",
-   "dept": "D-24 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
-   "dept_board": null,
-   "deadline": "2026-12-29",
+   "deadline": "2026-12-07",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -9945,12 +9945,14 @@
    "date": "2026-09-21",
    "dept": "화학코스메틱스학과",
    "dept_board": "https://chemcos.jejunu.ac.kr/chemcos/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-10-05",
+   "deadline_src": "body",
    "attachments": [],
    "also_posted": [],
    "first_seen": "2026-09-23T09:00:00+09:00",
-   "pinned": true
+   "pinned": true,
+   "deadline_ev": "…있는 분들의 많은 참여 바랍니다. 1. 모집개요 ▶모집기간: 2026.9. 14.(월) ~ 10.5.(월) ▶ 모집인…",
+   "apply_start": "2026-09-14"
   },
   {
    "id": "dept:chemcos:281270",
@@ -9962,12 +9964,14 @@
    "date": "2026-09-21",
    "dept": "화학코스메틱스학과",
    "dept_board": "https://chemcos.jejunu.ac.kr/chemcos/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-09-29",
+   "deadline_src": "body",
    "attachments": [],
    "also_posted": [],
    "first_seen": "2026-09-23T09:00:00+09:00",
-   "pinned": true
+   "pinned": true,
+   "deadline_ev": "…있는 분들의 많은 참여 바랍니다. 1. 모집개요 ▶모집기간: 2026.9. 14.(월) ~ 9.29.(화) ▶ 모집인…",
+   "apply_start": "2026-09-14"
   },
   {
    "id": "dept:chemcos:281268",
@@ -9979,12 +9983,14 @@
    "date": "2026-09-21",
    "dept": "화학코스메틱스학과",
    "dept_board": "https://chemcos.jejunu.ac.kr/chemcos/index/community/notice.htm",
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-09-28",
+   "deadline_src": "body",
    "attachments": [],
    "also_posted": [],
    "first_seen": "2026-09-23T09:00:00+09:00",
-   "pinned": true
+   "pinned": true,
+   "deadline_ev": "…있는 분들의 많은 참여 바랍니다. 1. 모집개요 ▶모집기간: 2026.9. 14.(월) ~ 9.28.(월) ▶ 모집인…",
+   "apply_start": "2026-09-14"
   },
   {
    "id": "dept:foodse:281062",
