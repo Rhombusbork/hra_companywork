@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-06T12:52:36+09:00",
+ "generated_at": "2026-12-06T18:02:38+09:00",
  "week": "2026-11-30",
  "restaurants": {
   "baekdu": {
@@ -176,7 +176,7 @@
      }
     ]
    },
-   "updated": "2026-12-06T12:52:36+09:00"
+   "updated": "2026-12-06T18:02:38+09:00"
   },
   "six": {
    "label": "6호관",
@@ -505,7 +505,7 @@
      }
     ]
    },
-   "updated": "2026-12-06T12:52:36+09:00"
+   "updated": "2026-12-06T18:02:38+09:00"
   },
   "one": {
    "label": "1호관",
@@ -585,14 +585,6 @@
        "미니사과쿠키"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "마라치킨과 볶음밥, 마파두부"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgW7VaHjxoF/"
      }
     ],
     "2026-12-01": [
@@ -821,6 +813,14 @@
        "쥬시음료"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=176691703&t=board"
+     },
+     {
+      "meal": "석식",
+      "menu": [
+       "입니딘 흑돈구이"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/DgmZW8Ek6Hg/"
      }
     ],
     "2026-12-07": [
@@ -977,13 +977,12 @@
      }
     ]
    },
-   "updated": "2026-12-06T12:52:36+09:00",
+   "updated": "2026-12-06T18:02:38+09:00",
    "got": [
     "아침",
     "인스타"
    ],
    "notice": {
-    "2026-12-01": "https://www.instagram.com/p/DgXPxM8E96v/",
     "2026-12-02": "https://www.instagram.com/p/DgZ6y3ikzvF/",
     "2026-12-03": "https://www.instagram.com/p/Dgcbq_pE-h1/",
     "2026-12-04": "https://www.instagram.com/p/Dge-1Duk7MF/",
@@ -1119,7 +1118,7 @@
      }
     ]
    },
-   "updated": "2026-12-06T12:52:36+09:00"
+   "updated": "2026-12-06T18:02:38+09:00"
   }
  }
 }
