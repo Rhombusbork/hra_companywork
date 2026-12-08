@@ -88,6 +88,7 @@ def main():
     py = TEXT / ".venv" / "bin" / "python"
     subprocess.run([str(py), "-m", "hra_text.write", str(TEMPLATE), str(ms), "-o", str(raw)], cwd=TEXT, check=True)
     subprocess.run([str(TEXT / ".venv" / "bin" / "hra-fix"), "fix", str(raw), "-o", str(OUT)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "제출" / "add_pics.py"), str(OUT / (NAME + "_수정본.hwpx"))], check=True)
     print("원고:", ms)
     print("제출본:", OUT / (NAME + "_수정본.hwpx"))
 

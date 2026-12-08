@@ -151,7 +151,7 @@ s = blank(6)
 title(s, '문제 정의')
 s.t1(0.9, 1.4, 8.2, 2.0, '제주대 학생은 장학금·행사·학과 공지를 챙기려는데,\n공지가 여러 곳에 흩어져 있고\n마감일이 제목이나 첨부 안에만 있어서 놓친다.', LABEL + 4, WHITE, FONT_KW, lnspc=140000)
 st = [s.shape('roundRect', 6.6, 3.55, 2.4, 0.85, fill=None, line=HI, lw=3, rot=-8, adj={'adj': 20000}, text='가설', size=KW - 8, tcolor=HI, font=FONT_KW),
-      s.t1(0.9, 3.7, 5.5, 0.6, '여기까지는 남이 남긴 흔적. 우리 학교 학생이 정말 다시 들어올지는 아직 모른다', BODY, LIGHT, FONT, lnspc=135000)]
+      s.t1(0.9, 3.7, 5.5, 0.6, '여기까지는 남이 남긴 흔적. 우리 학교 학생이 정말 다시 들어올지는 알 수 없었다', BODY, LIGHT, FONT, lnspc=135000)]
 s.builds([st])
 s.save()
 
@@ -280,7 +280,7 @@ for i, (a_, b_) in enumerate(crit):
     y = 3.05 + i * 0.5
     cl += [s.t1(0.8, y, 4.4, 0.42, a_, BODY, WHITE, FONT, anchor='ctr'), s.shape('rightArrow', 5.25, y + 0.11, 0.35, 0.2, fill=LIGHT),
            s.t1(5.75, y, 3.6, 0.42, b_, BODY, HI if i == 0 else WHITE, FONT_SB, anchor='ctr')]
-src(s, '5점 만점, 점수 준 5명 평균 · 판단: 유지 → 다음엔 가장 낮은 편의성(항목 사이 이동) 하나만 고치고 다시 잰다 (18 텍스트 Ⅲ-2-6)')
+src(s, '5점 만점, 점수 준 5명 평균 · 판단: 유지 · 개선 1순위는 가장 낮은 편의성(항목 사이 이동) (18 텍스트 Ⅲ-2-6)')
 s.builds([cl])
 s.save()
 
