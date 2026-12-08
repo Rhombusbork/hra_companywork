@@ -18,7 +18,7 @@ W = os.path.dirname(os.path.abspath(__file__))
 PPT = os.path.dirname(W)
 DECK = f'{PPT}/work/deck'
 SHOTS = f'{PPT}/work/shots'
-OUT = f'{PPT}/work/HRA20_1조-기업실무(바이브코딩 활용 제주 로컬 웹서비스 MVP)_발표_v5.pptx'
+OUT = f'{PPT}/work/HRA20_1조-기업실무(바이브코딩 활용 제주 로컬 웹서비스 MVP)_발표_v6.pptx'
 URL = 'rhombusbork.github.io/hra_companywork'
 
 KW, NUM, TITLE, LABEL, BODY, SRC = 44, 54, 26, 18, 14, 11
@@ -265,8 +265,8 @@ s.save()
 
 # ---------- 13 처음 보는 학생 ----------
 s = blank(13)
-title(s, '다음 바퀴: 같은 사람들에게 숫자로 (기준선)', '의견을 준 친구들 + 새 학생, 5명 이상에게 지금 판을 다시 · 혁신 회계의 첫 단계')
-cells = [('테스트한 사람', '( )명'), ('과제 5개 성공', '( )/5'), ('문제 해결 만족도', '( )/5'), ('약속한 사람', '( )명')]
+title(s, '4차: 친구 6명에게 숫자로 (기준선)', '점수는 모두 4 이상, 홈 화면 추가 5/5 · 그런데 공유·다시 오겠다는 2/5')
+cells = [('문제 해결 만족도', '4.8'), ('사용 편의성', '4.3'), ('정보 신뢰도', '4.8'), ('다시 오겠다', '2/5명')]
 for i, (a_, b_) in enumerate(cells):
     x = 0.6 + i * 2.25
     box(s, x, 1.5, 2.0, 1.25)
@@ -280,7 +280,7 @@ for i, (a_, b_) in enumerate(crit):
     y = 3.05 + i * 0.5
     cl += [s.t1(0.8, y, 4.4, 0.42, a_, BODY, WHITE, FONT, anchor='ctr'), s.shape('rightArrow', 5.25, y + 0.11, 0.35, 0.2, fill=LIGHT),
            s.t1(5.75, y, 3.6, 0.42, b_, BODY, HI if i == 0 else WHITE, FONT_SB, anchor='ctr')]
-src(s, '( ) 는 12/3~6 테스트 뒤 채운다 · 다음엔 가장 많이 나온 불편 하나만 고치고 다시 잰다')
+src(s, '5점 만점, 점수 준 5명 평균 · 판단: 유지 → 다음엔 가장 낮은 편의성(항목 사이 이동) 하나만 고치고 다시 잰다 (18 텍스트 Ⅲ-2-6)')
 s.builds([cl])
 s.save()
 
