@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-08T06:54:00+09:00",
+ "generated_at": "2026-12-08T12:10:45+09:00",
  "week": "2026-12-07",
  "restaurants": {
   "baekdu": {
@@ -176,7 +176,7 @@
      }
     ]
    },
-   "updated": "2026-12-07T22:47:32+09:00"
+   "updated": "2026-12-08T12:10:45+09:00"
   },
   "six": {
    "label": "6호관",
@@ -506,7 +506,7 @@
      }
     ]
    },
-   "updated": "2026-12-07T22:47:32+09:00"
+   "updated": "2026-12-08T12:10:45+09:00"
   },
   "one": {
    "label": "1호관",
@@ -648,22 +648,6 @@
        "미닛에이드레몬"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=175979352&t=board"
-     },
-     {
-      "meal": "중식",
-      "menu": [
-       "뜨끈한 멸치국수"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgbdQOMiSL-/"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "오늘 석식은 특별하게 핸드메이드 쉐프스터치 수제 돈까스입니다 쫄면과 돈까스를 같이 먹는 그맛을 아시나요 ? 빨리"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgcE7PBkxFv/"
      }
     ],
     "2026-12-03": [
@@ -884,6 +868,22 @@
        "제로복숭아"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=176691703&t=board"
+     },
+     {
+      "meal": "조식",
+      "menu": [
+       "건강하고 맛있는 포케"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/DgqiG5wExYj/"
+     },
+     {
+      "meal": "중식",
+      "menu": [
+       "쉐프스터치 후라이드 뼈치킨과 매콤 짜장떡볶이"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/Dgq4ztoAj_G/"
      }
     ],
     "2026-12-09": [
@@ -978,7 +978,7 @@
      }
     ]
    },
-   "updated": "2026-12-08T06:54:00+09:00",
+   "updated": "2026-12-08T12:10:45+09:00",
    "got": [
     "아침",
     "인스타"
@@ -1120,7 +1120,7 @@
      }
     ]
    },
-   "updated": "2026-12-07T22:47:32+09:00"
+   "updated": "2026-12-08T12:10:45+09:00"
   }
  }
 }
