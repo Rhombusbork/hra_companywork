@@ -169,7 +169,7 @@ for i, (p_, f, d) in enumerate(rows):
                   s.t1(0.8, y + 0.42, 5.2, 0.45, f, LABEL + 1, WHITE, FONT_KW),
                   s.t1(2.9, y + 0.12, 3.2, 0.35, d, SRC - 1, LIGHT, FONT, align='r')])
 shot(s, 'c_scholar.png', 6.5, 1.25, 2.95, 3.85, frame=True)
-src(s, '18 텍스트 Ⅱ-2 · 화면은 c 판 장학 (12/4)')
+src(s, '18 텍스트 Ⅱ-2 · 화면은 12/4 판 장학')
 s.builds(steps)
 s.save()
 
@@ -232,7 +232,7 @@ for i, (k, a_, b_) in enumerate([('홈 띠 문구', '"홈 화면에 두면 앱�
     ab += [box(s, 5.4, y, 4.0, 0.8), s.t1(5.55, y + 0.06, 3.7, 0.3, k + ' A/B', SRC + 1, LIGHT, FONT_SB),
            s.t1(5.55, y + 0.36, 3.7, 0.4, f'A {a_}  ·  B {b_}', SRC, WHITE, FONT)]
 ed = [box(s, 0.6, 3.6, 8.8, 0.9, fill=None, line=LIGHT),
-      s.t1(0.8, 3.62, 8.4, 0.86, '피드백을 반영해도 원래 판은 덮어쓰지 않는다\n그냥 주소(c 큰 칸) · ?v=a 색만 바꾼 판 · ?v=b 틀까지 바꾼 판 — 나란히 두고 고른다', BODY, WHITE, FONT_SB, align='ctr', anchor='ctr', lnspc=140000)]
+      s.t1(0.8, 3.62, 8.4, 0.86, '피드백을 반영해도 원래 판은 덮어쓰지 않는다\n그냥 주소(12/4 큰 칸) · ?v=a 색만 바꾼 판 · ?v=b 틀까지 바꾼 판 — 나란히 두고 고른다', BODY, WHITE, FONT_SB, align='ctr', anchor='ctr', lnspc=140000)]
 src(s, '18 텍스트 Ⅲ-1-3·4 · 사람이 적으면 A/B 숫자는 참고만')
 s.builds([ab, ed])
 s.save()
@@ -255,7 +255,7 @@ for i, (t, n, hot) in enumerate(bars):
     bels += [s.t1(0.6, y, 1.9, 0.28, t, SRC, WHITE, FONT, anchor='ctr'),
              s.shape('rect', 2.55, y + 0.04, n * 0.36, 0.2, fill=LIGHT),
              s.t1(2.6 + n * 0.36, y, 0.4, 0.28, str(n), SRC, WHITE, FONT_SB, anchor='ctr')]
-hh = [s.t1(6.35, 1.2, 1.4, 0.3, '12/3 판', SRC, DIMW, FONT_SB, align='ctr'), s.t1(7.95, 1.2, 1.4, 0.3, '12/4 c 판', SRC, WHITE, FONT_SB, align='ctr')]
+hh = [s.t1(6.35, 1.2, 1.4, 0.3, '12/3 판', SRC, DIMW, FONT_SB, align='ctr'), s.t1(7.95, 1.2, 1.4, 0.3, '12/4 판', SRC, WHITE, FONT_SB, align='ctr')]
 shot(s, 'h_home.png', 6.35, 1.5, 1.4, 3.03)
 shot(s, 'c_home.png', 7.95, 1.5, 1.4, 3.03, frame=True)
 hh.append(s.t1(6.2, 4.6, 3.3, 0.45, '색인지 틀인지 먼저 묻고,\n참고 화면대로 큰 칸으로', SRC - 1, HI, FONT_SB, align='ctr', lnspc=125000))
