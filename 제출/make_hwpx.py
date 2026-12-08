@@ -40,6 +40,16 @@ def inline(s):
     return s
 
 
+FIG_DIRS = [Path.home() / "hra/companywork/제주_웹서비스_MVP/결과물들/텍스트_그림", ROOT / "ppt/work/shots"]
+
+
+def fig(name):
+    for d in FIG_DIRS:
+        if (d / name).exists():
+            return d / name
+    raise FileNotFoundError(name)
+
+
 def convert(md):
     out, body = [], False
     for raw in md.splitlines():
@@ -57,6 +67,10 @@ def convert(md):
             continue
         if t.startswith("|"):
             out.append(inline(t))
+            continue
+        m = re.match(r"^\[그림:\s*(.+?)\s*\|\s*(.+?)\s*\]$", t)
+        if m:  # 본문 그림: hra-write 의 [그림: 파일, 파일 | 설명]. 파일은 FIG_DIRS 에서 찾아 절대 경로로
+            out += ["", "[그림: " + ", ".join(str(fig(x.strip())) for x in m[1].split(",")) + " | " + m[2] + "]", ""]
             continue
         t = inline(t)
         if t.startswith("출처:") or t.startswith("출처 :"):
@@ -88,7 +102,6 @@ def main():
     py = TEXT / ".venv" / "bin" / "python"
     subprocess.run([str(py), "-m", "hra_text.write", str(TEMPLATE), str(ms), "-o", str(raw)], cwd=TEXT, check=True)
     subprocess.run([str(TEXT / ".venv" / "bin" / "hra-fix"), "fix", str(raw), "-o", str(OUT)], check=True)
-    subprocess.run([sys.executable, str(ROOT / "제출" / "add_pics.py"), str(OUT / (NAME + "_수정본.hwpx"))], check=True)
     print("원고:", ms)
     print("제출본:", OUT / (NAME + "_수정본.hwpx"))
 
