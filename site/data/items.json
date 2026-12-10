@@ -1,68 +1,68 @@
 {
  "_note": "collector/collect.py 가 만든 실제 수집 데이터. 제목·날짜·링크만 저장한다. 원문은 링크에서.",
- "generated_at": "2026-12-10T13:00:06+09:00",
+ "generated_at": "2026-12-10T17:52:53+09:00",
  "collector": "pc",
- "school_at": "2026-12-10T13:00:06+09:00",
+ "school_at": "2026-12-10T17:52:53+09:00",
  "sources": {
   "jnu": {
    "name": "본부 공지사항",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 60
   },
   "dormitory": {
    "name": "학생생활관",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 34
   },
   "intl": {
    "name": "국제교류",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 34
   },
   "clip": {
    "name": "진로취업 clip",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 20
   },
   "dept": {
    "name": "학과 게시판",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
-   "count": 578
+   "count": 579
   },
   "jedaero": {
    "name": "제대로 산학1번지",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 8
   },
   "library": {
    "name": "중앙도서관",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 20
   },
   "jiles": {
    "name": "제주평생교육장학진흥원",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 2
   },
   "wevity": {
    "name": "위비티 공모전·대외활동",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
    "count": 15
   },
   "youth": {
    "name": "제주청년센터",
-   "updated": "2026-12-10T13:00:06+09:00",
+   "updated": "2026-12-10T17:52:53+09:00",
    "ok": true,
-   "count": 19
+   "count": 18
   }
  },
  "dept_boards": [
@@ -143,6 +143,171 @@
   "https://vetmed.jejunu.ac.kr/vetmedmain/community/notice.htm"
  ],
  "items": [
+  {
+   "id": "jnu:284241",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "[3UP 성인학습자 교육과정 프로그램] 글로벌 스파 실무 역량강화 수강생 모집 안내",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=284241",
+   "date": "2026-12-10",
+   "dept": "앵커사업단 지역상생혁신팀",
+   "dept_board": null,
+   "deadline": "2026-12-13",
+   "deadline_src": "body",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00",
+   "deadline_ev": "…교 미래융합대학 207호 3. 수강 신청 안내 - 모집기간: 2026.12.13.(일)까지 - 신청방법: 첨부 홍보…"
+  },
+  {
+   "id": "jnu:284240",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "(국제교류과)2026학년도 해외파견을 위한 외국어 역량 Jump - Up (2차) 참여자 모집 안내",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=284240",
+   "date": "2026-12-10",
+   "dept": "국제교류처",
+   "dept_board": null,
+   "deadline": "2026-12-21",
+   "deadline_src": "body",
+   "attachments": [
+    {
+     "name": "해외파견을 위한 외국어 역량 Jump-Up 2차 안내(문).hwpx",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=284240&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00",
+   "deadline_ev": "…평가 결과를 고려하여 모집인원 내에서 선발 할 수 있음 2. 모집 및 신청 □모집기간 ○ ~ 2026.12.21.(월) 17시…"
+  },
+  {
+   "id": "dormitory:284263",
+   "source": "dormitory",
+   "source_name": "학생생활관",
+   "category": null,
+   "title": "2027학년도 학생생활관 입주학생 모집 일정 및 제출서류 사전 안내",
+   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=284263",
+   "date": "2026-12-10",
+   "dept": "학생생활관",
+   "dept_board": null,
+   "deadline": "2027-01-14",
+   "deadline_src": "body",
+   "attachments": [
+    {
+     "name": "2027학년도 학생생활관 입주학생 모집 일정 및 제출서류 사전 안내.pdf",
+     "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=download&seq=284263&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00",
+   "deadline_ev": "…원생(신입생 및 재학생), 외국인유학생 구 분 기 간 비 고 신청 및 서류제출 2027.1. 4.(월) 09:00~1. 14.(…",
+   "apply_start": "2027-01-04"
+  },
+  {
+   "id": "intl:284239",
+   "source": "intl",
+   "source_name": "국제교류",
+   "category": null,
+   "title": "2026학년도 「해외대학 파견을 위한 외국어 역량 Jump-Up」 2차 참여자 모집",
+   "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=view&seq=284239",
+   "date": "2026-12-10",
+   "dept": "관리자",
+   "dept_board": null,
+   "deadline": "2026-12-21",
+   "deadline_src": "body",
+   "attachments": [
+    {
+     "name": "해외파견을 위한 외국어 역량 Jump-Up 2차 안내(문).hwpx",
+     "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=284239&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00",
+   "deadline_ev": "…평가 결과를 고려하여 모집인원 내에서 선발 할 수 있음 2. 모집 및 신청 □모집기간 ○ ~ 2026.12.21.(월) 17시…"
+  },
+  {
+   "id": "dept:humanities:284257",
+   "source": "dept",
+   "source_name": "학과 게시판",
+   "category": null,
+   "title": "[ 인문대학-행정실 ] 2026년 인문학 독서 감상문 공모전 결과 안내",
+   "url": "https://humanities.jejunu.ac.kr/humanities/community/notice.htm?act=view&seq=284257",
+   "date": "2026-12-10",
+   "dept": "인문대학 행정실",
+   "dept_board": "https://humanities.jejunu.ac.kr/humanities/community/notice.htm",
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00",
+   "pinned": true
+  },
+  {
+   "id": "wevity:112821",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": "대외활동/서포터즈",
+   "title": "[GIORDANO] 2027 GIO CREW 모집",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112821",
+   "date": "2026-12-10",
+   "dept": "지오다노",
+   "dept_board": null,
+   "deadline": "2026-12-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00"
+  },
+  {
+   "id": "wevity:112820",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": "봉사활동",
+   "title": "2027학년도 학교폭력 피해학생 정서지원 대학생 멘토 모집(전남광주통합특별시)",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112820",
+   "date": "2026-12-10",
+   "dept": "사)학교폭력피해자가족협의회",
+   "dept_board": null,
+   "deadline": "2028-03-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00"
+  },
+  {
+   "id": "wevity:112817",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": "영상/UCC/사진",
+   "title": "아르콘의 AI디어 어워즈",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112817",
+   "date": "2026-12-10",
+   "dept": "컴투스 <제우스: 오만의 신>",
+   "dept_board": null,
+   "deadline": "2026-12-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00"
+  },
+  {
+   "id": "wevity:112815",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": "웹/모바일/IT",
+   "title": "[한국원자력협력재단] 2027 원자력 AI 부트캠프 참가자 모집",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112815",
+   "date": "2026-12-10",
+   "dept": "한국원자력협력재단",
+   "dept_board": null,
+   "deadline": "2026-12-20",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-10T17:52:53+09:00"
+  },
   {
    "id": "jnu:284218",
    "source": "jnu",
@@ -550,22 +715,6 @@
    "first_seen": "2026-12-09T12:44:24+09:00"
   },
   {
-   "id": "wevity:112785",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": "영상/UCC/사진",
-   "title": "봄날엔 Ai런 맛 어때 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112785",
-   "date": "2026-12-08",
-   "dept": "봄날엔",
-   "dept_board": null,
-   "deadline": "2026-12-31",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-08T21:19:06+09:00"
-  },
-  {
    "id": "youth:1326",
    "source": "youth",
    "source_name": "제주청년센터",
@@ -581,6 +730,22 @@
    "also_posted": [],
    "first_seen": "2026-12-08T21:19:06+09:00",
    "pinned": true
+  },
+  {
+   "id": "wevity:112785",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": "영상/UCC/사진",
+   "title": "봄날엔 Ai런 맛 어때 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=112785",
+   "date": "2026-12-08",
+   "dept": "봄날엔",
+   "dept_board": null,
+   "deadline": "2026-12-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-08T21:19:06+09:00"
   },
   {
    "id": "dept:physicaledu:284138",
@@ -691,8 +856,8 @@
    "date": "2026-12-08",
    "dept": "인권센터",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2027-04-03",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "(서식) 2026-2학기 국가근로장학 신청서.hwp",
@@ -700,7 +865,8 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-12-08T17:41:33+09:00"
+   "first_seen": "2026-12-08T17:41:33+09:00",
+   "deadline_ev": "…지원자격 : '26학년도 2학기 한국장학재단 국가근로장학금 신청완료자 중 학자금 지원구간 9구간 이하 및 직전학기 성적 1.…"
   },
   {
    "id": "jnu:284134",
@@ -712,8 +878,8 @@
    "date": "2026-12-08",
    "dept": "학생복지과(학생)",
    "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
+   "deadline": "2026-12-28",
+   "deadline_src": "body",
    "attachments": [
     {
      "name": "붙임. 그루터기 학습멘토링 같이에듀 7기 대학생 멘토 모집 웹포스터.jpg",
@@ -721,7 +887,9 @@
     }
    ],
    "also_posted": [],
-   "first_seen": "2026-12-08T17:41:33+09:00"
+   "first_seen": "2026-12-08T17:41:33+09:00",
+   "deadline_ev": "…kr/www.withedumentor.or.kr ) 7) 신청기간 : 2026.12.3.( 목 ) ~ 2026.12.28.( 월…",
+   "apply_start": "2026-12-03"
   },
   {
    "id": "dept:gsi:284137",
@@ -2565,8 +2733,7 @@
    "deadline_src": "title",
    "attachments": [],
    "also_posted": [],
-   "first_seen": "2026-12-02T19:51:30+09:00",
-   "pinned": true
+   "first_seen": "2026-12-02T19:51:30+09:00"
   },
   {
    "id": "dept:lifescience:283887",
@@ -2739,52 +2906,6 @@
    "first_seen": "2026-12-01T19:58:38+09:00"
   },
   {
-   "id": "jnu:283902",
-   "source": "jnu",
-   "source_name": "본부 공지사항",
-   "category": "장학",
-   "title": "앵커(RISE)사업단 국가근로장학생 추가 모집",
-   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283902",
-   "date": "2026-12-01",
-   "dept": "RISE 사업단",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [
-    {
-     "name": "국가근로 장학생 신청서.hwpx",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283902&no=1"
-    }
-   ],
-   "also_posted": [],
-   "first_seen": "2026-12-01T19:58:38+09:00"
-  },
-  {
-   "id": "jnu:283894",
-   "source": "jnu",
-   "source_name": "본부 공지사항",
-   "category": "일반",
-   "title": "[한국도로교통공단] 대국민 친환경. 탄소중립 아이디어 공모전 안내",
-   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283894",
-   "date": "2026-12-01",
-   "dept": "대학일자리플러스센터",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [
-    {
-     "name": "아이디어 공모전 공고문.hwp",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283894&no=1"
-    },
-    {
-     "name": "아이디어 공모전 작성 양식(신청서 등).hwp",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283894&no=2"
-    }
-   ],
-   "also_posted": [],
-   "first_seen": "2026-12-01T19:58:38+09:00"
-  },
-  {
    "id": "dormitory:283880",
    "source": "dormitory",
    "source_name": "학생생활관",
@@ -2843,6 +2964,52 @@
    "first_seen": "2026-12-01T19:58:38+09:00"
   },
   {
+   "id": "jnu:283902",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "장학",
+   "title": "앵커(RISE)사업단 국가근로장학생 추가 모집",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283902",
+   "date": "2026-12-01",
+   "dept": "RISE 사업단",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "국가근로 장학생 신청서.hwpx",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283902&no=1"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-01T19:58:38+09:00"
+  },
+  {
+   "id": "jnu:283894",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "[한국도로교통공단] 대국민 친환경. 탄소중립 아이디어 공모전 안내",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283894",
+   "date": "2026-12-01",
+   "dept": "대학일자리플러스센터",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "아이디어 공모전 공고문.hwp",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283894&no=1"
+    },
+    {
+     "name": "아이디어 공모전 작성 양식(신청서 등).hwp",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283894&no=2"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-12-01T19:58:38+09:00"
+  },
+  {
    "id": "dept:eduphysics:283890",
    "source": "dept",
    "source_name": "학과 게시판",
@@ -2880,16 +3047,16 @@
    "first_seen": "2026-12-01T19:58:38+09:00"
   },
   {
-   "id": "wevity:109966",
+   "id": "wevity:111812",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
    "category": null,
-   "title": "제14회 한옥디자인 국제 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
+   "title": "공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께!",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111812",
    "date": "2026-12-01",
-   "dept": "D-18 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
+   "dept": "D-21 SPECIAL 공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께! 기획/아이디어, 광고/마케팅, 논문/리포트, 문학/글/시나리오, 예체능/미술/음악, 기타",
    "dept_board": null,
-   "deadline": "2026-12-28",
+   "deadline": "2026-12-31",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -2912,22 +3079,6 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:111899",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111899",
-   "date": "2026-12-01",
-   "dept": "D-78 SPECIAL 농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전 기획/아이디어, 논문/리포트, 과학/공학, 예체능/미술/음악",
-   "dept_board": null,
-   "deadline": "2027-02-26",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
    "id": "wevity:112589",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
@@ -2944,22 +3095,6 @@
    "first_seen": "2026-12-01T18:42:30+09:00"
   },
   {
-   "id": "wevity:111812",
-   "source": "wevity",
-   "source_name": "위비티 공모전·대외활동",
-   "category": null,
-   "title": "공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께!",
-   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111812",
-   "date": "2026-12-01",
-   "dept": "D-21 SPECIAL 공모전 준비 중이라면? AI 교정 서비스 [교정의 신]과 함께! 기획/아이디어, 광고/마케팅, 논문/리포트, 문학/글/시나리오, 예체능/미술/음악, 기타",
-   "dept_board": null,
-   "deadline": "2026-12-31",
-   "deadline_src": "field",
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-12-01T18:42:30+09:00"
-  },
-  {
    "id": "wevity:110826",
    "source": "wevity",
    "source_name": "위비티 공모전·대외활동",
@@ -2970,6 +3105,38 @@
    "dept": "D-21 SPECIAL 2026 제1회 KIBE 융합디자인 공모전 건축/건설/인테리어, 예체능/미술/음악, 기타",
    "dept_board": null,
    "deadline": "2026-12-31",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:109966",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "제14회 한옥디자인 국제 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=109966",
+   "date": "2026-12-01",
+   "dept": "D-18 SPECIAL 제14회 한옥디자인 국제 공모전 디자인/캐릭터/웹툰, 건축/건설/인테리어, 예체능/미술/음악",
+   "dept_board": null,
+   "deadline": "2026-12-28",
+   "deadline_src": "field",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-12-01T18:42:30+09:00"
+  },
+  {
+   "id": "wevity:111899",
+   "source": "wevity",
+   "source_name": "위비티 공모전·대외활동",
+   "category": null,
+   "title": "농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전",
+   "url": "https://www.wevity.com/?c=find&s=1&gbn=view&ix=111899",
+   "date": "2026-12-01",
+   "dept": "D-78 SPECIAL 농업가치 확산을 위한 농심천심 대학(원)생 논문 공모전 기획/아이디어, 논문/리포트, 과학/공학, 예체능/미술/음악",
+   "dept_board": null,
+   "deadline": "2027-02-26",
    "deadline_src": "field",
    "attachments": [],
    "also_posted": [],
@@ -3228,27 +3395,6 @@
    "first_seen": "2026-12-01T06:26:13+09:00"
   },
   {
-   "id": "jnu:283848",
-   "source": "jnu",
-   "source_name": "본부 공지사항",
-   "category": "일반",
-   "title": "[ 학생상담센터 ] [2026년 11월호 생명존중 카드뉴스] 청년기 정신건강의 중요성",
-   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283848",
-   "date": "2026-11-30",
-   "dept": "학생상담센터",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [
-    {
-     "name": "(붙임) 2026-11월 생명존중 카드뉴스.png",
-     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283848&no=1"
-    }
-   ],
-   "also_posted": [],
-   "first_seen": "2026-11-30T12:27:05+09:00"
-  },
-  {
    "id": "intl:283851",
    "source": "intl",
    "source_name": "국제교류",
@@ -3313,6 +3459,27 @@
     {
      "name": "12월 문화탐방 포스터(중).jpg",
      "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283833&no=3"
+    }
+   ],
+   "also_posted": [],
+   "first_seen": "2026-11-30T12:27:05+09:00"
+  },
+  {
+   "id": "jnu:283848",
+   "source": "jnu",
+   "source_name": "본부 공지사항",
+   "category": "일반",
+   "title": "[ 학생상담센터 ] [2026년 11월호 생명존중 카드뉴스] 청년기 정신건강의 중요성",
+   "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=view&seq=283848",
+   "date": "2026-11-30",
+   "dept": "학생상담센터",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [
+    {
+     "name": "(붙임) 2026-11월 생명존중 카드뉴스.png",
+     "url": "https://www.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?act=download&seq=283848&no=1"
     }
    ],
    "also_posted": [],
@@ -6467,6 +6634,22 @@
    "first_seen": "2026-11-15T09:00:00+09:00"
   },
   {
+   "id": "dept:gsi:283253",
+   "source": "dept",
+   "source_name": "학과 게시판",
+   "category": null,
+   "title": "[채용공고] 삼성전기 일본어 통번역사 채용 (~2026.11.27 14시 마감)",
+   "url": "https://gsi.jejunu.ac.kr/gsi/community/notice.htm?act=view&seq=283253",
+   "date": "2026-11-13",
+   "dept": "통역번역대학원_행정실",
+   "dept_board": "https://gsi.jejunu.ac.kr/gsi/community/notice.htm",
+   "deadline": "2026-11-27",
+   "deadline_src": "title",
+   "attachments": [],
+   "also_posted": [],
+   "first_seen": "2026-11-15T09:00:00+09:00"
+  },
+  {
    "id": "intl:283256",
    "source": "intl",
    "source_name": "국제교류",
@@ -6488,22 +6671,6 @@
      "url": "https://intl.jejunu.ac.kr/intl/community/notice2.htm?act=download&seq=283256&no=2"
     }
    ],
-   "also_posted": [],
-   "first_seen": "2026-11-15T09:00:00+09:00"
-  },
-  {
-   "id": "dept:gsi:283253",
-   "source": "dept",
-   "source_name": "학과 게시판",
-   "category": null,
-   "title": "[채용공고] 삼성전기 일본어 통번역사 채용 (~2026.11.27 14시 마감)",
-   "url": "https://gsi.jejunu.ac.kr/gsi/community/notice.htm?act=view&seq=283253",
-   "date": "2026-11-13",
-   "dept": "통역번역대학원_행정실",
-   "dept_board": "https://gsi.jejunu.ac.kr/gsi/community/notice.htm",
-   "deadline": "2026-11-27",
-   "deadline_src": "title",
-   "attachments": [],
    "also_posted": [],
    "first_seen": "2026-11-15T09:00:00+09:00"
   },
@@ -6903,22 +7070,6 @@
    "first_seen": "2026-11-13T09:00:00+09:00"
   },
   {
-   "id": "dormitory:283144",
-   "source": "dormitory",
-   "source_name": "학생생활관",
-   "category": null,
-   "title": "천원의 아침밥(1식 단가 6천원 제공식에 한함, 단 편의점 및 학생회관 간편식 제외) 지원 예산 소진 임박에 따른 사업 종료 예정 알림",
-   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=283144",
-   "date": "2026-11-10",
-   "dept": "제주대학교",
-   "dept_board": null,
-   "deadline": null,
-   "deadline_src": null,
-   "attachments": [],
-   "also_posted": [],
-   "first_seen": "2026-11-12T09:00:00+09:00"
-  },
-  {
    "id": "dept:cms:283156",
    "source": "dept",
    "source_name": "학과 게시판",
@@ -6936,6 +7087,22 @@
      "url": "https://cms.jejunu.ac.kr/globalfree/community/notice.htm?act=download&seq=283156&no=1"
     }
    ],
+   "also_posted": [],
+   "first_seen": "2026-11-12T09:00:00+09:00"
+  },
+  {
+   "id": "dormitory:283144",
+   "source": "dormitory",
+   "source_name": "학생생활관",
+   "category": null,
+   "title": "천원의 아침밥(1식 단가 6천원 제공식에 한함, 단 편의점 및 학생회관 간편식 제외) 지원 예산 소진 임박에 따른 사업 종료 예정 알림",
+   "url": "https://dormitory.jejunu.ac.kr/dormitory/notice/notice.htm?act=view&seq=283144",
+   "date": "2026-11-10",
+   "dept": "제주대학교",
+   "dept_board": null,
+   "deadline": null,
+   "deadline_src": null,
+   "attachments": [],
    "also_posted": [],
    "first_seen": "2026-11-12T09:00:00+09:00"
   },
