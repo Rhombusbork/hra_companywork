@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-11T08:58:20+09:00",
+ "generated_at": "2026-12-11T12:49:24+09:00",
  "week": "2026-12-07",
  "restaurants": {
   "baekdu": {
@@ -176,7 +176,7 @@
      }
     ]
    },
-   "updated": "2026-12-11T08:58:20+09:00"
+   "updated": "2026-12-11T12:49:24+09:00"
   },
   "six": {
    "label": "6호관",
@@ -506,7 +506,7 @@
      }
     ]
    },
-   "updated": "2026-12-11T08:58:20+09:00"
+   "updated": "2026-12-11T12:49:24+09:00"
   },
   "one": {
    "label": "1호관",
@@ -516,24 +516,6 @@
    "link_lunch": "https://chefskiss.co.kr/foodcourt",
    "link_note": "아침(천원의 아침밥)은 업체 사이트, 점심·저녁은 그날 업체 인스타그램에 올라와요.",
    "days": {
-    "2026-12-05": [
-     {
-      "meal": "중식",
-      "menu": [
-       "뜨끈한 순대고기국수에 겉절이"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgjMVUAAl_t/"
-     },
-     {
-      "meal": "석식",
-      "menu": [
-       "간장계란밥과 제육볶음"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/Dgj3NZhk2mi/"
-     }
-    ],
     "2026-12-06": [
      {
       "meal": "조식(천원의 아침밥)",
@@ -803,6 +785,22 @@
        "나랑드애플그린"
       ],
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=176691703&t=board"
+     },
+     {
+      "meal": "중식",
+      "menu": [
+       "오향장육과 비빔국수"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/Dgyl4MLAhTd/"
+     },
+     {
+      "meal": "스페셜(한정)",
+      "menu": [
+       "초대형빠에야"
+      ],
+      "note": "인스타 글",
+      "url": "https://www.instagram.com/p/DgylwJci5ms/"
      }
     ],
     "2026-12-13": [
@@ -978,14 +976,12 @@
      }
     ]
    },
-   "updated": "2026-12-11T08:58:20+09:00",
+   "updated": "2026-12-11T12:49:24+09:00",
    "got": [
     "아침",
     "인스타"
    ],
    "notice": {
-    "2026-12-05": "https://www.instagram.com/p/DghmAOkk5S_/",
-    "2026-12-06": "https://www.instagram.com/p/DgkRaCzgryj/",
     "2026-12-07": "https://www.instagram.com/p/Dgm5RT0EknO/",
     "2026-12-08": "https://www.instagram.com/p/DgpQ6Zuk3Bf/",
     "2026-12-09": "https://www.instagram.com/p/Dgr45CeElnN/",
@@ -1119,7 +1115,7 @@
      }
     ]
    },
-   "updated": "2026-12-11T08:58:20+09:00"
+   "updated": "2026-12-11T12:49:24+09:00"
   }
  }
 }
