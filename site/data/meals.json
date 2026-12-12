@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-12T00:16:13+09:00",
+ "generated_at": "2026-12-12T09:43:09+09:00",
  "week": "2026-12-07",
  "restaurants": {
   "baekdu": {
@@ -175,7 +175,7 @@
      }
     ]
    },
-   "updated": "2026-12-12T00:16:13+09:00"
+   "updated": "2026-12-12T09:43:09+09:00"
   },
   "six": {
    "label": "6호관",
@@ -505,7 +505,7 @@
      }
     ]
    },
-   "updated": "2026-12-12T00:16:13+09:00"
+   "updated": "2026-12-12T09:43:09+09:00"
   },
   "one": {
    "label": "1호관",
@@ -983,7 +983,7 @@
      }
     ]
    },
-   "updated": "2026-12-12T05:45:13+09:00",
+   "updated": "2026-12-12T09:43:09+09:00",
    "got": [
     "아침",
     "인스타"
@@ -992,7 +992,8 @@
     "2026-12-07": "https://www.instagram.com/p/Dgm5RT0EknO/",
     "2026-12-08": "https://www.instagram.com/p/DgpQ6Zuk3Bf/",
     "2026-12-09": "https://www.instagram.com/p/Dgr45CeElnN/",
-    "2026-12-10": "https://www.instagram.com/p/DguaQerGH2d/"
+    "2026-12-10": "https://www.instagram.com/p/DguaQerGH2d/",
+    "2026-12-12": "https://www.instagram.com/p/Dg07P4FTFbb/"
    }
   },
   "sara": {
@@ -1122,7 +1123,7 @@
      }
     ]
    },
-   "updated": "2026-12-12T00:16:13+09:00"
+   "updated": "2026-12-12T09:43:09+09:00"
   }
  }
 }
