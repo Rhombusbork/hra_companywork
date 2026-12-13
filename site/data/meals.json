@@ -1,6 +1,6 @@
 {
  "_note": "collector/collect.py 가 학교 식단 페이지에서 만든 데이터.",
- "generated_at": "2026-12-13T00:16:16+09:00",
+ "generated_at": "2026-12-13T09:08:00+09:00",
  "week": "2026-12-07",
  "restaurants": {
   "baekdu": {
@@ -576,14 +576,6 @@
       "url": "https://chefskiss.co.kr/morning/?bmode=view&idx=176691703&t=board"
      },
      {
-      "meal": "중식",
-      "menu": [
-       "흑돈수육"
-      ],
-      "note": "인스타 글",
-      "url": "https://www.instagram.com/p/DgoTIYkAvb6/"
-     },
-     {
       "meal": "석식",
       "menu": [
        "순대고기볶음과 주먹밥, 야채튀김"
@@ -993,7 +985,7 @@
      }
     ]
    },
-   "updated": "2026-12-13T04:31:44+09:00",
+   "updated": "2026-12-13T09:08:00+09:00",
    "got": [
     "아침",
     "인스타"
