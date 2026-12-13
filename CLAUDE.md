@@ -1,25 +1,9 @@
-# CLAUDE.md — 제주대 모아보기 (GitHub Pages maintenance)
+# CLAUDE.md — 테스트용 GitHub Pages
 
-HRA 20th cohort Team 1 기업실무 project "바이브코딩을 활용한 제주 로컬 웹서비스 MVP" (presented 12/12) is finished. **This repo now only maintains
-the site https://rhombusbork.github.io/hra_companywork/** (user, 12/4). The next 기업실무 happens in `~/hra/working_system`.
+그때그때 사이트를 시험으로 띄워 볼 때 쓰는 **공개** 저장소 (`Rhombusbork/hra_companywork`, 주소 https://rhombusbork.github.io/hra_companywork/).
+안 쓸 때는 비워 둔다. Pages 는 main 브랜치 맨 위 폴더를 그대로 띄운다.
 
-## Task → doc
-
-| Task | Read |
-|---|---|
-| Find removed files / the 12/12 final version (tag `final-1212`, branch `archive/1212-full`), per-edition source branches | `docs/유지_안내.md` '최종 배포와 전체 기록' |
-| Site URLs, editions (`?v=…`), folders | `docs/유지_안내.md` '사이트 주소' |
-| How it runs: collectors, Actions, data, certificates | `docs/유지_안내.md` '남긴 것과 돌아가는 방식' |
-| Decision log (one dated line per change) | `제주_웹서비스_MVP/06_이어하기.md` |
-| Collection design criteria, information sources | `제주_웹서비스_MVP/07_정보원_종합.md` |
-
-## Rules
-
-- **Public repo.** Never upload real names, contacts, student numbers, KakaoTalk captures or API keys. Keys only in GitHub Secrets.
-  Final submissions live in `제주_웹서비스_MVP/결과물들/` (git-ignored; real names on covers).
-- The school site's robots.txt blocks everything. Collect first pages only, 2–4 times a day, 2–3 s between requests, always link the original.
-  Exception (11/29): scholarship/recruitment posts — to read eligibility, body plus up to two attachments, at most 6 new posts per run, each post once,
-  never open result/list-of-names posts. Never store the original text.
-- On connection failures: per request retry up to 3 times after 10/30/60 s; a host failing 3 times in a row is skipped for that run;
-  failed boards retry once 90 s after the end; failed cells retry once 40 min later.
-- `git pull` at start; commit and push right after edits (data commits arrive often).
+- 지금(2026-12-13~) 들어 있는 것: 옛 제주대 모아보기 주소 안내 화면(`index.html`·`404.html`) — 새 주소 https://rhombusbork.github.io/jejunu_project/ 로 넘긴다.
+  **새 시험 사이트를 올릴 때 이 두 파일을 지우고 덮어쓴다** (넘기지 않게).
+- 제주대 모아보기 사이트는 `~/hra/jejunu_project`, 그 기업실무 기록은 비공개 `working_system` 의 `mvp/*` 브랜치.
+- 공개 저장소: 실명·연락처·학번·카톡 캡처·API 키를 올리지 않는다.

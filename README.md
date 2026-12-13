@@ -1,9 +1,3 @@
-# 제주대 모아보기
+# hra_companywork
 
-제주대 공지·장학·학식·일정을 한곳에서 보는 사이트 — https://rhombusbork.github.io/hra_companywork/
-
-HRA 20기 1조 기업실무 기획과제("바이브코딩을 활용한 제주 로컬 웹서비스 MVP", 2026-12-12 발표)로 만들었다.
-이 저장소는 지금 **사이트 유지(수집·배포)만** 한다. 과제 문서·발표 자료·화면 소스 전체는 태그 `final-1212` 와 브랜치 `archive/1212-full` 에 있다.
-자세한 것은 [CLAUDE.md](CLAUDE.md).
-
-제주대학교 공식 서비스가 아니다. 학교 게시판의 글 제목과 날짜만 모으고, 내용은 원문 게시판에서 본다.
+테스트용 GitHub Pages. 제주대 모아보기는 https://rhombusbork.github.io/jejunu_project/ 로 옮겼습니다.

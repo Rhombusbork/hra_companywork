@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주소가 바뀌었어요 · 제주대 모아보기</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --sub:#5b6475; --accent:#1f5eff; --accent-text:#fff; --line:#e3e6ec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --card:#1b2029; --text:#e8ebf1; --sub:#a3abba; --accent:#6f98ff; --accent-text:#0d1220; --line:#2b313d; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
+         background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 24px; }
+  h1 { font-size:1.35rem; margin:0 0 12px; line-height:1.4; }
+  p { margin:0 0 10px; color:var(--sub); line-height:1.6; }
+  .addr { margin:16px 0; padding:12px 14px; border-radius:10px; background:var(--bg); border:1px solid var(--line);
+          color:var(--text); font-weight:600; word-break:break-all; }
+  a.go { display:block; text-align:center; margin-top:18px; padding:14px; border-radius:10px; background:var(--accent);
+         color:var(--accent-text); font-weight:700; text-decoration:none; }
+  .count { text-align:center; font-size:.9rem; margin-top:12px; }
+  .stay { background:none; border:0; color:var(--sub); text-decoration:underline; cursor:pointer; font:inherit; font-size:.9rem;
+          display:block; margin:6px auto 0; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>제주대 모아보기 주소가 바뀌었어요</h1>
+  <p>새 주소로 옮겼어요. <strong>지금 이 주소는 곧 없어지니</strong> 즐겨찾기와 홈 화면 바로가기를 새 주소로 바꿔 주세요.</p>
+  <div class="addr" id="addr">rhombusbork.github.io/jejunu_project/</div>
+  <a class="go" id="go" href="https://rhombusbork.github.io/jejunu_project/">새 주소로 가기</a>
+  <p class="count" id="count">5초 뒤 자동으로 넘어가요</p>
+  <button class="stay" id="stay" type="button">자동으로 넘어가지 않기</button>
+</main>
+<script>
+  // 옛 주소의 하위 경로(/j/, ?v=d 등)를 그대로 새 주소로 옮긴다
+  var path = location.pathname.replace(/^\/hra_companywork(\/|$)/, "/jejunu_project/");
+  if (path.indexOf("/jejunu_project/") !== 0) path = "/jejunu_project/";
+  var to = "https://rhombusbork.github.io" + path + location.search + location.hash;
+  document.getElementById("go").href = to;
+  document.getElementById("addr").textContent = to.replace(/^https:\/\//, "");
+  var left = 5, count = document.getElementById("count");
+  var timer = setInterval(function () {
+    left -= 1;
+    if (left <= 0) { clearInterval(timer); location.replace(to); return; }
+    count.textContent = left + "초 뒤 자동으로 넘어가요";
+  }, 1000);
+  document.getElementById("stay").onclick = function () {
+    clearInterval(timer); count.textContent = "자동 이동을 멈췄어요. 위 버튼으로 가세요"; this.remove();
+  };
+</script>
+</body>
+</html>
