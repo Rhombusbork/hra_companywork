@@ -1,22 +1,25 @@
-# CLAUDE.md — 제주대 모아보기 (GitHub Pages 유지용)
+# CLAUDE.md — 제주대 모아보기 (GitHub Pages maintenance)
 
-HRA 20기 1조 기업실무 "바이브코딩을 활용한 제주 로컬 웹서비스 MVP"(12/12 발표)는 끝났다. **이 저장소는 사이트
-https://rhombusbork.github.io/hra_companywork/ 유지만** 한다 (사용자 12/4). 다음 기업실무는 `~/hra/working_system` 에서.
+HRA 20th cohort Team 1 기업실무 project "바이브코딩을 활용한 제주 로컬 웹서비스 MVP" (presented 12/12) is finished. **This repo now only maintains
+the site https://rhombusbork.github.io/hra_companywork/** (user, 12/4). The next 기업실무 happens in `~/hra/working_system`.
 
-## 이 작업 → 이 문서
+## Task → doc
 
-| 작업 | 읽을 것 |
+| Task | Read |
 |---|---|
-| 지운 파일·12/12 최종본 찾기 (태그 `final-1212`, 브랜치 `archive/1212-full`), 판별 소스 브랜치 | `docs/유지_안내.md` '최종 배포와 전체 기록' |
-| 사이트 주소·판(`?v=…`)·폴더 | `docs/유지_안내.md` '사이트 주소' |
-| 수집기·Actions·데이터·인증서 등 돌아가는 방식 | `docs/유지_안내.md` '남긴 것과 돌아가는 방식' |
-| 결정 기록 (바꾸면 날짜와 한 줄) | `제주_웹서비스_MVP/06_이어하기.md` |
-| 수집 설계 기준·정보원 | `제주_웹서비스_MVP/07_정보원_종합.md` |
+| Find removed files / the 12/12 final version (tag `final-1212`, branch `archive/1212-full`), per-edition source branches | `docs/유지_안내.md` '최종 배포와 전체 기록' |
+| Site URLs, editions (`?v=…`), folders | `docs/유지_안내.md` '사이트 주소' |
+| How it runs: collectors, Actions, data, certificates | `docs/유지_안내.md` '남긴 것과 돌아가는 방식' |
+| Decision log (one dated line per change) | `제주_웹서비스_MVP/06_이어하기.md` |
+| Collection design criteria, information sources | `제주_웹서비스_MVP/07_정보원_종합.md` |
 
-## 규칙
+## Rules
 
-- **공개 저장소.** 실명·연락처·학번·카톡 캡처·API 키를 올리지 않는다. 키는 GitHub Secrets 에만. 제출 최종본은 `제주_웹서비스_MVP/결과물들/`(git 제외, 표지에 실명).
-- 학교 사이트는 robots.txt 전체 차단이다. 수집은 첫 페이지만, 하루 2~4회, 요청 사이 2~3초, 원문 링크 필수.
-  예외(11/29): 장학·모집 글은 대상 조건을 읽으려고 본문과 첨부 두 개까지, 한 번 돌 때 새 글 6건까지, 글마다 한 번, 결과·명단 글은 열지 않음. 원문은 저장하지 않는다.
-- 연결이 끊길 때: 요청마다 10·30·60초 쉬며 세 번까지, 한 호스트가 연달아 세 번 실패하면 그 수집에선 건너뜀, 실패한 게시판은 끝에 90초 뒤 한 번 더, 실패한 칸은 40분 뒤 한 번 더.
-- 시작할 때 `git pull`, 고치면 커밋하고 바로 push (데이터 커밋이 자주 들어온다).
+- **Public repo.** Never upload real names, contacts, student numbers, KakaoTalk captures or API keys. Keys only in GitHub Secrets.
+  Final submissions live in `제주_웹서비스_MVP/결과물들/` (git-ignored; real names on covers).
+- The school site's robots.txt blocks everything. Collect first pages only, 2–4 times a day, 2–3 s between requests, always link the original.
+  Exception (11/29): scholarship/recruitment posts — to read eligibility, body plus up to two attachments, at most 6 new posts per run, each post once,
+  never open result/list-of-names posts. Never store the original text.
+- On connection failures: per request retry up to 3 times after 10/30/60 s; a host failing 3 times in a row is skipped for that run;
+  failed boards retry once 90 s after the end; failed cells retry once 40 min later.
+- `git pull` at start; commit and push right after edits (data commits arrive often).
